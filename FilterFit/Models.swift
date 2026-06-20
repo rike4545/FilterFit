@@ -1,0 +1,223 @@
+import Foundation
+
+enum FilterCategory: String, CaseIterable, Identifiable, Codable {
+    case oilFilter
+    case engineAirFilter
+    case cabinAirFilter
+    case wiperBlades
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .oilFilter: return "Oil Filter"
+        case .engineAirFilter: return "Engine Air Filter"
+        case .cabinAirFilter: return "Cabin Air Filter"
+        case .wiperBlades: return "Wiper Blades"
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .oilFilter: return "drop.fill"
+        case .engineAirFilter: return "wind"
+        case .cabinAirFilter: return "aqi.low"
+        case .wiperBlades: return "windshield.front.and.wiper"
+        }
+    }
+
+    var searchTerm: String {
+        switch self {
+        case .oilFilter: return "oil filter"
+        case .engineAirFilter: return "engine air filter"
+        case .cabinAirFilter: return "cabin air filter"
+        case .wiperBlades: return "wiper blades"
+        }
+    }
+}
+
+struct VehicleSpec: Identifiable, Hashable, Codable {
+    let id: String // stable key like "2020|Honda|Accord|Sport|1.5T"
+    let year: Int
+    let make: String
+    let model: String
+    let trim: String
+    let engine: String
+
+    var displayName: String { "\(year) \(make) \(model)" }
+    var detailLine: String { "\(trim) • \(engine)" }
+}
+
+extension VehicleSpec {
+    /// Builds a spec with the canonical stable id used throughout the app,
+    /// normalizing blank trim/engine to sensible defaults.
+    static func make(year: Int, make: String, model: String, trim: String, engine: String) -> VehicleSpec {
+        let cleanMake = make.trimmingCharacters(in: .whitespacesAndNewlines)
+        let cleanModel = model.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedTrim = trim.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedEngine = engine.trimmingCharacters(in: .whitespacesAndNewlines)
+        let cleanTrim = trimmedTrim.isEmpty ? "Base" : trimmedTrim
+        let cleanEngine = trimmedEngine.isEmpty ? "Unspecified" : trimmedEngine
+        return VehicleSpec(
+            id: "\(year)|\(cleanMake)|\(cleanModel)|\(cleanTrim)|\(cleanEngine)",
+            year: year,
+            make: cleanMake,
+            model: cleanModel,
+            trim: cleanTrim,
+            engine: cleanEngine
+        )
+    }
+}
+
+enum FitConfidence: String, Codable, CaseIterable {
+    case exact
+    case likely
+    case verify
+
+    var label: String {
+        switch self {
+        case .exact: return "Exact"
+        case .likely: return "Likely"
+        case .verify: return "Verify"
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .exact: return "checkmark.seal.fill"
+        case .likely: return "checkmark.seal"
+        case .verify: return "exclamationmark.triangle.fill"
+        }
+    }
+}
+
+struct PartFitment: Identifiable, Hashable, Codable {
+    let id: String
+    let vehicleID: String
+    let category: FilterCategory
+    let rank: Int // 0 = best match
+    let brand: String
+    let partNumber: String
+    let oemNumber: String?
+    let notes: String?
+    let confidence: FitConfidence
+
+    var titleLine: String { "\(brand) \(partNumber)" }
+}
+
+extension PartFitment {
+    /// Brands you want visually paramount.
+    var isPriorityBrand: Bool {
+        let b = brand.lowercased()
+        return b.contains("mobil") || b.contains("purolator") || b.contains("fram")
+    }
+
+    var isWix: Bool {
+        brand.lowercased().contains("wix")
+    }
+}
+
+struct LookupRecord: Identifiable, Hashable {
+    let id: UUID
+    let timestamp: Date
+    let vehicle: VehicleSpec
+    let category: FilterCategory
+    let resultCount: Int
+}
+
+struct LiveLookupSource: Identifiable, Hashable {
+    let id: String
+    let title: String
+    let subtitle: String
+    let url: URL
+}
+
+struct MerchantOffer: Identifiable, Hashable {
+    let id: String
+    let merchant: String
+    let subtitle: String
+    let url: URL
+    let isAffiliate: Bool
+}
+
+struct FilterRecommendation: Identifiable, Hashable {
+    let id: String
+    let brand: String
+    let filterModel: String?
+    let oemReference: String?
+    let confidence: FitConfidence
+    let note: String
+    let merchants: [MerchantOffer]
+}
+
+enum DrivingPattern: String, CaseIterable, Codable, Identifiable {
+    case city
+    case mixed
+    case highway
+    case severe
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .city: return "City"
+        case .mixed: return "Mixed"
+        case .highway: return "Highway"
+        case .severe: return "Severe Duty"
+        }
+    }
+}
+
+enum ClimateProfile: String, CaseIterable, Codable, Identifiable {
+    case cold
+    case temperate
+    case hot
+    case variable
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .cold: return "Cold Climate"
+        case .temperate: return "Temperate"
+        case .hot: return "Hot Climate"
+        case .variable: return "Variable"
+        }
+    }
+}
+
+struct VehicleServiceProfile: Hashable, Codable {
+    var currentMileage: Int
+    var lastOilChangeMileage: Int
+    var annualMileage: Int
+    var drivingPattern: DrivingPattern
+    var climate: ClimateProfile
+    var lastOilChangeDate: Date = Date()
+    var remindersEnabled: Bool = false
+}
+
+struct ServicePlanSnapshot: Hashable {
+    let intervalMiles: Int
+    let nextDueMileage: Int
+    let milesRemaining: Int
+    let estimatedMonthsRemaining: Int
+    let urgencyLabel: String
+    let nextDueDate: Date
+}
+
+struct SourceConfidence: Identifiable, Hashable {
+    let id: String
+    let sourceTitle: String
+    let score: Int
+    let rationale: [String]
+}
+
+struct LeakRiskReport: Hashable {
+    let level: String
+    let checklist: [String]
+}
+
+struct ClimateRecommendation: Hashable {
+    let summary: String
+    let actionItems: [String]
+}

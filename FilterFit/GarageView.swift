@@ -1,0 +1,95 @@
+import SwiftUI
+
+struct GarageView: View {
+    @Environment(AppModel.self) private var model
+
+    @State private var isAddingVehicle = false
+    @State private var vehicleToEdit: VehicleSpec?
+
+    var body: some View {
+        NavigationStack {
+            List {
+                if model.garage.vehicles.isEmpty {
+                    ContentUnavailableView {
+                        Label("No Saved Vehicles", systemImage: "car")
+                    } description: {
+                        Text("Add a vehicle or save one from Lookup.")
+                    } actions: {
+                        Button {
+                            isAddingVehicle = true
+                        } label: {
+                            Label("Add Vehicle", systemImage: "plus")
+                        }
+                        .buttonStyle(.borderedProminent)
+                    }
+                } else {
+                    Section("Saved Vehicles") {
+                        ForEach(model.garage.vehicles, id: \.id) { v in
+                            NavigationLink {
+                                CategoryPickerView(vehicle: v)
+                            } label: {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(v.displayName).font(.dyslexic(.headline))
+                                    Text(v.detailLine).font(.dyslexic(.subheadline)).foregroundStyle(.secondary)
+                                }
+                            }
+                            .swipeActions(edge: .trailing) {
+                                Button(role: .destructive) {
+                                    model.removeFromGarage(v)
+                                } label: {
+                                    Label("Remove", systemImage: "trash")
+                                }
+
+                                Button {
+                                    vehicleToEdit = v
+                                } label: {
+                                    Label("Edit", systemImage: "pencil")
+                                }
+                                .tint(.blue)
+                            }
+                            .contextMenu {
+                                Button {
+                                    model.selectedVehicle = v
+                                } label: {
+                                    Label("Set as Selected", systemImage: "checkmark.circle")
+                                }
+                                Button {
+                                    vehicleToEdit = v
+                                } label: {
+                                    Label("Edit", systemImage: "pencil")
+                                }
+                                Button(role: .destructive) {
+                                    model.removeFromGarage(v)
+                                } label: {
+                                    Label("Remove", systemImage: "trash")
+                                }
+                            }
+                        }
+                        .onDelete { model.removeFromGarage(at: $0) }
+                    }
+                }
+            }
+            .navigationTitle("Garage")
+            .toolbar {
+                if !model.garage.vehicles.isEmpty {
+                    ToolbarItem(placement: .topBarLeading) { EditButton() }
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        isAddingVehicle = true
+                    } label: {
+                        Label("Add Vehicle", systemImage: "plus")
+                    }
+                }
+            }
+            .sheet(isPresented: $isAddingVehicle) {
+                VehicleEditorView { model.saveToGarage($0) }
+            }
+            .sheet(item: $vehicleToEdit) { vehicle in
+                VehicleEditorView(vehicle: vehicle) { updated in
+                    model.updateGarageVehicle(vehicle, with: updated)
+                }
+            }
+        }
+    }
+}

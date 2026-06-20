@@ -1,0 +1,4 @@
+"CFBundleDisplayName" = "Filter Fit";
+"NSCameraUsageDescription" = "Scan VIN labels to decode vehicle details and show filter recommendations.";
+"NSPhotoLibraryUsageDescription" = "Select VIN photos from your library to decode vehicle details.";
+"NSLocationWhenInUseUsageDescription" = "Use your location to show whether today's weather is good for detailing or working outside on your car.";

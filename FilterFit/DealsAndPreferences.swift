@@ -1,0 +1,286 @@
+import Foundation
+
+// MARK: - Models
+
+/// A saved or surfaced shopping deal. Amazon affiliate offers are ranked first.
+struct DealRecord: Identifiable, Hashable {
+    let id: UUID
+    let timestamp: Date
+    let title: String
+    let category: FilterCategory?
+    let merchant: String
+    let url: URL
+    let note: String
+    let isAmazonFirst: Bool
+
+    init(
+        id: UUID = UUID(),
+        timestamp: Date = Date(),
+        title: String,
+        category: FilterCategory?,
+        merchant: String,
+        url: URL,
+        note: String,
+        isAmazonFirst: Bool
+    ) {
+        self.id = id
+        self.timestamp = timestamp
+        self.title = title
+        self.category = category
+        self.merchant = merchant
+        self.url = url
+        self.note = note
+        self.isAmazonFirst = isAmazonFirst
+    }
+}
+
+/// A part the user has saved to their reusable shelf.
+struct SavedPart: Identifiable, Hashable {
+    let id: UUID
+    let category: FilterCategory
+    let brand: String
+    let partNumber: String?
+    let vehicle: VehicleSpec
+
+    init(id: UUID = UUID(), category: FilterCategory, brand: String, partNumber: String?, vehicle: VehicleSpec) {
+        self.id = id
+        self.category = category
+        self.brand = brand
+        self.partNumber = partNumber
+        self.vehicle = vehicle
+    }
+}
+
+/// Whether the user confirmed or rejected a part's fitment.
+enum FitmentVerdict: String, Hashable {
+    case confirmed
+    case rejected
+
+    var label: String {
+        switch self {
+        case .confirmed: return String.localized("fitment.confirmed", defaultValue: "Confirmed Fit")
+        case .rejected: return String.localized("fitment.rejected", defaultValue: "Did Not Fit")
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .confirmed: return "checkmark.seal.fill"
+        case .rejected: return "xmark.seal.fill"
+        }
+    }
+}
+
+/// A user-reported fitment outcome for a specific part and vehicle.
+struct FitmentRecord: Identifiable, Hashable {
+    let id: UUID
+    let verdict: FitmentVerdict
+    let brand: String
+    let partNumber: String?
+    let vehicle: VehicleSpec
+    let category: FilterCategory
+    let note: String?
+
+    init(
+        id: UUID = UUID(),
+        verdict: FitmentVerdict,
+        brand: String,
+        partNumber: String?,
+        vehicle: VehicleSpec,
+        category: FilterCategory,
+        note: String?
+    ) {
+        self.id = id
+        self.verdict = verdict
+        self.brand = brand
+        self.partNumber = partNumber
+        self.vehicle = vehicle
+        self.category = category
+        self.note = note
+    }
+}
+
+/// A category of logged maintenance.
+enum ServiceType: String, Codable, CaseIterable, Identifiable {
+    case oilChange
+    case engineAirFilter
+    case cabinAirFilter
+    case tireRotation
+    case brakes
+    case other
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .oilChange: return "Oil Change"
+        case .engineAirFilter: return "Engine Air Filter"
+        case .cabinAirFilter: return "Cabin Air Filter"
+        case .tireRotation: return "Tire Rotation"
+        case .brakes: return "Brakes"
+        case .other: return "Other"
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .oilChange: return "drop.fill"
+        case .engineAirFilter: return "wind"
+        case .cabinAirFilter: return "aqi.low"
+        case .tireRotation: return "tire"
+        case .brakes: return "octagon.fill"
+        case .other: return "wrench.and.screwdriver.fill"
+        }
+    }
+}
+
+/// A single entry in a vehicle's service log.
+struct ServiceLogRecord: Identifiable, Hashable, Codable {
+    let id: UUID
+    let type: ServiceType
+    let note: String
+    let mileage: Int
+    let cost: Double?
+    let timestamp: Date
+
+    init(
+        id: UUID = UUID(),
+        type: ServiceType = .oilChange,
+        note: String,
+        mileage: Int,
+        cost: Double? = nil,
+        timestamp: Date = Date()
+    ) {
+        self.id = id
+        self.type = type
+        self.note = note
+        self.mileage = mileage
+        self.cost = cost
+        self.timestamp = timestamp
+    }
+}
+
+// MARK: - AppModel: preferences, deals, saved parts, service log
+
+extension AppModel {
+    // MARK: Brand preferences
+
+    func resetBrandPreferences() {
+        favoriteBrands.removeAll()
+        hiddenBrands.removeAll()
+    }
+
+    // MARK: Retailer preferences
+
+    func isPreferredRetailer(_ merchant: String) -> Bool {
+        preferredRetailers.contains(merchant)
+    }
+
+    func togglePreferredRetailer(_ merchant: String) {
+        if preferredRetailers.contains(merchant) {
+            preferredRetailers.remove(merchant)
+        } else {
+            preferredRetailers.insert(merchant)
+        }
+    }
+
+    func resetRetailerPreferences() {
+        preferredRetailers.removeAll()
+    }
+
+    // MARK: Deals
+
+    func saveDeal(title: String, category: FilterCategory?, merchant: String, url: URL, note: String) {
+        let deal = DealRecord(
+            title: title,
+            category: category,
+            merchant: merchant,
+            url: url,
+            note: note,
+            isAmazonFirst: merchant.localizedCaseInsensitiveContains("amazon")
+        )
+        savedDeals.removeAll { $0.url == url && $0.title == title }
+        savedDeals.insert(deal, at: 0)
+    }
+
+    /// Saved deals ordered so Amazon affiliate offers always come first.
+    func amazonFirstDeals() -> [DealRecord] {
+        savedDeals.sorted { lhs, rhs in
+            if lhs.isAmazonFirst != rhs.isAmazonFirst { return lhs.isAmazonFirst }
+            return lhs.timestamp > rhs.timestamp
+        }
+    }
+
+    /// Promotional lookup sources for a category. No curated sources yet.
+    func categoryLookupSources(for vehicle: VehicleSpec, category: FilterCategory) -> [LiveLookupSource] {
+        []
+    }
+
+    // MARK: Service log
+
+    func markOilChanged(for vehicle: VehicleSpec, mileage: Int) {
+        logService(.oilChange, for: vehicle, mileage: mileage)
+    }
+
+    /// Records a maintenance entry and persists the log.
+    func logService(
+        _ type: ServiceType,
+        for vehicle: VehicleSpec,
+        mileage: Int,
+        cost: Double? = nil,
+        note: String? = nil
+    ) {
+        let record = ServiceLogRecord(
+            type: type,
+            note: (note?.isEmpty == false ? note! : type.title),
+            mileage: mileage,
+            cost: cost
+        )
+        serviceLog[vehicle.id, default: []].insert(record, at: 0)
+        persistServiceLog()
+    }
+
+    func serviceHistory(for vehicle: VehicleSpec) -> [ServiceLogRecord] {
+        (serviceLog[vehicle.id] ?? []).sorted { $0.timestamp > $1.timestamp }
+    }
+
+    func deleteServiceRecord(_ record: ServiceLogRecord, for vehicle: VehicleSpec) {
+        serviceLog[vehicle.id]?.removeAll { $0.id == record.id }
+        if serviceLog[vehicle.id]?.isEmpty == true { serviceLog[vehicle.id] = nil }
+        persistServiceLog()
+    }
+
+    // MARK: Data management
+
+    func exportDataSummary() -> String {
+        var lines: [String] = ["FilterFit Garage Summary"]
+        if let vehicle = selectedVehicle {
+            lines.append("Current vehicle: \(vehicle.displayName)")
+        }
+        lines.append("Recent lookups: \(recentLookups.count)")
+        lines.append("Saved parts: \(savedParts.count)")
+        lines.append("Saved deals: \(savedDeals.count)")
+        lines.append("Confirmed fitment records: \(fitmentFeedback.count)")
+        if !favoriteBrands.isEmpty {
+            lines.append("Favorite brands: \(favoriteBrands.sorted().joined(separator: ", "))")
+        }
+        if !hiddenBrands.isEmpty {
+            lines.append("Hidden brands: \(hiddenBrands.sorted().joined(separator: ", "))")
+        }
+        if !preferredRetailers.isEmpty {
+            lines.append("Preferred retailers: \(preferredRetailers.sorted().joined(separator: ", "))")
+        }
+        return lines.joined(separator: "\n")
+    }
+
+    func clearUserData() {
+        favoriteBrands.removeAll()
+        hiddenBrands.removeAll()
+        preferredRetailers.removeAll()
+        savedParts.removeAll()
+        fitmentFeedback.removeAll()
+        savedDeals.removeAll()
+        serviceLog.removeAll()
+        persistServiceLog()
+    }
+}

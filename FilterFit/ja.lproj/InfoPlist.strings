@@ -1,0 +1,4 @@
+"CFBundleDisplayName" = "Filter Fit";
+"NSCameraUsageDescription" = "VINラベルを読み取って車両情報を解析し、フィルター候補を表示します。";
+"NSPhotoLibraryUsageDescription" = "ライブラリからVIN写真を選択して車両情報を解析します。";
+"NSLocationWhenInUseUsageDescription" = "現在地を使って、今日の天気が車のディテール作業や屋外作業に向いているか表示します。";

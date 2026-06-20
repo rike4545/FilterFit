@@ -1,0 +1,130 @@
+import Foundation
+
+/// Wiper blade lengths for a vehicle (front pair, plus optional rear).
+struct WiperSizes: Hashable {
+    let driver: String
+    let passenger: String
+    let rear: String?
+
+    var display: String {
+        var text = "\(driver) driver / \(passenger) passenger"
+        if let rear { text += " / \(rear) rear" }
+        return text
+    }
+}
+
+/// A curated, year-aware parts entry for a vehicle generation.
+struct VehiclePartEntry {
+    let makes: [String]                    // lowercased
+    let models: [String]                   // lowercased tokens; matched by `contains`
+    let years: ClosedRange<Int>
+    let category: FilterCategory
+    let oem: String?
+    let crossReferences: [String: String]  // lowercased brand key -> part number
+    let wiper: WiperSizes?
+    let note: String?
+
+    init(
+        makes: [String],
+        models: [String],
+        years: ClosedRange<Int>,
+        category: FilterCategory,
+        oem: String? = nil,
+        crossReferences: [String: String] = [:],
+        wiper: WiperSizes? = nil,
+        note: String? = nil
+    ) {
+        self.makes = makes
+        self.models = models
+        self.years = years
+        self.category = category
+        self.oem = oem
+        self.crossReferences = crossReferences
+        self.wiper = wiper
+        self.note = note
+    }
+}
+
+/// Curated per-vehicle parts data for popular vehicles. Values are widely
+/// published references rated "Likely" — the UI always asks the user to confirm
+/// the exact year/trim/engine before buying. Easy to extend by adding entries.
+enum VehiclePartCatalog {
+    static func entry(make: String, model: String, year: Int, category: FilterCategory) -> VehiclePartEntry? {
+        let make = make.lowercased()
+        let model = model.lowercased()
+        return entries.first { entry in
+            entry.category == category &&
+            entry.years.contains(year) &&
+            entry.makes.contains(make) &&
+            entry.models.contains { model.contains($0) }
+        }
+    }
+
+    /// Returns the cross-reference number for a given brand, if present.
+    static func crossReference(_ entry: VehiclePartEntry, brand: String) -> String? {
+        let key = brand.lowercased()
+        if let exact = entry.crossReferences[key] { return exact }
+        return entry.crossReferences.first { key.contains($0.key) || $0.key.contains(key) }?.value
+    }
+
+    static let entries: [VehiclePartEntry] = cabinAir + engineAir + wipers
+
+    // MARK: Cabin air filters
+
+    private static let cabinAir: [VehiclePartEntry] = [
+        VehiclePartEntry(
+            makes: ["honda"], models: ["civic"], years: 2016...2021, category: .cabinAirFilter,
+            oem: "80292-TBA-A11", crossReferences: ["fram": "CF11966", "wix": "24513"]
+        ),
+        VehiclePartEntry(
+            makes: ["honda"], models: ["cr-v", "crv"], years: 2017...2022, category: .cabinAirFilter,
+            oem: "80292-TBA-A11", crossReferences: ["fram": "CF11966", "wix": "24513"]
+        ),
+        VehiclePartEntry(
+            makes: ["toyota"], models: ["camry"], years: 2018...2024, category: .cabinAirFilter,
+            oem: "87139-06030", crossReferences: ["fram": "CF10134", "wix": "24484"]
+        ),
+        VehiclePartEntry(
+            makes: ["toyota"], models: ["rav4"], years: 2019...2024, category: .cabinAirFilter,
+            oem: "87139-06030", crossReferences: ["fram": "CF10134", "wix": "24484"]
+        )
+    ]
+
+    // MARK: Engine air filters
+
+    private static let engineAir: [VehiclePartEntry] = [
+        VehiclePartEntry(
+            makes: ["honda"], models: ["civic"], years: 2016...2021, category: .engineAirFilter,
+            oem: "17220-5BA-A00", crossReferences: ["fram": "CA12060"],
+            note: "Fits the 1.5L turbo / 2.0L. Confirm your engine before buying."
+        ),
+        VehiclePartEntry(
+            makes: ["toyota"], models: ["camry"], years: 2018...2024, category: .engineAirFilter,
+            oem: "17801-0H080", crossReferences: ["fram": "CA12051", "wix": "49137"],
+            note: "Fits the 2.5L four-cylinder. V6/hybrid may differ — confirm your engine."
+        )
+    ]
+
+    // MARK: Wiper blades
+
+    private static let wipers: [VehiclePartEntry] = [
+        VehiclePartEntry(makes: ["honda"], models: ["civic"], years: 2016...2021, category: .wiperBlades,
+                         wiper: WiperSizes(driver: "26\"", passenger: "16\"", rear: nil)),
+        VehiclePartEntry(makes: ["honda"], models: ["cr-v", "crv"], years: 2017...2022, category: .wiperBlades,
+                         wiper: WiperSizes(driver: "26\"", passenger: "16\"", rear: "11\"")),
+        VehiclePartEntry(makes: ["honda"], models: ["accord"], years: 2018...2022, category: .wiperBlades,
+                         wiper: WiperSizes(driver: "26\"", passenger: "22\"", rear: nil)),
+        VehiclePartEntry(makes: ["toyota"], models: ["camry"], years: 2018...2024, category: .wiperBlades,
+                         wiper: WiperSizes(driver: "26\"", passenger: "18\"", rear: nil)),
+        VehiclePartEntry(makes: ["toyota"], models: ["corolla"], years: 2014...2019, category: .wiperBlades,
+                         wiper: WiperSizes(driver: "26\"", passenger: "16\"", rear: nil)),
+        VehiclePartEntry(makes: ["toyota"], models: ["rav4"], years: 2019...2024, category: .wiperBlades,
+                         wiper: WiperSizes(driver: "26\"", passenger: "16\"", rear: "12\"")),
+        VehiclePartEntry(makes: ["ford"], models: ["f-150", "f150"], years: 2015...2020, category: .wiperBlades,
+                         wiper: WiperSizes(driver: "22\"", passenger: "22\"", rear: nil)),
+        VehiclePartEntry(makes: ["tesla"], models: ["model 3"], years: 2017...2023, category: .wiperBlades,
+                         wiper: WiperSizes(driver: "26\"", passenger: "19\"", rear: nil)),
+        VehiclePartEntry(makes: ["tesla"], models: ["model y"], years: 2020...2024, category: .wiperBlades,
+                         wiper: WiperSizes(driver: "26\"", passenger: "19\"", rear: nil))
+    ]
+}

@@ -1,0 +1,11 @@
+.DS_Store
+.claude/
+
+# Xcode user and build data
+DerivedData/
+build/
+*.xcuserstate
+xcuserdata/
+
+# Local service credentials
+FilterFit/GoogleService-Info.plist

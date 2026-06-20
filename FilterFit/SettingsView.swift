@@ -1,0 +1,232 @@
+import SwiftUI
+
+struct SettingsView: View {
+    @Environment(AppModel.self) private var model
+    @AppStorage(AppColorPreference.compactModeKey) private var compactMode = false
+    @AppStorage(AppColorPreference.highContrastKey) private var highContrast = false
+    @AppStorage(AppColorPreference.largerControlsKey) private var largerControls = false
+    @AppStorage(AppColorPreference.dyslexiaFriendlyKey) private var dyslexiaFriendly = false
+    @AppStorage(AppColorPreference.colorSchemeKey) private var displayModeRawValue = AppDisplayMode.system.rawValue
+    @AppStorage(AppLanguagePreference.key) private var languageRawValue = AppLanguage.system.rawValue
+    @State private var showLanguageRestartHint = false
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    NavigationLink {
+                        AppearanceView()
+                    } label: {
+                        Label("Appearance", systemImage: "paintpalette.fill")
+                    }
+
+                    NavigationLink {
+                        PartScannerView()
+                    } label: {
+                        Label("Part Scanner", systemImage: "barcode.viewfinder")
+                    }
+
+                    NavigationLink {
+                        CrossReferenceView()
+                    } label: {
+                        Label("Cross-Reference Lookup", systemImage: "arrow.left.arrow.right")
+                    }
+
+                    Toggle(isOn: $compactMode) {
+                        Label("Compact Results", systemImage: "rectangle.compress.vertical")
+                    }
+                    .accessibilityHint("Shows tighter result cards and hides extra reference panels.")
+
+                    Text(compactMode ? "Results will show a shorter, purchase-focused layout." : "Results show full notes, comparison, sources, and maintenance details.")
+                        .font(.dyslexic(.caption))
+                        .foregroundStyle(.secondary)
+
+                    Picker("Display", selection: $displayModeRawValue) {
+                        ForEach(AppDisplayMode.allCases) { mode in
+                            Text(mode.title).tag(mode.rawValue)
+                        }
+                    }
+                }
+
+                Section("Accessibility") {
+                    Toggle(isOn: $largerControls) {
+                        Label("Larger Tap Targets", systemImage: "hand.tap.fill")
+                    }
+                    .accessibilityHint("Increases spacing on the main action buttons and deal buttons.")
+
+                    Toggle(isOn: $highContrast) {
+                        Label("Higher Contrast", systemImage: "circle.lefthalf.filled")
+                    }
+                    .accessibilityHint("Uses bolder, heavier text for easier reading.")
+
+                    Toggle(isOn: $dyslexiaFriendly) {
+                        Label("Dyslexia-Friendly Text", systemImage: "textformat.size")
+                    }
+                    .accessibilityHint("Adds extra letter and line spacing to make text easier to read.")
+
+                    Text("FilterFit supports Dynamic Type, VoiceOver labels, system display mode, and reduced motion settings.")
+                        .font(.dyslexic(.caption))
+                        .foregroundStyle(.secondary)
+                        .accessibilityLabel("FilterFit supports Dynamic Type, VoiceOver labels, system display mode, and reduced motion settings.")
+                }
+
+                Section("Localization") {
+                    Picker("Language", selection: $languageRawValue) {
+                        ForEach(AppLanguage.allCases) { language in
+                            Text(language.title).tag(language.rawValue)
+                        }
+                    }
+                    .onChange(of: languageRawValue) { _, newValue in
+                        let language = AppLanguage(rawValue: newValue) ?? .system
+                        AppLanguagePreference.apply(language)
+                        showLanguageRestartHint = true
+                    }
+
+                    Text("Choose System to follow your iPhone language, or pick a FilterFit language here.")
+                        .font(.dyslexic(.caption))
+                        .foregroundStyle(.secondary)
+
+                    if showLanguageRestartHint {
+                        Text("Relaunch FilterFit to fully apply the new language.")
+                            .font(.dyslexic(.caption).weight(.semibold))
+                            .foregroundStyle(AppColors.warningOrange)
+                    }
+                }
+
+                Section("Brand Preferences") {
+                    if model.favoriteBrands.isEmpty && model.hiddenBrands.isEmpty {
+                        Text("Favorite or hide brands from a result card to tune future rankings.")
+                            .foregroundStyle(.secondary)
+                    } else {
+                        preferenceRow(title: "Favorites", brands: model.favoriteBrands, icon: "star.fill")
+                        preferenceRow(title: "Hidden", brands: model.hiddenBrands, icon: "eye.slash.fill")
+
+                        Button(role: .destructive) {
+                            model.resetBrandPreferences()
+                        } label: {
+                            Label("Reset Brand Preferences", systemImage: "arrow.counterclockwise")
+                        }
+                    }
+                }
+
+                Section("Retailer Preferences") {
+                    Text("Amazon affiliate links always stay first. Preferred retailers move up after Amazon.")
+                        .font(.dyslexic(.caption))
+                        .foregroundStyle(.secondary)
+
+                    ForEach(["Walmart", "AutoZone", "Advance Auto", "O'Reilly", "NAPA", "RockAuto", "eBay"], id: \.self) { merchant in
+                        Button {
+                            model.togglePreferredRetailer(merchant)
+                        } label: {
+                            Label(
+                                merchant,
+                                systemImage: model.isPreferredRetailer(merchant) ? "checkmark.circle.fill" : "circle"
+                            )
+                        }
+                    }
+
+                    if !model.preferredRetailers.isEmpty {
+                        Button(role: .destructive) {
+                            model.resetRetailerPreferences()
+                        } label: {
+                            Label("Reset Retailers", systemImage: "arrow.counterclockwise")
+                        }
+                    }
+                }
+
+                Section("Saved Parts Shelf") {
+                    if model.savedParts.isEmpty {
+                        Text("Save filters, wipers, and confirmed parts from Results to build a reusable shelf.")
+                            .foregroundStyle(.secondary)
+                    } else {
+                        ForEach(model.savedParts.prefix(12)) { part in
+                            VStack(alignment: .leading, spacing: 4) {
+                                Label(part.category.title, systemImage: part.category.systemImage)
+                                    .font(.dyslexic(.caption).weight(.semibold))
+                                    .foregroundStyle(AppColors.teal)
+
+                                Text("\(part.brand) \(part.partNumber ?? String.localized("part.number.pending", defaultValue: "part number pending"))")
+                                    .font(.dyslexic(.subheadline).weight(.semibold))
+
+                                Text(part.vehicle.displayName)
+                                    .font(.dyslexic(.caption))
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                }
+
+                Section("Data") {
+                    ShareLink(item: model.exportDataSummary()) {
+                        Label("Export Garage Summary", systemImage: "square.and.arrow.up")
+                    }
+
+                    Button(role: .destructive) {
+                        model.clearUserData()
+                    } label: {
+                        Label("Clear Saved Garage Data", systemImage: "trash")
+                    }
+                }
+
+                Section("Confirmed Fitment") {
+                    if model.fitmentFeedback.isEmpty {
+                        Text("Confirmed and rejected parts appear here after you mark them in Results.")
+                            .foregroundStyle(.secondary)
+                    } else {
+                        ForEach(model.fitmentFeedback.prefix(12)) { record in
+                            VStack(alignment: .leading, spacing: 4) {
+                                Label(record.verdict.label, systemImage: record.verdict.systemImage)
+                                    .font(.dyslexic(.subheadline).weight(.semibold))
+                                    .foregroundStyle(record.verdict == .confirmed ? AppColors.successGreen : AppColors.warningOrange)
+
+                                Text("\(record.brand) \(record.partNumber ?? String.localized("part.number.pending", defaultValue: "part number pending"))")
+                                    .font(.dyslexic(.subheadline))
+
+                                Text("\(record.vehicle.displayName) • \(record.category.title)")
+                                    .font(.dyslexic(.caption))
+                                    .foregroundStyle(.secondary)
+
+                                if let note = record.note, !note.isEmpty {
+                                    Text(note)
+                                        .font(.dyslexic(.caption))
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Section("About") {
+                    LabeledContent("Version", value: appVersion)
+                    LabeledContent("App", value: "FilterFit")
+                }
+            }
+            .navigationTitle("Settings")
+        }
+    }
+
+    private var appVersion: String {
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
+        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
+        return "\(version) (\(build))"
+    }
+
+    @ViewBuilder
+    private func preferenceRow(title: String, brands: Set<String>, icon: String) -> some View {
+        if !brands.isEmpty {
+            VStack(alignment: .leading, spacing: 6) {
+                Label(title, systemImage: icon)
+                    .font(.dyslexic(.subheadline).weight(.semibold))
+
+                Text(brands.sorted().joined(separator: ", "))
+                    .font(.dyslexic(.caption))
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+}
+
+#Preview {
+    SettingsView()
+        .environment(AppModel())
+}

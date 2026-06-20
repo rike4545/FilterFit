@@ -1,0 +1,4 @@
+"CFBundleDisplayName" = "Filter Fit";
+"NSCameraUsageDescription" = "Scansiona le etichette VIN per decodificare i dettagli del veicolo e mostrare i filtri consigliati.";
+"NSPhotoLibraryUsageDescription" = "Seleziona foto del VIN dalla libreria per decodificare i dettagli del veicolo.";
+"NSLocationWhenInUseUsageDescription" = "Usa la tua posizione per mostrare se il meteo di oggi è adatto al detailing o ai lavori all'aperto sull'auto.";
