@@ -202,6 +202,19 @@ enum CrossReferenceCatalog {
             makes: ["hyundai", "kia"],
             engineIncludes: ["2.5l"],
             years: 2020...2031
+        ),
+        PartCrossReference(
+            // 1GR-FE 4.0 V6 spin-on. OEM only: the common Mobil substitute (M1-102A)
+            // is shorter than the OEM filter, and M1-103A is a different application
+            // (RAV4/Highlander 90915-YZZA2), so neither is asserted.
+            application: "Toyota 4.0L V6 (1GR-FE) spin-on (4Runner, Tacoma V6 '05–'15, FJ Cruiser)",
+            category: .oilFilter,
+            parts: [
+                CrossRefPart(brand: "OEM (Toyota)", partNumber: "90915-YZZD3")
+            ],
+            makes: ["toyota"],
+            engineIncludes: ["1gr", "4.0l"],
+            years: 2003...2025
         )
     ]
 
