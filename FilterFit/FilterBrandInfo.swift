@@ -24,9 +24,10 @@ enum FilterBrandInfo {
             return "Highline Warren"
         }
 
-        // FRAM is part of First Brands Group.
+        // FRAM: parent First Brands Group filed Chapter 11 (Sept 2025); Premium Guard
+        // Inc. (PGI) acquired the FRAM brand and assets (2026) — same parent as EcoGard.
         if b.contains("fram") {
-            return "First Brands Group"
+            return "Premium Guard (PGI)"
         }
 
         // Baldwin and Hastings are Clarcor brands, owned by Parker Hannifin (2017).

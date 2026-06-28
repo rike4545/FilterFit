@@ -117,6 +117,10 @@ enum ExternalLinks {
             // Genuine Toyota cartridge (Camry/RAV4/Corolla 2.0/Highlander, Dynamic Force & V6).
             return URL(string: "https://www.amazon.com/Genuine-Toyota-Filter-Gasket-04152-Yzza1/dp/B07985JTSK?tag=evcompanion-20&linkCode=sl2&linkId=2c29d0e8e5bb18f16d8ebf77323283bd")
         }
+        if pn.contains("15208-65F0E") {
+            // Genuine Nissan 4-cyl spin-on (Altima, Rogue, Sentra).
+            return URL(string: "https://www.amazon.com/Genuine-Nissan-15208-65F0E-Oil-Filter/dp/B00HKSM1A2?tag=evcompanion-20&linkCode=sl2&linkId=01d7cf20808e4574dd1cfaf9a636dbe5")
+        }
         return nil
     }
 
