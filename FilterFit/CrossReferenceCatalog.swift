@@ -215,6 +215,32 @@ enum CrossReferenceCatalog {
             makes: ["toyota"],
             engineIncludes: ["1gr", "4.0l"],
             years: 2003...2025
+        ),
+        PartCrossReference(
+            // Small Ford EcoBoost (1.0-2.3 I3/I4). Checked after the FL-500S group,
+            // which claims the 2.7/3.5 EcoBoost V6 and 5.0 V8.
+            application: "Ford small EcoBoost 1.0–2.3L (Escape, Edge 2.0, Bronco Sport, Maverick, Mustang 2.3)",
+            category: .oilFilter,
+            parts: [
+                CrossRefPart(brand: "OEM (Motorcraft)", partNumber: "FL-910S"),
+                CrossRefPart(brand: "FRAM", partNumber: "PH3614")
+            ],
+            makes: ["ford", "lincoln"],
+            engineIncludes: ["ecoboost"],
+            engineExcludes: ["2.7l", "3.5l", "coyote", "powerboost", "v6", "v8"],
+            years: 2013...2031
+        ),
+        PartCrossReference(
+            // GM Ecotec turbo (1.4/1.5/2.0L). OEM only. The 1.2/1.3L turbo I3 uses a
+            // different filter and is not matched.
+            application: "GM Ecotec 1.4–2.0L turbo (Malibu, Cruze, Equinox, Terrain, Encore)",
+            category: .oilFilter,
+            parts: [
+                CrossRefPart(brand: "OEM (ACDelco)", partNumber: "PF64")
+            ],
+            makes: ["chevrolet", "buick", "gmc", "cadillac"],
+            engineIncludes: ["1.4l turbo", "1.5l turbo", "2.0l turbo"],
+            years: 2011...2031
         )
     ]
 
