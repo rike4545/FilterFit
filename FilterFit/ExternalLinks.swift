@@ -93,6 +93,22 @@ enum ExternalLinks {
             // Toyota 4.0L V6 (1GR-FE) spin-on (4Runner, Tacoma V6, FJ Cruiser).
             return URL(string: "https://www.amazon.com/Genuine-90915-YZZD3-APSG-Compatible-vehicles/dp/B0D6ZY8Z2L?tag=evcompanion-20&linkCode=sl2&linkId=99c6d0f0299be45e86330fa27d1da22f")
         }
+        if pn.contains("15400-PLM-A02") {
+            // Genuine Honda/Acura spin-on (Civic, Accord, CR-V, Pilot, etc.).
+            return URL(string: "https://www.amazon.com/Acura-15400-PLM-A02-Engine-Oil-Filter/dp/B00KQWMJ60?tag=evcompanion-20&linkCode=sl2&linkId=b2aac2ac2fd268bc90afa647a65408ef")
+        }
+        if pn.contains("FL-500S") {
+            // Genuine Motorcraft (Ford 2.7-3.5 EcoBoost & 5.0 Coyote).
+            return URL(string: "https://www.amazon.com/Motorcraft-FL-500S-Original-Version-Filter/dp/B001KR1BQE?tag=evcompanion-20&linkCode=sl2&linkId=2dddd6f6d86f8d5c4aa1f43b779faa1a")
+        }
+        if pn.contains("MO-349") {
+            // Mopar 68191349AC (Chrysler/Jeep/Dodge/Ram 3.2-3.6 Pentastar V6).
+            return URL(string: "https://www.amazon.com/Mopar-68191349AC-Engines-Oil-Filter/dp/B00ED2I8KK?tag=evcompanion-20&linkCode=sl2&linkId=8f264fb6f174e0ae35710bd9e6bfb72b")
+        }
+        if pn.contains("PF63") {
+            // ACDelco PF63/PF63E (GM Gen V V8 & 3.6 V6).
+            return URL(string: "https://www.amazon.com/ACDelco-PF63-Professional-Engine-Filter/dp/B004O3WBYW?tag=evcompanion-20&linkCode=sl2&linkId=482d9df7e29ba9d9badc540e4c452dca")
+        }
         return nil
     }
 
