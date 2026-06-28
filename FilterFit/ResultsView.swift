@@ -20,9 +20,16 @@ struct ResultsView: View {
                     ForEach(recommendations) { recommendation in
                         VStack(alignment: .leading, spacing: 10) {
                             HStack(alignment: .firstTextBaseline) {
-                                Text(recommendation.brand)
-                                    .font(.dyslexic(.title3).bold())
-                                    .foregroundStyle(.black)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(recommendation.brand)
+                                        .font(.dyslexic(.title3).bold())
+                                        .foregroundStyle(.black)
+                                    if let maker = FilterBrandInfo.manufacturer(for: recommendation.brand) {
+                                        Text("Made by \(maker)")
+                                            .font(.dyslexic(.caption2))
+                                            .foregroundStyle(.black.opacity(0.55))
+                                    }
+                                }
                                 Spacer()
                                 confidenceBadge(recommendation.confidence)
                             }

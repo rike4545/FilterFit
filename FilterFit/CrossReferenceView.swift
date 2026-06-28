@@ -69,6 +69,10 @@ struct CrossReferenceView: View {
                     finderButton("FRAM Parts Search", ExternalLinks.framFinder)
                     finderButton("Purolator Part Finder", ExternalLinks.purolatorFinder)
                     finderButton("K&N Filter Finder", ExternalLinks.knFilterFinder)
+                    finderButton("AMSOIL Master Cross-Reference", ExternalLinks.amsoilFilterCrossRef)
+                    finderButton("NAPA Filter Lookup", ExternalLinks.napaFilterFinder)
+                    finderButton("Baldwin Filter Finder", ExternalLinks.baldwinFilterFinder)
+                    finderButton("Luber-finer Catalog", ExternalLinks.luberFinerFilters)
 
                     Button {
                         openURL(ExternalLinks.sourceSearch(domain: "rockauto.com", query: trimmedQuery))

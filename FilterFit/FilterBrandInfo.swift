@@ -1,0 +1,44 @@
+import Foundation
+
+/// Maps a filter brand to the company that actually manufactures it, for the
+/// widely-documented cases. Surfacing this helps users see that several
+/// "different" brands share one maker — e.g. WIX, Purolator, MANN-FILTER,
+/// FILTRON and NAPA Gold are all MANN+HUMMEL — which makes cross-references
+/// between them especially trustworthy.
+///
+/// Only relationships that are well-established are included; brands whose maker
+/// is uncertain return nil (no caption shown) rather than asserting a guess.
+enum FilterBrandInfo {
+    static func manufacturer(for brand: String) -> String? {
+        let b = brand.lowercased()
+
+        // MANN+HUMMEL group: MANN-FILTER (flagship), WIX (acq. 2016),
+        // Purolator (acq. 2013), FILTRON, and NAPA Gold (built by WIX).
+        if b.contains("mann") || b.contains("wix") || b.contains("purolator")
+            || b.contains("filtron") || b.contains("napa") {
+            return "MANN+HUMMEL"
+        }
+
+        // Mobil 1 filters are made/supplied by Highline Warren (2024+).
+        if b.contains("mobil") {
+            return "Highline Warren"
+        }
+
+        // FRAM is part of First Brands Group.
+        if b.contains("fram") {
+            return "First Brands Group"
+        }
+
+        // Baldwin and Hastings are Clarcor brands, owned by Parker Hannifin (2017).
+        if b.contains("baldwin") {
+            return "Parker Hannifin (Clarcor)"
+        }
+
+        // NOTE: AMSOIL and K&N are deliberately omitted — their filters are
+        // contract-manufactured and vary by application/era, so there is no single
+        // stable maker to assert (AMSOIL full-flow: Clarcor/Champion; bypass:
+        // in-house; air: founder-owned company; plus rebadged WIX/Donaldson/MANN).
+
+        return nil
+    }
+}

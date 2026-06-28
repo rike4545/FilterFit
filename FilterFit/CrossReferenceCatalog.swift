@@ -13,6 +13,15 @@ struct PartCrossReference: Identifiable, Hashable {
     let application: String
     let category: FilterCategory
     let parts: [CrossRefPart]
+
+    // Engine-aware matching metadata (empty = manual-lookup only, not auto-matched
+    // to a vehicle). A group matches a vehicle when its make is listed, no
+    // `engineExcludes` substring appears in the engine, and either `engineIncludes`
+    // is empty or one of its substrings appears in the engine.
+    var makes: [String] = []          // lowercased
+    var engineIncludes: [String] = [] // lowercased substrings; any match qualifies
+    var engineExcludes: [String] = [] // lowercased substrings; any match disqualifies
+    var years: ClosedRange<Int>? = nil // production era; nil = any year
 }
 
 /// Curated, widely-documented filter interchanges. These are reference
@@ -39,7 +48,7 @@ enum CrossReferenceCatalog {
 
     static let groups: [PartCrossReference] = [
         PartCrossReference(
-            application: "Toyota / Lexus 1.8–2.5L spin-on (Camry, Corolla, RAV4, ES, etc.)",
+            application: "Toyota / Lexus 1.8–2.5L spin-on (Corolla 1.8L, older Camry/RAV4 2AR)",
             category: .oilFilter,
             parts: [
                 CrossRefPart(brand: "OEM (Toyota)", partNumber: "90915-YZZF2"),
@@ -49,20 +58,27 @@ enum CrossReferenceCatalog {
                 CrossRefPart(brand: "Bosch", partNumber: "3300"),
                 CrossRefPart(brand: "Mobil 1", partNumber: "M1-110A"),
                 CrossRefPart(brand: "K&N", partNumber: "HP-1003")
-            ]
+            ],
+            makes: ["toyota", "lexus"],
+            engineIncludes: ["2ar", "2az", "2zr", "1zz", "1.8l"],
+            engineExcludes: ["a25a", "m20a", "2gr-fks", "2gr-fse"],
+            years: 1998...2019
         ),
         PartCrossReference(
-            application: "Toyota / Lexus 3.5L V6 cartridge (Camry, Highlander, RX, etc.)",
+            application: "Toyota / Lexus Dynamic Force & V6 cartridge (A25A 2.5L, M20A 2.0L, 2GR-FKS 3.5L)",
             category: .oilFilter,
             parts: [
                 CrossRefPart(brand: "OEM (Toyota)", partNumber: "04152-YZZA1"),
-                CrossRefPart(brand: "FRAM", partNumber: "CH10358"),
+                CrossRefPart(brand: "FRAM", partNumber: "CH9972"),
                 CrossRefPart(brand: "WIX", partNumber: "57047"),
                 CrossRefPart(brand: "Mobil 1", partNumber: "M1C-251A")
-            ]
+            ],
+            makes: ["toyota", "lexus"],
+            engineIncludes: ["a25a", "m20a", "2gr-fks", "2gr-fse"],
+            years: 2015...2031
         ),
         PartCrossReference(
-            application: "Honda 1.5L / 1.5T / 2.0L (Civic, Accord, CR-V, HR-V)",
+            application: "Honda / Acura gas spin-on (Civic, Accord, CR-V, Pilot, TLX, etc.)",
             category: .oilFilter,
             parts: [
                 CrossRefPart(brand: "OEM (Honda)", partNumber: "15400-PLM-A02"),
@@ -71,17 +87,55 @@ enum CrossReferenceCatalog {
                 CrossRefPart(brand: "Purolator", partNumber: "L14610"),
                 CrossRefPart(brand: "Bosch", partNumber: "3330"),
                 CrossRefPart(brand: "Mobil 1", partNumber: "M1-110A")
-            ]
+            ],
+            makes: ["honda", "acura"],
+            engineExcludes: ["hybrid", "electric"],
+            years: 2001...2031
         ),
         PartCrossReference(
-            application: "Ford EcoBoost / 5.0L Coyote (F-150, Mustang, Explorer, Edge)",
+            application: "Ford / Lincoln 2.7L–3.5L EcoBoost & 5.0L Coyote (F-150, Mustang GT, Expedition, Navigator)",
             category: .oilFilter,
             parts: [
                 CrossRefPart(brand: "OEM (Motorcraft)", partNumber: "FL-500S"),
+                CrossRefPart(brand: "Mobil 1", partNumber: "M1-212A"),
                 CrossRefPart(brand: "FRAM", partNumber: "XG10575"),
-                CrossRefPart(brand: "WIX", partNumber: "51372"),
-                CrossRefPart(brand: "Purolator", partNumber: "PL14610")
-            ]
+                CrossRefPart(brand: "WIX", partNumber: "51372")
+                // Purolator omitted: prior PL14610 was the Honda number (incorrect for
+                // FL-500S). Defer to the Purolator finder until verified.
+            ],
+            makes: ["ford", "lincoln"],
+            engineIncludes: ["2.7l", "3.5l", "5.0l", "coyote", "powerboost"],
+            engineExcludes: ["1.0l", "1.5l", "2.0l", "2.3l", "3.0l"],
+            years: 2011...2031
         )
     ]
+
+    // MARK: Engine-aware fitment (used by the result pipeline)
+
+    /// The best verified oil-filter interchange group for a vehicle's engine
+    /// platform, or nil when we have no confident match (caller defers to the
+    /// official finder rather than guessing).
+    static func oilFitment(make: String, model: String, engine: String, year: Int) -> PartCrossReference? {
+        let m = make.lowercased()
+        let e = engine.lowercased()
+        return groups.first { g in
+            g.category == .oilFilter &&
+            !g.makes.isEmpty && g.makes.contains(m) &&
+            (g.years?.contains(year) ?? true) &&
+            g.engineExcludes.allSatisfy { !e.contains($0) } &&
+            (g.engineIncludes.isEmpty || g.engineIncludes.contains { e.contains($0) })
+        }
+    }
+
+    /// The interchange part number for a brand within a group, if listed.
+    static func part(in group: PartCrossReference, brand: String) -> String? {
+        let key = brand.lowercased()
+        if key.contains("oem") {
+            return group.parts.first { $0.brand.lowercased().contains("oem") }?.partNumber
+        }
+        return group.parts.first { part in
+            let b = part.brand.lowercased()
+            return b.contains(key) || key.contains(b)
+        }?.partNumber
+    }
 }

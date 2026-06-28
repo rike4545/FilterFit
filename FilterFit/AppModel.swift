@@ -66,7 +66,7 @@ final class AppModel {
 
         // Curated real-world engines for the make/model, with "Unspecified" kept
         // as a final option for buyers who aren't sure which engine they have.
-        if let curated = EngineCatalog.engines(make: make, model: model), !curated.isEmpty {
+        if let curated = EngineCatalog.engines(make: make, model: model, year: year), !curated.isEmpty {
             return curated + ["Unspecified"]
         }
 
@@ -239,6 +239,22 @@ final class AppModel {
             )
         }
 
+        // 1a. Engine-aware verified oil-filter interchange (Toyota/Lexus, Honda/
+        //     Acura, Ford/Lincoln platforms). Matched by engine so a 2.5L I4 and a
+        //     3.5L V6 of the same model get their correct, different filters.
+        if category == .oilFilter,
+           let group = CrossReferenceCatalog.oilFitment(
+               make: vehicle.make, model: vehicle.model, engine: vehicle.engine, year: vehicle.year
+           ),
+           let part = CrossReferenceCatalog.part(in: group, brand: brand) {
+            return ResolvedModel(
+                model: part,
+                oemReference: CrossReferenceCatalog.part(in: group, brand: "OEM") ?? oemNumber,
+                confidence: .likely,
+                note: "Verified interchange for the \(group.application). Confirm your exact engine and gasket diameter before installing."
+            )
+        }
+
         // 1b. Year-aware curated catalog (cabin air, engine air, wipers, …).
         if let entry = VehiclePartCatalog.entry(
             make: vehicle.make, model: vehicle.model, year: vehicle.year, category: category
@@ -346,13 +362,13 @@ final class AppModel {
     private func recommendedBrands(for category: FilterCategory) -> [String] {
         switch category {
         case .oilFilter:
-            return ["OEM", "Mobil 1", "Purolator", "FRAM", "WIX", "K&N"]
+            return ["OEM", "Mobil 1", "Purolator", "FRAM", "WIX", "K&N", "AMSOIL", "NAPA", "Pennzoil"]
         case .engineAirFilter:
-            return ["OEM", "FRAM", "WIX", "Purolator", "K&N"]
+            return ["OEM", "FRAM", "WIX", "Purolator", "K&N", "Baldwin", "Luber-finer"]
         case .cabinAirFilter:
-            return ["OEM", "EcoGard", "FRAM", "Bosch", "Purolator"]
+            return ["OEM", "EcoGard", "FRAM", "Bosch", "Purolator", "Interfil"]
         case .fuelFilter:
-            return ["OEM", "WIX", "FRAM", "Bosch", "ACDelco"]
+            return ["OEM", "WIX", "FRAM", "Bosch", "ACDelco", "Baldwin", "NAPA", "Luber-finer"]
         case .transmissionFilter:
             return ["OEM", "WIX", "FRAM", "ACDelco", "Beck/Arnley"]
         case .wiperBlades:
@@ -427,6 +443,7 @@ final class AppModel {
             ],
             // Ford EcoBoost / 5.0L Coyote (others omitted pending verification)
             "FL-500S": [
+                "mobil": "M1-212A",
                 "wix": "51372"
             ]
         ]
@@ -507,6 +524,9 @@ final class AppModel {
     /// nil for brands without a dedicated finder (the buy links still apply).
     private func brandFinderOffer(brand: String, vehicle: VehicleSpec?) -> MerchantOffer? {
         let b = brand.lowercased()
+        if b.contains("oem"), let v = vehicle, let url = ExternalLinks.oemPartsFinder(make: v.make) {
+            return MerchantOffer(id: "oem-parts", merchant: "Genuine \(v.make) Parts", subtitle: "Official OEM parts store", url: url, isAffiliate: false)
+        }
         if b.contains("mobil") {
             let url = vehicle.flatMap(mobilRecommendationURL(for:)) ?? ExternalLinks.mobilOilFinder
             return MerchantOffer(id: "mobil-oem-finder", merchant: "Mobil 1 Finder", subtitle: "Official oil filter lookup", url: url, isAffiliate: false)
@@ -522,6 +542,24 @@ final class AppModel {
         }
         if b.contains("k&n") || b.contains("k and n") {
             return MerchantOffer(id: "kn-finder", merchant: "K&N Finder", subtitle: "Search by manufacturer", url: ExternalLinks.knFilterFinder, isAffiliate: false)
+        }
+        if b.contains("amsoil") {
+            return MerchantOffer(id: "amsoil-finder", merchant: "AMSOIL Cross-Ref", subtitle: "Master filter cross-reference", url: ExternalLinks.amsoilFilterCrossRef, isAffiliate: false)
+        }
+        if b.contains("napa") {
+            return MerchantOffer(id: "napa-finder", merchant: "NAPA Finder", subtitle: "Official filter lookup", url: ExternalLinks.napaFilterFinder, isAffiliate: false)
+        }
+        if b.contains("baldwin") {
+            return MerchantOffer(id: "baldwin-finder", merchant: "Baldwin Finder", subtitle: "Official filter finder", url: ExternalLinks.baldwinFilterFinder, isAffiliate: false)
+        }
+        if b.contains("pennzoil") {
+            return MerchantOffer(id: "pennzoil-finder", merchant: "Pennzoil Selector", subtitle: "Official filter selector", url: ExternalLinks.pennzoilFilterSelector, isAffiliate: false)
+        }
+        if b.contains("interfil") {
+            return MerchantOffer(id: "interfil-finder", merchant: "Interfil Catalog", subtitle: "Product catalog lookup", url: ExternalLinks.interfilCatalog, isAffiliate: false)
+        }
+        if b.contains("luber") {
+            return MerchantOffer(id: "luberfiner-finder", merchant: "Luber-finer", subtitle: "Heavy-duty filter catalog", url: ExternalLinks.luberFinerFilters, isAffiliate: false)
         }
         return nil
     }

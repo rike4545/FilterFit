@@ -8,11 +8,39 @@ enum ExternalLinks {
     static let wixFinder = URL(string: "https://www.wixfilters.com/en-us/filter-finder.html")!
     static let knFilterFinder = URL(string: "https://www.knfilters.com/oil-filters/search-by-manufacturer")!
     static let oreillyFilters = URL(string: "https://www.oreillyauto.com/shop/b/filters/a33cc96e8cbd")!
+    static let napaFilterFinder = URL(string: "https://napa-filters.com/filter-lookup")!
+    static let baldwinFilterFinder = URL(string: "https://www.baldwinfilters.com/us/en/filter-finder.html")!
+    static let pennzoilFilterSelector = URL(string: "https://www.pennzoil.com/en_us/filter-selector.html")!
+    static let interfilCatalog = URL(string: "https://interfil.com/en/product-catalog/")!
+    static let amsoilFilterCrossRef = URL(string: "https://www.amsoil.com/w/amsoillookups/masterfiltercrossref.aspx")!
+    static let luberFinerFilters = URL(string: "https://luberfiner.com/")!
+
+    // Genuine OEM parts retailers
+    static let moparOnlineParts = URL(string: "https://www.moparonlineparts.com/")!
+    static let toyotaGenuineParts = URL(string: "https://autoparts.toyota.com/")!
+    static let motorcraftParts = URL(string: "https://www.ford.com/support/category/motorcraft/products/")!
+
+    /// The official genuine-parts store for a make, if we have one. Covers the
+    /// brands these retailers actually supply (Toyota family; Stellantis/Mopar;
+    /// Ford/Motorcraft).
+    static func oemPartsFinder(make: String) -> URL? {
+        switch make.lowercased() {
+        case "toyota", "scion":
+            return toyotaGenuineParts
+        case "chrysler", "dodge", "jeep", "ram", "fiat":
+            return moparOnlineParts
+        case "ford", "lincoln", "mercury":
+            return motorcraftParts
+        default:
+            return nil
+        }
+    }
     static let oilFilterCrossRef = URL(string: "https://www.oilfilter-crossreference.com/")!
 
     // Educational guides (community references)
     static let oilGuyChartsCalculators = URL(string: "https://bobistheoilguy.com/category/charts-calculators/")!
     static let oilGuyAirFiltration = URL(string: "https://bobistheoilguy.com/category/air-filtration/")!
+    static let motorcycleFilterCrossRef = URL(string: "https://motorcycleinfo.calsci.com/FilterXRef.html")!
 
     // In-app feedback survey
     static let feedbackSurvey = URL(string: "https://forms.gle/x8MxnGUhsFeUzJb59")!

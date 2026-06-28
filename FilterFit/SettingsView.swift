@@ -220,8 +220,11 @@ struct SettingsView: View {
                     Link(destination: ExternalLinks.mobilOilFinder) {
                         Label("Find the Right Motor Oil", systemImage: "drop.fill")
                     }
+                    Link(destination: ExternalLinks.motorcycleFilterCrossRef) {
+                        Label("Motorcycle Filter Cross-Reference", systemImage: "bicycle")
+                    }
 
-                    Text("Independent references for filter charts, air-filtration comparisons, and motor-oil selection. Always confirm against your owner's manual.")
+                    Text("Independent references for filter charts, air-filtration comparisons, motor-oil selection, and motorcycle filters. Always confirm against your owner's manual.")
                         .font(.dyslexic(.caption))
                         .foregroundStyle(.secondary)
                 }

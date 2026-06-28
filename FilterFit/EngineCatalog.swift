@@ -10,16 +10,27 @@ import Foundation
 /// picker still treats the choice as a hint to verify, not a guarantee.
 enum EngineCatalog {
 
-    /// Realistic engine options for a make/model, or `nil` when we have no curated
-    /// data (the caller then keeps its existing fallback behavior).
-    static func engines(make: String, model: String) -> [String]? {
+    /// Realistic engine options for a make/model/year, or `nil` when we have no
+    /// curated data (the caller then keeps its existing fallback behavior).
+    ///
+    /// Year matters where a platform changed engine families — e.g. the Toyota
+    /// Camry 2.5L went from the 2AR-FE (spin-on oil filter) to the A25A (cartridge).
+    /// Year-specific entries keep older vehicles from showing a modern engine code
+    /// that would mis-match the filter catalog.
+    static func engines(make: String, model: String, year: Int) -> [String]? {
         let makeKey = make.lowercased().trimmingCharacters(in: .whitespaces)
         let modelKey = model.lowercased().trimmingCharacters(in: .whitespaces)
 
-        // 1. Exact "make|model" match.
+        // 1. Year-specific override for platforms whose engines changed over time.
+        if let eras = modelEnginesByYear["\(makeKey)|\(modelKey)"],
+           let era = eras.first(where: { $0.years.contains(year) }) {
+            return era.engines
+        }
+
+        // 2. Exact year-agnostic "make|model" match.
         if let exact = modelEngines["\(makeKey)|\(modelKey)"] { return exact }
 
-        // 2. Base-model prefix match, so a submodel like "Civic Si" resolves to
+        // 3. Base-model prefix match, so a submodel like "Civic Si" resolves to
         //    the Civic engine set.
         for (key, value) in modelEngines {
             let parts = key.split(separator: "|", maxSplits: 1).map(String.init)
@@ -29,6 +40,43 @@ enum EngineCatalog {
 
         return nil
     }
+
+    /// Year-scoped engine lineups for platforms where the engine family (and thus
+    /// the correct filter) changed. Checked before the year-agnostic map above.
+    private static let modelEnginesByYear: [String: [(years: ClosedRange<Int>, engines: [String])]] = [
+        "toyota|camry": [
+            (2002...2006, ["2.4L I4 (2AZ-FE)", "3.0L V6 (1MZ-FE)", "3.3L V6 (3MZ-FE)"]),
+            (2007...2011, ["2.4L I4 (2AZ-FE)", "3.5L V6 (2GR-FE)", "2.4L Hybrid (2AZ-FXE)"]),
+            (2012...2017, ["2.5L I4 (2AR-FE)", "3.5L V6 (2GR-FE)", "2.5L Hybrid (2AR-FXE)"]),
+            (2018...2031, ["2.5L I4 (A25A)", "3.5L V6 (2GR-FKS)", "2.5L Hybrid"]),
+        ],
+        "toyota|corolla": [
+            (2003...2008, ["1.8L I4 (1ZZ-FE)"]),
+            (2009...2019, ["1.8L I4 (2ZR-FE)"]),
+            (2020...2031, ["2.0L I4 (M20A)", "1.8L Hybrid"]),
+        ],
+        "toyota|rav4": [
+            (2006...2012, ["2.4L I4 (2AZ-FE)", "2.5L I4 (2AR-FE)", "3.5L V6 (2GR-FE)"]),
+            (2013...2018, ["2.5L I4 (2AR-FE)"]),
+            (2019...2031, ["2.5L I4 (A25A)", "2.5L Hybrid"]),
+        ],
+        "toyota|highlander": [
+            (2008...2013, ["2.7L I4 (1AR-FE)", "3.5L V6 (2GR-FE)"]),
+            (2014...2019, ["3.5L V6 (2GR-FKS)", "3.5L Hybrid (2GR-FXS)"]),
+            (2020...2031, ["3.5L V6 (2GR-FKS)", "2.4L Turbo I4", "2.5L Hybrid"]),
+        ],
+        "honda|accord": [
+            (2003...2007, ["2.4L I4 (K24)", "3.0L V6 (J30)"]),
+            (2008...2012, ["2.4L I4 (K24)", "3.5L V6 (J35)"]),
+            (2013...2017, ["2.4L I4 (K24)", "3.5L V6 (J35)", "2.0L Hybrid"]),
+            (2018...2031, ["1.5L Turbo I4", "2.0L Turbo I4", "2.0L Hybrid"]),
+        ],
+        "honda|civic": [
+            (2006...2011, ["1.8L I4 (R18)", "2.0L I4 (K20) (Si)"]),
+            (2012...2015, ["1.8L I4 (R18)", "2.4L I4 (K24) (Si)"]),
+            (2016...2031, ["2.0L I4", "1.5L Turbo I4", "2.0L Turbo I4 (Type R)", "2.0L Hybrid"]),
+        ],
+    ]
 
     /// Engine lineups keyed by "make|model" (both lowercased). Strings include
     /// displacement, configuration, and a well-known engine code where it helps
