@@ -39,10 +39,13 @@ enum FilterBrandInfo {
             return "Premium Guard (PGI)"
         }
 
-        // NOTE: AMSOIL and K&N are deliberately omitted — their filters are
+        // NOTE: AMSOIL, K&N, and Mopar are deliberately omitted — their filters are
         // contract-manufactured and vary by application/era, so there is no single
         // stable maker to assert (AMSOIL full-flow: Clarcor/Champion; bypass:
-        // in-house; air: founder-owned company; plus rebadged WIX/Donaldson/MANN).
+        // in-house; air: founder-owned company; plus rebadged WIX/Donaldson/MANN.
+        // Mopar OEM filters are sourced from MANN+HUMMEL, Purolator, WIX, and
+        // Champion Labs depending on application). OEM cards also carry no maker
+        // caption by design — the brand string is the generic "OEM".
 
         return nil
     }
