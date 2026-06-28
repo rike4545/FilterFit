@@ -113,6 +113,10 @@ enum ExternalLinks {
             // Genuine Subaru boxer spin-on (Outback, Forester, Crosstrek, Ascent).
             return URL(string: "https://www.amazon.com/Subaru-available-Crosstrek-SOA6351520815-803916010/dp/B0BQX1RDFK?tag=evcompanion-20&linkCode=sl2&linkId=0d532c9047dc80c114bce20d04f6ce45")
         }
+        if pn.contains("04152-YZZA1") {
+            // Genuine Toyota cartridge (Camry/RAV4/Corolla 2.0/Highlander, Dynamic Force & V6).
+            return URL(string: "https://www.amazon.com/Genuine-Toyota-Filter-Gasket-04152-Yzza1/dp/B07985JTSK?tag=evcompanion-20&linkCode=sl2&linkId=2c29d0e8e5bb18f16d8ebf77323283bd")
+        }
         return nil
     }
 
