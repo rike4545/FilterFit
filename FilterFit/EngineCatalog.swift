@@ -140,6 +140,47 @@ enum EngineCatalog {
             (2010...2024, ["4.0L V6 (1GR-FE)"]),
             (2025...2031, ["2.4L Turbo I4", "2.4L Turbo Hybrid (i-FORCE MAX)"]),
         ],
+        "toyota|tundra": [
+            (2007...2021, ["4.0L V6 (1GR-FE)", "4.6L V8 (1UR-FE)", "5.7L V8 (3UR-FE)"]),
+            (2022...2031, ["3.4L Twin-Turbo V6 (i-FORCE)", "3.4L Twin-Turbo V6 Hybrid (i-FORCE MAX)"]),
+        ],
+        "subaru|outback": [
+            (2010...2014, ["2.5L H4 (EJ25)", "3.6L H6 (EZ36)"]),
+            (2015...2019, ["2.5L H4 (FB25)", "3.6L H6 (EZ36)"]),
+            (2020...2031, ["2.5L H4 (FB25)", "2.4L Turbo H4 (FA24)"]),
+        ],
+        "subaru|forester": [
+            (2009...2013, ["2.5L H4 (EJ25)", "2.5L Turbo H4 (EJ25 XT)"]),
+            (2014...2018, ["2.5L H4 (FB25)", "2.0L Turbo H4 (FA20 XT)"]),
+            (2019...2031, ["2.5L H4 (FB25)"]),
+        ],
+        "hyundai|elantra": [
+            (2011...2016, ["1.8L I4 (Nu)"]),
+            (2017...2020, ["2.0L I4 (Nu)", "1.4L Turbo I4 (Eco)", "1.6L Turbo I4 (Sport)"]),
+            (2021...2031, ["2.0L I4", "1.6L Turbo I4 (N Line)", "2.0L Turbo I4 (N)", "1.6L Hybrid"]),
+        ],
+        "hyundai|sonata": [
+            (2011...2014, ["2.4L I4 (Theta II)", "2.0L Turbo I4"]),
+            (2015...2019, ["2.4L I4", "1.6L Turbo I4 (Eco)", "2.0L Turbo I4"]),
+            (2020...2031, ["2.5L I4", "1.6L Turbo I4", "2.5L Turbo I4 (N Line)", "2.0L Hybrid"]),
+        ],
+        "kia|sorento": [
+            (2011...2015, ["2.4L I4", "3.5L V6"]),
+            (2016...2020, ["2.4L I4", "3.3L V6", "2.0L Turbo I4"]),
+            (2021...2031, ["2.5L I4", "2.5L Turbo I4", "1.6L Turbo Hybrid"]),
+        ],
+        "ford|escape": [
+            (2013...2019, ["2.5L I4", "1.6L EcoBoost I4", "2.0L EcoBoost I4"]),
+            (2020...2031, ["1.5L EcoBoost I3", "2.0L EcoBoost I4", "2.5L Hybrid"]),
+        ],
+        "gmc|sierra 1500": [
+            (2014...2018, ["4.3L V6", "5.3L V8", "6.2L V8"]),
+            (2019...2031, ["2.7L Turbo I4", "5.3L V8", "6.2L V8", "3.0L Duramax Diesel I6"]),
+        ],
+        "ram|1500": [
+            (2011...2018, ["3.6L V6 (Pentastar)", "5.7L V8 HEMI", "3.0L EcoDiesel V6"]),
+            (2019...2031, ["3.6L V6 (Pentastar)", "5.7L V8 HEMI", "3.0L EcoDiesel V6", "6.2L Supercharged V8 (TRX)"]),
+        ],
     ]
 
     /// Engine lineups keyed by "make|model" (both lowercased). Strings include

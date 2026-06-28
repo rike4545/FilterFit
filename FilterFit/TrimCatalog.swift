@@ -132,6 +132,61 @@ enum TrimCatalog {
             (2010...2024, ["SR5", "TRD Sport", "TRD Off-Road", "Limited", "TRD Pro"]),
             (2025...2031, ["SR5", "TRD Sport", "TRD Off-Road", "Limited", "Platinum", "TRD Pro", "Trailhunter"]),
         ],
+        "toyota|highlander": [
+            (2008...2013, ["Base", "Plus", "SE", "Limited"]),
+            (2014...2019, ["LE", "LE Plus", "XLE", "SE", "Limited", "Limited Platinum"]),
+            (2020...2031, ["L", "LE", "XLE", "XSE", "Limited", "Platinum"]),
+        ],
+        "toyota|tundra": [
+            (2007...2021, ["SR", "SR5", "Limited", "Platinum", "1794 Edition", "TRD Pro"]),
+            (2022...2031, ["SR", "SR5", "Limited", "Platinum", "1794 Edition", "TRD Pro", "Capstone"]),
+        ],
+        "honda|pilot": [
+            (2009...2015, ["LX", "EX", "EX-L", "Touring"]),
+            (2016...2022, ["LX", "EX", "EX-L", "Touring", "Elite", "Black Edition"]),
+            (2023...2031, ["Sport", "EX-L", "TrailSport", "Touring", "Elite", "Black Edition"]),
+        ],
+        "honda|odyssey": [
+            (2011...2017, ["LX", "EX", "EX-L", "Touring", "Touring Elite"]),
+            (2018...2031, ["LX", "EX", "EX-L", "Touring", "Elite"]),
+        ],
+        "subaru|outback": [
+            (2010...2014, ["2.5i", "2.5i Premium", "2.5i Limited", "3.6R"]),
+            (2015...2019, ["2.5i", "Premium", "Limited", "Touring", "3.6R"]),
+            (2020...2031, ["Base", "Premium", "Onyx Edition", "Limited", "Touring", "Wilderness"]),
+        ],
+        "subaru|forester": [
+            (2009...2013, ["2.5X", "2.5X Premium", "2.5X Limited", "2.5XT"]),
+            (2014...2018, ["2.5i", "Premium", "Limited", "Touring", "2.0XT"]),
+            (2019...2031, ["Base", "Premium", "Sport", "Limited", "Touring", "Wilderness"]),
+        ],
+        "hyundai|elantra": [
+            (2011...2016, ["GLS", "SE", "Limited", "Sport"]),
+            (2017...2020, ["SE", "SEL", "Value", "Eco", "Limited", "Sport"]),
+            (2021...2031, ["SE", "SEL", "N Line", "Limited", "N"]),
+        ],
+        "hyundai|sonata": [
+            (2011...2014, ["GLS", "SE", "Limited"]),
+            (2015...2019, ["SE", "Sport", "Eco", "Limited"]),
+            (2020...2031, ["SE", "SEL", "SEL Plus", "Limited", "N Line"]),
+        ],
+        "kia|sorento": [
+            (2011...2015, ["LX", "EX", "SX", "Limited"]),
+            (2016...2020, ["L", "LX", "EX", "SX", "SX Limited"]),
+            (2021...2031, ["LX", "S", "EX", "SX", "SX Prestige", "X-Line"]),
+        ],
+        "ford|escape": [
+            (2013...2019, ["S", "SE", "SEL", "Titanium"]),
+            (2020...2031, ["S", "SE", "SEL", "ST-Line", "Titanium", "Platinum"]),
+        ],
+        "gmc|sierra 1500": [
+            (2014...2018, ["Base", "SLE", "SLT", "Denali"]),
+            (2019...2031, ["Pro", "SLE", "Elevation", "SLT", "AT4", "Denali", "Denali Ultimate"]),
+        ],
+        "ram|1500": [
+            (2011...2018, ["Tradesman", "Express", "Big Horn", "Laramie", "Rebel", "Laramie Longhorn", "Limited"]),
+            (2019...2031, ["Tradesman", "Big Horn", "Laramie", "Rebel", "Limited Longhorn", "Limited", "TRX"]),
+        ],
     ]
 
     /// Trim lineups keyed by "make|model" (both lowercased).
