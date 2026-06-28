@@ -453,5 +453,103 @@ enum EngineCatalog {
         "mitsubishi|outlander": ["2.5L I4", "2.4L Plug-in Hybrid I4"],
         "mitsubishi|outlander sport": ["2.0L I4", "2.4L I4"],
         "mitsubishi|eclipse cross": ["1.5L Turbo I4"],
+        "mitsubishi|mirage": ["1.2L I3"],
+
+        // Ford / Lincoln (additional)
+        "ford|taurus": ["3.5L V6", "2.0L EcoBoost I4", "3.5L EcoBoost V6 (SHO)"],
+        "ford|flex": ["3.5L V6", "3.5L EcoBoost V6"],
+        "ford|fiesta": ["1.6L I4", "1.0L EcoBoost I3", "1.6L Turbo I4 (ST)"],
+        "ford|transit connect": ["2.0L I4", "2.5L I4"],
+        "lincoln|mkz": ["2.0L EcoBoost I4", "3.0L Twin-Turbo V6", "2.0L Hybrid"],
+        "lincoln|mkx": ["3.7L V6", "2.7L EcoBoost V6"],
+        "lincoln|mkc": ["2.0L EcoBoost I4", "2.3L EcoBoost I4"],
+        "lincoln|continental": ["3.7L V6", "2.7L EcoBoost V6", "3.0L Twin-Turbo V6"],
+
+        // GM (additional)
+        "chevrolet|sonic": ["1.8L I4", "1.4L Turbo I4"],
+        "chevrolet|hhr": ["2.2L I4", "2.4L I4", "2.0L Turbo I4 (SS)"],
+        "gmc|savana": ["4.3L V6", "6.6L V8"],
+        "buick|lacrosse": ["2.4L I4", "3.6L V6", "2.5L Hybrid"],
+        "buick|regal": ["2.0L Turbo I4", "2.5L I4"],
+        "buick|verano": ["2.4L I4", "2.0L Turbo I4"],
+        "pontiac|g6": ["2.4L I4", "3.5L V6", "3.6L V6"],
+        "pontiac|grand prix": ["3.8L V6", "5.3L V8 (GXP)"],
+        "pontiac|vibe": ["1.8L I4 (2ZR-FE)", "2.4L I4 (2AZ-FE)"],
+        "saturn|vue": ["2.4L I4", "3.5L V6", "3.6L V6"],
+        "saturn|aura": ["2.4L I4", "3.5L V6", "3.6L V6"],
+
+        // Stellantis (additional)
+        "dodge|grand caravan": ["3.6L V6 (Pentastar)"],
+        "dodge|journey": ["2.4L I4", "3.6L V6 (Pentastar)"],
+        "dodge|dart": ["2.0L I4", "1.4L Turbo I4", "2.4L I4"],
+        "dodge|avenger": ["2.4L I4", "3.6L V6 (Pentastar)"],
+        "chrysler|town & country": ["3.6L V6 (Pentastar)"],
+        "chrysler|200": ["2.4L I4", "3.6L V6 (Pentastar)"],
+        "jeep|liberty": ["3.7L V6"],
+        "jeep|patriot": ["2.0L I4", "2.4L I4"],
+        "jeep|commander": ["3.7L V6", "4.7L V8", "5.7L V8 HEMI"],
+
+        // Nissan / Honda (additional)
+        "nissan|juke": ["1.6L Turbo I4 (HR16DDT)"],
+        "nissan|xterra": ["4.0L V6 (VQ40)"],
+        "nissan|quest": ["3.5L V6 (VQ35)"],
+        "honda|element": ["2.4L I4 (K24)"],
+        "honda|crosstour": ["2.4L I4 (K24)", "3.5L V6 (J35)"],
+
+        // Genesis
+        "genesis|g70": ["2.0L Turbo I4", "2.5L Turbo I4", "3.3L Twin-Turbo V6"],
+        "genesis|g80": ["2.5L Turbo I4", "3.5L Twin-Turbo V6"],
+        "genesis|g90": ["3.3L Twin-Turbo V6", "3.5L Twin-Turbo V6", "5.0L V8"],
+        "genesis|gv70": ["2.5L Turbo I4", "3.5L Twin-Turbo V6"],
+        "genesis|gv80": ["2.5L Turbo I4", "3.5L Twin-Turbo V6"],
+
+        // Acura / Infiniti (additional)
+        "acura|tsx": ["2.4L I4 (K24)", "3.5L V6 (J35)"],
+        "acura|tl": ["3.5L V6 (J35)", "3.7L V6 (J37)"],
+        "acura|ilx": ["2.0L I4", "2.4L I4 (K24)"],
+        "infiniti|g37": ["3.7L V6 (VQ37)"],
+        "infiniti|q60": ["2.0L Turbo I4", "3.0L Twin-Turbo V6 (VR30)"],
+        "infiniti|qx80": ["5.6L V8 (VK56)", "3.5L Twin-Turbo V6 (VR35)"],
+
+        // Lexus (additional)
+        "lexus|ls": ["4.6L V8 (1UR-FE)", "3.4L Twin-Turbo V6", "3.5L Hybrid"],
+        "lexus|gs": ["3.5L V6 (2GR-FKS)", "3.5L Hybrid", "5.0L V8 (2UR-GSE, GS F)"],
+        "lexus|rc": ["2.0L Turbo I4", "3.5L V6 (2GR-FKS)", "5.0L V8 (2UR-GSE, RC F)"],
+        "lexus|lx": ["5.7L V8 (3UR-FE)", "3.4L Twin-Turbo V6 (i-FORCE MAX)"],
+
+        // BMW / Mercedes / Audi (additional)
+        "bmw|2 series": ["2.0L Turbo I4 (B48)", "3.0L Turbo I6 (B58)"],
+        "bmw|4 series": ["2.0L Turbo I4 (B48)", "3.0L Turbo I6 (B58)"],
+        "bmw|7 series": ["3.0L Turbo I6 (B58)", "4.4L Twin-Turbo V8 (N63)"],
+        "bmw|x4": ["2.0L Turbo I4 (B48)", "3.0L Turbo I6 (B58)"],
+        "bmw|x6": ["3.0L Turbo I6 (B58)", "4.4L Twin-Turbo V8 (N63)"],
+        "mercedes-benz|s-class": ["3.0L Turbo I6 (M256)", "4.0L Twin-Turbo V8 (M177)"],
+        "mercedes-benz|a-class": ["2.0L Turbo I4 (M260)"],
+        "mercedes-benz|cla": ["2.0L Turbo I4 (M260)"],
+        "mercedes-benz|glb": ["2.0L Turbo I4 (M260)"],
+        "audi|a5": ["2.0L Turbo I4 (EA888)", "3.0L Turbo V6 (S5)"],
+        "audi|a7": ["3.0L Turbo V6 (EA839)"],
+        "audi|q8": ["3.0L Turbo V6 (EA839)", "4.0L Twin-Turbo V8 (SQ8)"],
+
+        // Porsche / Land Rover / Mini / Volvo (additional)
+        "porsche|cayenne": ["3.0L Turbo V6", "2.9L Twin-Turbo V6", "4.0L Twin-Turbo V8"],
+        "porsche|macan": ["2.0L Turbo I4", "2.9L Twin-Turbo V6", "3.0L Turbo V6"],
+        "porsche|911": ["3.0L Twin-Turbo H6", "3.7L Twin-Turbo H6 (Turbo)", "4.0L H6 (GT3)"],
+        "porsche|panamera": ["2.9L Twin-Turbo V6", "4.0L Twin-Turbo V8"],
+        "land rover|range rover": ["3.0L Turbo I6 (Ingenium)", "4.4L Twin-Turbo V8", "5.0L Supercharged V8"],
+        "land rover|discovery": ["2.0L Turbo I4", "3.0L Turbo I6 (Ingenium)"],
+        "land rover|defender": ["2.0L Turbo I4", "3.0L Turbo I6 (Ingenium)", "5.0L Supercharged V8"],
+        "mini|cooper": ["1.5L Turbo I3", "2.0L Turbo I4 (S/JCW)"],
+        "mini|countryman": ["1.5L Turbo I3", "2.0L Turbo I4 (S/JCW)"],
+        "volvo|s90": ["2.0L Turbo I4 (B5/B6)", "2.0L Turbo Plug-in Hybrid I4 (T8)"],
+        "volvo|v60": ["2.0L Turbo I4 (B5)", "2.0L Turbo Plug-in Hybrid I4 (T8)"],
+
+        // Scion / Mercury (additional)
+        "scion|tc": ["2.4L I4 (2AZ-FE)", "2.5L I4 (2AR-FE)"],
+        "scion|xb": ["1.5L I4 (1NZ-FE)", "2.4L I4 (2AZ-FE)"],
+        "scion|frs": ["2.0L H4 (FA20)"],
+        "mercury|grand marquis": ["4.6L V8 (Modular)"],
+        "mercury|milan": ["2.3L I4", "2.5L I4", "3.0L V6"],
+        "mazda|cx-3": ["2.0L I4 (Skyactiv-G)"],
     ]
 }

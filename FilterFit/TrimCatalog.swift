@@ -457,6 +457,104 @@ enum TrimCatalog {
         "mitsubishi|outlander": ["ES", "SE", "SEL", "Platinum"],
         "mitsubishi|outlander sport": ["ES", "SE", "SEL"],
         "mitsubishi|eclipse cross": ["ES", "LE", "SE", "SEL"],
+        "mitsubishi|mirage": ["ES", "LE", "SE", "GT"],
+
+        // Ford / Lincoln (additional)
+        "ford|taurus": ["SE", "SEL", "Limited", "SHO"],
+        "ford|flex": ["SE", "SEL", "Limited"],
+        "ford|fiesta": ["S", "SE", "SES", "Titanium", "ST"],
+        "ford|transit connect": ["XL", "XLT", "Titanium"],
+        "lincoln|mkz": ["Base", "Select", "Reserve"],
+        "lincoln|mkx": ["Premiere", "Select", "Reserve"],
+        "lincoln|mkc": ["Premiere", "Select", "Reserve", "Black Label"],
+        "lincoln|continental": ["Premiere", "Select", "Reserve", "Black Label"],
+
+        // GM (additional)
+        "chevrolet|sonic": ["LS", "LT", "LTZ", "RS"],
+        "chevrolet|hhr": ["LS", "LT", "SS"],
+        "gmc|savana": ["Work Van", "LS", "LT"],
+        "buick|lacrosse": ["Base", "Preferred", "Essence", "Premium", "Avenir"],
+        "buick|regal": ["Base", "Preferred", "Essence", "GS", "Avenir"],
+        "buick|verano": ["Base", "Convenience", "Leather", "Premium"],
+        "pontiac|g6": ["Base", "GT", "GTP", "GXP"],
+        "pontiac|grand prix": ["Base", "GT", "GXP"],
+        "pontiac|vibe": ["Base", "GT"],
+        "saturn|vue": ["Base", "XE", "XR", "Red Line"],
+        "saturn|aura": ["XE", "XR", "Green Line"],
+
+        // Stellantis (additional)
+        "dodge|grand caravan": ["SE", "SXT", "GT", "R/T"],
+        "dodge|journey": ["SE", "SXT", "Crossroad", "GT", "R/T"],
+        "dodge|dart": ["SE", "SXT", "Aero", "GT", "Limited", "R/T"],
+        "dodge|avenger": ["SE", "SXT", "R/T"],
+        "chrysler|town & country": ["LX", "Touring", "S", "Limited"],
+        "chrysler|200": ["LX", "Touring", "Limited", "S", "C"],
+        "jeep|liberty": ["Sport", "Limited", "Renegade"],
+        "jeep|patriot": ["Sport", "Latitude", "High Altitude", "Limited"],
+        "jeep|commander": ["Sport", "Limited", "Overland"],
+
+        // Nissan / Honda (additional)
+        "nissan|juke": ["S", "SV", "SL", "NISMO"],
+        "nissan|xterra": ["X", "S", "SV", "PRO-4X"],
+        "nissan|quest": ["S", "SV", "SL", "Platinum"],
+        "honda|element": ["LX", "EX", "SC"],
+        "honda|crosstour": ["EX", "EX-L"],
+
+        // Genesis
+        "genesis|g70": ["2.0T", "2.5T", "3.3T"],
+        "genesis|g80": ["2.5T", "3.5T"],
+        "genesis|g90": ["3.3T", "3.5T", "5.0 Ultimate"],
+        "genesis|gv70": ["2.5T", "3.5T"],
+        "genesis|gv80": ["2.5T", "3.5T"],
+
+        // Acura / Infiniti (additional)
+        "acura|tsx": ["Base", "Technology", "V6", "Special Edition"],
+        "acura|tl": ["Base", "Technology", "SH-AWD", "Advance"],
+        "acura|ilx": ["Base", "Premium", "Technology", "A-Spec"],
+        "infiniti|g37": ["Journey", "x", "Sport", "IPL"],
+        "infiniti|q60": ["Pure", "Luxe", "Sport", "Red Sport 400"],
+        "infiniti|qx80": ["Luxe", "Premium Select", "Sensory", "Autograph"],
+
+        // Lexus (additional)
+        "lexus|ls": ["460", "500", "500h", "500 F Sport"],
+        "lexus|gs": ["350", "350 F Sport", "450h", "F"],
+        "lexus|rc": ["300", "350", "350 F Sport", "F"],
+        "lexus|lx": ["570", "600", "600 F Sport"],
+
+        // BMW / Mercedes / Audi (additional)
+        "bmw|2 series": ["230i", "M240i"],
+        "bmw|4 series": ["430i", "440i", "M440i"],
+        "bmw|7 series": ["740i", "750i", "760i", "M760i"],
+        "bmw|x4": ["xDrive30i", "M40i"],
+        "bmw|x6": ["sDrive40i", "xDrive40i", "M60i"],
+        "mercedes-benz|s-class": ["S 500", "S 580", "Maybach S 580", "AMG S 63"],
+        "mercedes-benz|a-class": ["A 220", "AMG A 35"],
+        "mercedes-benz|cla": ["CLA 250", "AMG CLA 35", "AMG CLA 45"],
+        "mercedes-benz|glb": ["GLB 250", "AMG GLB 35"],
+        "audi|a5": ["Premium", "Premium Plus", "Prestige", "S5"],
+        "audi|a7": ["Premium Plus", "Prestige", "S7", "RS 7"],
+        "audi|q8": ["Premium", "Premium Plus", "Prestige", "SQ8"],
+
+        // Porsche / Land Rover / Mini / Volvo (additional)
+        "porsche|cayenne": ["Base", "S", "GTS", "Turbo"],
+        "porsche|macan": ["Base", "T", "S", "GTS"],
+        "porsche|911": ["Carrera", "Carrera S", "Carrera 4S", "Turbo", "Turbo S", "GT3"],
+        "porsche|panamera": ["Base", "4", "4S", "GTS", "Turbo"],
+        "land rover|range rover": ["SE", "HSE", "Autobiography", "SV"],
+        "land rover|discovery": ["S", "SE", "R-Dynamic S", "R-Dynamic SE"],
+        "land rover|defender": ["S", "SE", "X-Dynamic SE", "X"],
+        "mini|cooper": ["Base", "S", "John Cooper Works"],
+        "mini|countryman": ["Base", "S", "John Cooper Works"],
+        "volvo|s90": ["Core", "Plus", "Ultimate"],
+        "volvo|v60": ["Core", "Plus", "Ultimate", "Cross Country"],
+
+        // Scion / Mercury (additional, common used vehicles)
+        "scion|tc": ["Base", "Release Series", "Monogram"],
+        "scion|xb": ["Base", "Release Series"],
+        "scion|frs": ["Base", "Release Series"],
+        "mercury|grand marquis": ["GS", "LS"],
+        "mercury|milan": ["Base", "Premier"],
+        "mazda|cx-3": ["Sport", "Touring", "Grand Touring"],
     ]
 
     /// Brand-flavored defaults for makes where the generic placeholder list would
