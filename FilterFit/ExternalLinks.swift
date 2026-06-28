@@ -85,6 +85,10 @@ enum ExternalLinks {
             // Toyota/Honda spin-on — the app's most-recommended filter.
             return URL(string: "https://www.amazon.com/Mobil-M1-110A-Extended-Performance-Filter/dp/B0727SCP22?tag=evcompanion-20&linkCode=sl2&linkId=c3279c44ae8bc7a04cf867c49eccdc8b")
         }
+        if pn.contains("90915-YZZF2") || pn.contains("90915-YZZN1") {
+            // Genuine Toyota spin-on filter (current 90915-YZZN1 supersedes YZZF2).
+            return URL(string: "https://www.amazon.com/Toyota-Genuine-Filter-90915-YZZN1-Engine/dp/B0DVV74BZR?tag=evcompanion-20&linkCode=sl2&linkId=dd87f55039bc7ddcb96d55b5ffb2784d")
+        }
         return nil
     }
 
