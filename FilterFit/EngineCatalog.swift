@@ -286,6 +286,52 @@ enum EngineCatalog {
             (2011...2020, ["3.6L V6 (Pentastar)", "5.7L V8 HEMI", "6.4L V8 (SRT)"]),
             (2021...2031, ["3.6L V6 (Pentastar)", "5.7L V8 HEMI", "6.4L V8 (SRT 392)", "6.2L Supercharged V8 (Hellcat)"]),
         ],
+        "kia|soul": [
+            (2010...2013, ["1.6L I4", "2.0L I4"]),
+            (2014...2019, ["1.6L I4", "2.0L I4", "1.6L Turbo I4"]),
+            (2020...2031, ["2.0L I4", "1.6L Turbo I4"]),
+        ],
+        "kia|forte": [
+            (2010...2018, ["1.8L I4", "2.0L I4", "1.6L Turbo I4 (SX)"]),
+            (2019...2031, ["2.0L I4", "1.6L Turbo I4 (GT)"]),
+        ],
+        "hyundai|kona": [
+            (2018...2023, ["2.0L I4", "1.6L Turbo I4", "2.0L Turbo I4 (N)"]),
+            (2024...2031, ["2.0L I4", "1.6L Turbo I4"]),
+        ],
+        "volkswagen|tiguan": [
+            (2009...2017, ["2.0L Turbo I4 (EA888)"]),
+            (2018...2031, ["2.0L Turbo I4 (EA888)"]),
+        ],
+        "volkswagen|passat": [
+            (2012...2019, ["2.5L I5", "1.8L Turbo I4 (EA888)", "3.6L VR6", "2.0L TDI Diesel I4"]),
+            (2020...2031, ["2.0L Turbo I4 (EA888)"]),
+        ],
+        "subaru|legacy": [
+            (2010...2014, ["2.5L H4 (EJ25)", "2.5L Turbo H4 (EJ25 GT)", "3.6L H6 (EZ36)"]),
+            (2015...2019, ["2.5L H4 (FB25)", "3.6L H6 (EZ36)"]),
+            (2020...2031, ["2.5L H4 (FB25)", "2.4L Turbo H4 (FA24)"]),
+        ],
+        "toyota|avalon": [
+            (2013...2018, ["3.5L V6 (2GR-FE)", "2.5L Hybrid"]),
+            (2019...2031, ["3.5L V6 (2GR-FKS)", "2.5L Hybrid"]),
+        ],
+        "chevrolet|cruze": [
+            (2011...2015, ["1.4L Turbo I4", "1.8L I4", "2.0L Turbo Diesel I4"]),
+            (2016...2031, ["1.4L Turbo I4", "1.6L Turbo Diesel I4"]),
+        ],
+        "toyota|sequoia": [
+            (2008...2022, ["5.7L V8 (3UR-FE)"]),
+            (2023...2031, ["3.4L Twin-Turbo V6 Hybrid (i-FORCE MAX)"]),
+        ],
+        "ford|ranger": [
+            (2019...2023, ["2.3L EcoBoost I4"]),
+            (2024...2031, ["2.3L EcoBoost I4", "2.7L EcoBoost V6 (Raptor)"]),
+        ],
+        "chevrolet|trax": [
+            (2015...2022, ["1.4L Turbo I4"]),
+            (2024...2031, ["1.2L Turbo I3"]),
+        ],
     ]
 
     /// Engine lineups keyed by "make|model" (both lowercased). Strings include

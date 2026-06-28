@@ -309,6 +309,65 @@ enum TrimCatalog {
             (2011...2020, ["SXT", "Rallye", "Crew", "R/T", "Citadel", "SRT"]),
             (2021...2031, ["SXT", "GT", "R/T", "Citadel", "SRT 392", "SRT Hellcat"]),
         ],
+        "kia|soul": [
+            (2010...2013, ["Base", "+", "!"]),
+            (2014...2019, ["Base", "+", "!", "Turbo"]),
+            (2020...2031, ["LX", "S", "GT-Line", "EX", "X-Line", "Turbo"]),
+        ],
+        "kia|forte": [
+            (2010...2013, ["EX", "SX", "Koup"]),
+            (2014...2018, ["LX", "S", "EX", "SX"]),
+            (2019...2031, ["FE", "LXS", "GT-Line", "EX", "GT"]),
+        ],
+        "hyundai|kona": [
+            (2018...2023, ["SE", "SEL", "N Line", "Limited", "N"]),
+            (2024...2031, ["SE", "SEL", "N Line", "Limited"]),
+        ],
+        "volkswagen|tiguan": [
+            (2009...2017, ["S", "SE", "SEL", "R-Line"]),
+            (2018...2031, ["S", "SE", "SE R-Line Black", "SEL R-Line"]),
+        ],
+        "volkswagen|passat": [
+            (2012...2019, ["S", "SE", "SEL", "R-Line"]),
+            (2020...2031, ["S", "SE", "R-Line"]),
+        ],
+        "subaru|legacy": [
+            (2010...2014, ["2.5i", "2.5i Premium", "2.5i Limited", "2.5GT", "3.6R"]),
+            (2015...2019, ["2.5i", "Premium", "Sport", "Limited", "3.6R"]),
+            (2020...2031, ["Base", "Premium", "Sport", "Limited", "Touring XT"]),
+        ],
+        "toyota|avalon": [
+            (2013...2018, ["XLE", "Touring", "Limited", "Hybrid"]),
+            (2019...2031, ["XLE", "XSE", "Touring", "Limited", "TRD"]),
+        ],
+        "honda|fit": [
+            (2009...2013, ["Base", "Sport"]),
+            (2015...2020, ["LX", "EX", "EX-L", "Sport"]),
+        ],
+        "nissan|versa": [
+            (2012...2019, ["S", "SV", "SL"]),
+            (2020...2031, ["S", "SV", "SR"]),
+        ],
+        "buick|enclave": [
+            (2008...2017, ["CX", "CXL", "Leather", "Premium"]),
+            (2018...2031, ["Preferred", "Essence", "Premium", "Avenir"]),
+        ],
+        "chevrolet|cruze": [
+            (2011...2015, ["LS", "LT", "LTZ", "Eco", "Diesel"]),
+            (2016...2019, ["L", "LS", "LT", "Premier"]),
+        ],
+        "toyota|sequoia": [
+            (2008...2022, ["SR5", "Limited", "Platinum", "TRD Pro"]),
+            (2023...2031, ["SR5", "Limited", "Platinum", "Capstone", "TRD Pro"]),
+        ],
+        "ford|ranger": [
+            (2019...2023, ["XL", "XLT", "Lariat"]),
+            (2024...2031, ["XL", "XLT", "Lariat", "Raptor"]),
+        ],
+        "chevrolet|trax": [
+            (2015...2022, ["LS", "LT", "ACTIV", "Premier"]),
+            (2024...2031, ["LS", "1RS", "LT", "2RS", "ACTIV"]),
+        ],
     ]
 
     /// Trim lineups keyed by "make|model" (both lowercased).
