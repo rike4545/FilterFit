@@ -34,6 +34,11 @@ enum FilterBrandInfo {
             return "Parker Hannifin (Clarcor)"
         }
 
+        // EcoGard (and the PG line) are Premium Guard, Inc. brands.
+        if b.contains("ecogard") || b == "pg" || b.contains("premium guard") {
+            return "Premium Guard (PGI)"
+        }
+
         // NOTE: AMSOIL and K&N are deliberately omitted — their filters are
         // contract-manufactured and vary by application/era, so there is no single
         // stable maker to assert (AMSOIL full-flow: Clarcor/Champion; bypass:

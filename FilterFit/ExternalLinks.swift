@@ -18,7 +18,11 @@ enum ExternalLinks {
     // Wiper blade finders
     static let rainXBladeFinder = URL(string: "https://www.rainx.com/blade-size-finder/")!
     static let boschWiperBlades = URL(string: "https://www.boschautoparts.com/g/wiper-blades")!
+    static let michelinWiperFinder = URL(string: "https://us.michelin-lifestyle.com/en/promotions/wiper-blades/wiper-blade-results")!
     static let findMyWipers = URL(string: "https://www.findmywipers.com/")!
+
+    // EcoGard / Premium Guard filter catalog
+    static let ecogardCatalog = URL(string: "https://ecogard.com/filter-lookup-search-catalog/")!
 
     // Genuine OEM parts retailers
     static let moparOnlineParts = URL(string: "https://www.moparonlineparts.com/")!

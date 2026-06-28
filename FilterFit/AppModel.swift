@@ -509,8 +509,8 @@ final class AppModel {
                 MerchantOffer(
                     id: "ecogard",
                     merchant: "EcoGard",
-                    subtitle: "Lookup",
-                    url: ExternalLinks.sourceSearch(domain: "ecogard.com", query: "\(query) filter lookup search catalog"),
+                    subtitle: "Filter catalog",
+                    url: ExternalLinks.ecogardCatalog,
                     isAffiliate: false
                 ),
                 at: 2
@@ -545,6 +545,9 @@ final class AppModel {
             }
             if b.contains("bosch") {
                 return MerchantOffer(id: "bosch-wiper", merchant: "Bosch Wipers", subtitle: "Official wiper catalog", url: ExternalLinks.boschWiperBlades, isAffiliate: false)
+            }
+            if b.contains("michelin") {
+                return MerchantOffer(id: "michelin-wiper", merchant: "Michelin Wipers", subtitle: "Find your blade", url: ExternalLinks.michelinWiperFinder, isAffiliate: false)
             }
             return nil
         }
