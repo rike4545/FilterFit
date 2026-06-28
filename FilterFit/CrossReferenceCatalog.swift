@@ -134,6 +134,35 @@ enum CrossReferenceCatalog {
             // Exclude the Gen IV 6.2 Camaro SS (PF48, not PF63); the 2016+ LT1 stays.
             engineExcludes: ["diesel", "duramax", "(ss)"],
             years: 2014...2031
+        ),
+        PartCrossReference(
+            // FB/FA boxer spin-on. WIX/NAPA Gold is the only aftermarket filter
+            // matching Subaru's high bypass pressure (confirmed); FRAM/Mobil numbers
+            // were not confidently verified, so they defer to the finder.
+            application: "Subaru FB20/FB25 & FA20/FA24 boxer spin-on (Outback, Forester, Crosstrek, Ascent)",
+            category: .oilFilter,
+            parts: [
+                CrossRefPart(brand: "OEM (Subaru)", partNumber: "15208AA15A"),
+                CrossRefPart(brand: "WIX", partNumber: "57712")
+            ],
+            makes: ["subaru"],
+            engineIncludes: ["fb20", "fb25", "fa20", "fa24"],
+            engineExcludes: ["ej25", "ez36", "h6"],
+            years: 2011...2031
+        ),
+        PartCrossReference(
+            // Nissan small 4-cylinder spin-on (QR25/PR/MR/HR). OEM only — brand
+            // crosses were not confidently verified. V6/turbo engines use a
+            // different filter and are excluded.
+            application: "Nissan 4-cylinder spin-on (Altima, Rogue, Sentra — QR25/PR/MR/HR)",
+            category: .oilFilter,
+            parts: [
+                CrossRefPart(brand: "OEM (Nissan)", partNumber: "15208-65F0E")
+            ],
+            makes: ["nissan"],
+            engineIncludes: ["qr25", "pr25", "pr20", "mra8", "hr16"],
+            engineExcludes: ["turbo", "vq", "vr", "vk"],
+            years: 2002...2031
         )
     ]
 
