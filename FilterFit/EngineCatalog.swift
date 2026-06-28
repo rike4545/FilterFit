@@ -236,6 +236,56 @@ enum EngineCatalog {
             (2015...2020, ["5.3L V8", "6.2L V8"]),
             (2021...2031, ["5.3L V8", "6.2L V8", "3.0L Duramax Diesel I6"]),
         ],
+        "honda|hr-v": [
+            (2016...2022, ["1.8L I4"]),
+            (2023...2031, ["2.0L I4"]),
+        ],
+        "ford|fusion": [
+            (2010...2012, ["2.5L I4", "3.0L V6", "3.5L V6 (Sport)", "2.5L Hybrid"]),
+            (2013...2020, ["2.5L I4", "1.5L EcoBoost I4", "2.0L EcoBoost I4", "2.7L EcoBoost V6 (Sport)", "2.0L Hybrid"]),
+        ],
+        "ford|focus": [
+            (2008...2011, ["2.0L I4"]),
+            (2012...2018, ["2.0L I4", "1.0L EcoBoost I3", "2.0L EcoBoost I4 (ST)", "2.3L EcoBoost I4 (RS)"]),
+        ],
+        "ford|expedition": [
+            (2007...2014, ["5.4L V8"]),
+            (2015...2031, ["3.5L EcoBoost V6"]),
+        ],
+        "chevrolet|traverse": [
+            (2009...2017, ["3.6L V6"]),
+            (2018...2023, ["3.6L V6", "2.0L Turbo I4 (RS)"]),
+            (2024...2031, ["2.5L Turbo I4"]),
+        ],
+        "chevrolet|colorado": [
+            (2015...2022, ["2.5L I4", "3.6L V6", "2.8L Duramax Diesel I4"]),
+            (2023...2031, ["2.7L Turbo I4"]),
+        ],
+        "chevrolet|camaro": [
+            (2010...2015, ["3.6L V6", "6.2L V8 (SS)", "6.2L Supercharged V8 (ZL1)"]),
+            (2016...2024, ["2.0L Turbo I4", "3.6L V6", "6.2L V8 (LT1)", "6.2L Supercharged V8 (ZL1)"]),
+        ],
+        "gmc|acadia": [
+            (2007...2016, ["3.6L V6"]),
+            (2017...2023, ["2.5L I4", "3.6L V6", "2.0L Turbo I4"]),
+            (2024...2031, ["2.5L Turbo I4"]),
+        ],
+        "gmc|terrain": [
+            (2010...2017, ["2.4L I4", "3.0L V6", "3.6L V6"]),
+            (2018...2031, ["1.5L Turbo I4", "2.0L Turbo I4", "1.6L Turbo Diesel I4"]),
+        ],
+        "nissan|frontier": [
+            (2005...2019, ["2.5L I4 (QR25)", "4.0L V6 (VQ40)"]),
+            (2020...2031, ["3.8L V6 (VQ38)"]),
+        ],
+        "dodge|challenger": [
+            (2008...2014, ["3.6L V6 (Pentastar)", "5.7L V8 HEMI", "6.4L V8 (SRT8)"]),
+            (2015...2023, ["3.6L V6 (Pentastar)", "5.7L V8 HEMI", "6.4L V8 HEMI", "6.2L Supercharged V8 (Hellcat)"]),
+        ],
+        "dodge|durango": [
+            (2011...2020, ["3.6L V6 (Pentastar)", "5.7L V8 HEMI", "6.4L V8 (SRT)"]),
+            (2021...2031, ["3.6L V6 (Pentastar)", "5.7L V8 HEMI", "6.4L V8 (SRT 392)", "6.2L Supercharged V8 (Hellcat)"]),
+        ],
     ]
 
     /// Engine lineups keyed by "make|model" (both lowercased). Strings include

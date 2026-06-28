@@ -250,6 +250,65 @@ enum TrimCatalog {
             (2009...2014, ["S", "SV", "Sport"]),
             (2016...2031, ["S", "SV", "SL", "SR", "Platinum"]),
         ],
+        "honda|hr-v": [
+            (2016...2022, ["LX", "Sport", "EX", "EX-L"]),
+            (2023...2031, ["LX", "Sport", "EX-L"]),
+        ],
+        "honda|ridgeline": [
+            (2006...2014, ["RT", "RTS", "RTL", "Sport", "Special Edition"]),
+            (2017...2022, ["RT", "Sport", "RTL", "RTL-E", "Black Edition"]),
+            (2023...2031, ["Sport", "RTL", "TrailSport", "Black Edition"]),
+        ],
+        "ford|fusion": [
+            (2010...2012, ["S", "SE", "SEL", "Sport", "Hybrid"]),
+            (2013...2020, ["S", "SE", "SEL", "Titanium", "Sport", "Platinum"]),
+        ],
+        "ford|focus": [
+            (2008...2011, ["S", "SE", "SES", "SEL"]),
+            (2012...2018, ["S", "SE", "SEL", "Titanium", "ST", "RS"]),
+        ],
+        "ford|expedition": [
+            (2007...2017, ["XLT", "Limited", "King Ranch", "Platinum"]),
+            (2018...2031, ["XL", "XLT", "Limited", "Timberline", "King Ranch", "Platinum"]),
+        ],
+        "chevrolet|traverse": [
+            (2009...2017, ["LS", "LT", "LTZ"]),
+            (2018...2023, ["L", "LS", "LT", "RS", "Premier", "High Country"]),
+            (2024...2031, ["LS", "LT", "Z71", "RS", "High Country"]),
+        ],
+        "chevrolet|colorado": [
+            (2015...2022, ["Base", "WT", "LT", "Z71", "ZR2"]),
+            (2023...2031, ["WT", "LT", "Trail Boss", "Z71", "ZR2"]),
+        ],
+        "chevrolet|camaro": [
+            (2010...2015, ["LS", "LT", "SS", "ZL1"]),
+            (2016...2024, ["LS", "LT", "SS", "ZL1"]),
+        ],
+        "gmc|acadia": [
+            (2007...2016, ["SL", "SLE", "SLT", "Denali"]),
+            (2017...2023, ["SL", "SLE", "SLT", "AT4", "Denali"]),
+            (2024...2031, ["Elevation", "AT4", "Denali"]),
+        ],
+        "gmc|terrain": [
+            (2010...2017, ["SLE", "SLT", "Denali"]),
+            (2018...2031, ["SL", "SLE", "SLT", "AT4", "Denali"]),
+        ],
+        "nissan|murano": [
+            (2009...2014, ["S", "SV", "SL", "LE"]),
+            (2015...2031, ["S", "SV", "SL", "Platinum"]),
+        ],
+        "nissan|frontier": [
+            (2005...2021, ["S", "SV", "PRO-X", "PRO-4X", "SL"]),
+            (2022...2031, ["S", "SV", "PRO-X", "PRO-4X"]),
+        ],
+        "dodge|challenger": [
+            (2008...2014, ["SE", "SXT", "R/T", "SRT8"]),
+            (2015...2023, ["SXT", "GT", "R/T", "Scat Pack", "SRT Hellcat"]),
+        ],
+        "dodge|durango": [
+            (2011...2020, ["SXT", "Rallye", "Crew", "R/T", "Citadel", "SRT"]),
+            (2021...2031, ["SXT", "GT", "R/T", "Citadel", "SRT 392", "SRT Hellcat"]),
+        ],
     ]
 
     /// Trim lineups keyed by "make|model" (both lowercased).
