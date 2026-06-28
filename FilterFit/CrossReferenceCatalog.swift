@@ -163,6 +163,45 @@ enum CrossReferenceCatalog {
             engineIncludes: ["qr25", "pr25", "pr20", "mra8", "hr16"],
             engineExcludes: ["turbo", "vq", "vr", "vk"],
             years: 2002...2031
+        ),
+        PartCrossReference(
+            // EA888 Gen 3 (2014+) cartridge; genuine part is a MANN-FILTER. OEM only
+            // — aftermarket numbers conflicted. Older Gen 1/2 (06J) excluded by year;
+            // the 3.0 V6 (EA839) uses a different filter and is excluded by engine.
+            application: "VW / Audi 1.8T–2.0T EA888 Gen 3 cartridge (Jetta GLI, GTI, Tiguan, Atlas, A4, A5, Q5)",
+            category: .oilFilter,
+            parts: [
+                CrossRefPart(brand: "OEM (VW/Audi)", partNumber: "06L115562B")
+            ],
+            makes: ["volkswagen", "audi"],
+            engineIncludes: ["ea888", "2.0l turbo", "1.8l turbo", "gti", "gli"],
+            engineExcludes: ["v6", "v8", "tdi", "diesel", "vr6"],
+            years: 2014...2031
+        ),
+        PartCrossReference(
+            // 26320-3CKB0 supersedes the older 3C30A and fits 2014+ Lambda V6
+            // (3.3 NA/turbo and 3.8). The 3.5 Smartstream TT uses a different filter
+            // and isn't matched (no 3.3/3.8/lambda token).
+            application: "Hyundai / Kia / Genesis 3.3L–3.8L Lambda V6 cartridge (Telluride, Palisade, Sorento, G80)",
+            category: .oilFilter,
+            parts: [
+                CrossRefPart(brand: "OEM (Hyundai/Kia)", partNumber: "26320-3CKB0")
+            ],
+            makes: ["hyundai", "kia", "genesis"],
+            engineIncludes: ["lambda", "3.8l", "3.3l"],
+            years: 2014...2031
+        ),
+        PartCrossReference(
+            // 2.5L Smartstream cartridge (NA and turbo). Hyundai/Kia had no 2.5 before
+            // Smartstream (2020+), so the displacement alone is unambiguous here.
+            application: "Hyundai / Kia 2.5L Smartstream cartridge (Sonata, Santa Fe, K5, Sorento, Tucson)",
+            category: .oilFilter,
+            parts: [
+                CrossRefPart(brand: "OEM (Hyundai/Kia)", partNumber: "26350-2S000")
+            ],
+            makes: ["hyundai", "kia"],
+            engineIncludes: ["2.5l"],
+            years: 2020...2031
         )
     ]
 
