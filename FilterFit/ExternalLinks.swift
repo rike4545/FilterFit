@@ -129,6 +129,10 @@ enum ExternalLinks {
             // Genuine Nissan 4-cyl spin-on (Altima, Rogue, Sentra).
             return URL(string: "https://www.amazon.com/Genuine-Nissan-15208-65F0E-Oil-Filter/dp/B00HKSM1A2?tag=evcompanion-20&linkCode=sl2&linkId=01d7cf20808e4574dd1cfaf9a636dbe5")
         }
+        if pn.contains("PE01-14-302") {
+            // Genuine Mazda Skyactiv-G cartridge (1WPE-14-302 supersedes PE01-14-302).
+            return URL(string: "https://www.amazon.com/Genuine-Mazda-1WPE-14-302-Filter-Cartridge/dp/B00KWELWOW?tag=evcompanion-20&linkCode=sl2&linkId=a05f7283d9dd88f1829d9e927df037e9")
+        }
         return nil
     }
 
