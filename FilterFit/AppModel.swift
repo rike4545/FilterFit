@@ -453,9 +453,9 @@ final class AppModel {
         var links: [MerchantOffer] = []
 
         // Official brand finder (when the brand publishes one). Applies to any
-        // filter category the brand is recommended for — e.g. K&N covers both oil
-        // and engine air filters.
-        if category != .wiperBlades, let finder = brandFinderOffer(brand: brand, vehicle: vehicle) {
+        // category the brand is recommended for — e.g. K&N covers oil and engine
+        // air, Rain-X/Bosch cover wiper blades.
+        if let finder = brandFinderOffer(brand: brand, vehicle: vehicle, category: category) {
             links.append(finder)
         }
 
@@ -517,13 +517,38 @@ final class AppModel {
             )
         }
 
+        if category == .wiperBlades {
+            links.insert(
+                MerchantOffer(
+                    id: "findmywipers",
+                    merchant: "FindMyWipers",
+                    subtitle: "Blade size lookup",
+                    url: ExternalLinks.findMyWipers,
+                    isAffiliate: false
+                ),
+                at: 1
+            )
+        }
+
         return links
     }
 
     /// The official manufacturer finder for a brand, if it publishes one. Returns
     /// nil for brands without a dedicated finder (the buy links still apply).
-    private func brandFinderOffer(brand: String, vehicle: VehicleSpec?) -> MerchantOffer? {
+    private func brandFinderOffer(brand: String, vehicle: VehicleSpec?, category: FilterCategory) -> MerchantOffer? {
         let b = brand.lowercased()
+
+        // Wiper blades use their own brand finders (size-based, not part-number).
+        if category == .wiperBlades {
+            if b.contains("rain") {
+                return MerchantOffer(id: "rainx-finder", merchant: "Rain-X Size Finder", subtitle: "Find your blade sizes", url: ExternalLinks.rainXBladeFinder, isAffiliate: false)
+            }
+            if b.contains("bosch") {
+                return MerchantOffer(id: "bosch-wiper", merchant: "Bosch Wipers", subtitle: "Official wiper catalog", url: ExternalLinks.boschWiperBlades, isAffiliate: false)
+            }
+            return nil
+        }
+
         if b.contains("oem"), let v = vehicle, let url = ExternalLinks.oemPartsFinder(make: v.make) {
             return MerchantOffer(id: "oem-parts", merchant: "Genuine \(v.make) Parts", subtitle: "Official OEM parts store", url: url, isAffiliate: false)
         }

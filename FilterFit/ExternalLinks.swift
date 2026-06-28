@@ -15,6 +15,11 @@ enum ExternalLinks {
     static let amsoilFilterCrossRef = URL(string: "https://www.amsoil.com/w/amsoillookups/masterfiltercrossref.aspx")!
     static let luberFinerFilters = URL(string: "https://luberfiner.com/")!
 
+    // Wiper blade finders
+    static let rainXBladeFinder = URL(string: "https://www.rainx.com/blade-size-finder/")!
+    static let boschWiperBlades = URL(string: "https://www.boschautoparts.com/g/wiper-blades")!
+    static let findMyWipers = URL(string: "https://www.findmywipers.com/")!
+
     // Genuine OEM parts retailers
     static let moparOnlineParts = URL(string: "https://www.moparonlineparts.com/")!
     static let toyotaGenuineParts = URL(string: "https://autoparts.toyota.com/")!
