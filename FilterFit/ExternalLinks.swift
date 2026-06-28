@@ -109,6 +109,10 @@ enum ExternalLinks {
             // ACDelco PF63/PF63E (GM Gen V V8 & 3.6 V6).
             return URL(string: "https://www.amazon.com/ACDelco-PF63-Professional-Engine-Filter/dp/B004O3WBYW?tag=evcompanion-20&linkCode=sl2&linkId=482d9df7e29ba9d9badc540e4c452dca")
         }
+        if pn.contains("15208AA15A") {
+            // Genuine Subaru boxer spin-on (Outback, Forester, Crosstrek, Ascent).
+            return URL(string: "https://www.amazon.com/Subaru-available-Crosstrek-SOA6351520815-803916010/dp/B0BQX1RDFK?tag=evcompanion-20&linkCode=sl2&linkId=0d532c9047dc80c114bce20d04f6ce45")
+        }
         return nil
     }
 
