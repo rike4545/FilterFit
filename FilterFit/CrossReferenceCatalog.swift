@@ -241,6 +241,58 @@ enum CrossReferenceCatalog {
             makes: ["chevrolet", "buick", "gmc", "cadillac"],
             engineIncludes: ["1.4l turbo", "1.5l turbo", "2.0l turbo"],
             years: 2011...2031
+        ),
+        PartCrossReference(
+            // Mazda Skyactiv-G NA cartridge (2.0/2.5). The 2.5 turbo uses a different
+            // filter and is excluded.
+            application: "Mazda 2.0/2.5 Skyactiv-G (Mazda3, CX-5, CX-30, CX-50, Miata)",
+            category: .oilFilter,
+            parts: [
+                CrossRefPart(brand: "OEM (Mazda)", partNumber: "PE01-14-302"),
+                CrossRefPart(brand: "WIX", partNumber: "57002")
+            ],
+            makes: ["mazda"],
+            engineIncludes: ["skyactiv"],
+            engineExcludes: ["turbo", "diesel"],
+            years: 2012...2031
+        ),
+        PartCrossReference(
+            // BMW B58 3.0L turbo I6 cartridge (also the Toyota GR Supra 3.0). The B48
+            // 2.0L and N63 V8 use different filters and are not matched.
+            application: "BMW B58 3.0L turbo I6 (340i, 440i, 540i, X3/X4/X5 40i, GR Supra 3.0)",
+            category: .oilFilter,
+            parts: [
+                CrossRefPart(brand: "OEM (BMW)", partNumber: "11428583898"),
+                CrossRefPart(brand: "WIX", partNumber: "WL10342")
+            ],
+            makes: ["bmw", "toyota"],
+            engineIncludes: ["b58"],
+            years: 2016...2031
+        ),
+        PartCrossReference(
+            // Ford 6.7L Power Stroke diesel V8 (F-250/350). The 3.0 Power Stroke V6
+            // uses a different filter and is excluded.
+            application: "Ford 6.7L Power Stroke diesel (F-250, F-350 Super Duty)",
+            category: .oilFilter,
+            parts: [
+                CrossRefPart(brand: "OEM (Motorcraft)", partNumber: "FL-2051S")
+            ],
+            makes: ["ford"],
+            engineIncludes: ["power stroke"],
+            engineExcludes: ["3.0l", "v6"],
+            years: 2011...2031
+        ),
+        PartCrossReference(
+            // Ram 6.7L Cummins turbo diesel I6 (2500/3500). Fleetguard LF16035 is the
+            // canonical filter (= Mopar 68197867AA).
+            application: "Ram 6.7L Cummins turbo diesel (2500, 3500)",
+            category: .oilFilter,
+            parts: [
+                CrossRefPart(brand: "OEM (Mopar/Fleetguard)", partNumber: "Fleetguard LF16035")
+            ],
+            makes: ["ram"],
+            engineIncludes: ["cummins"],
+            years: 2007...2031
         )
     ]
 
