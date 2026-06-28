@@ -70,17 +70,33 @@ struct LookupTabView: View {
                         .font(.dyslexic(.subheadline))
                         .foregroundStyle(AppColors.mutedWhite)
 
-                    NavigationLink {
-                        CategoryPickerView(vehicle: v)
-                    } label: {
-                        Label("Choose Filter Category", systemImage: "slider.horizontal.3")
-                            .font(.dyslexic(.headline))
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 12)
+                    Text("Tap a filter for instant results")
+                        .font(.dyslexic(.caption).weight(.semibold))
+                        .foregroundStyle(AppColors.mutedWhite)
+                        .padding(.top, 2)
+
+                    categoryGrid(for: v)
+
+                    HStack(spacing: 16) {
+                        Button {
+                            model.saveToGarage(v)
+                        } label: {
+                            Label("Save to Garage", systemImage: "plus.circle")
+                                .font(.dyslexic(.caption).weight(.semibold))
+                                .foregroundStyle(.white)
+                        }
+
+                        Spacer(minLength: 8)
+
+                        NavigationLink {
+                            CategoryPickerView(vehicle: v)
+                        } label: {
+                            Label("More", systemImage: "slider.horizontal.3")
+                                .font(.dyslexic(.caption).weight(.semibold))
+                                .foregroundStyle(.white)
+                        }
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(.white)
-                    .foregroundStyle(AppColors.mainBlue)
+                    .padding(.top, 4)
                 }
             } else if !model.garage.vehicles.isEmpty {
                 garageChooser
@@ -111,6 +127,40 @@ struct LookupTabView: View {
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
         .glassPanel()
+    }
+
+    /// Direct, one-tap links from the selected vehicle to each filter's results.
+    private func categoryGrid(for vehicle: VehicleSpec) -> some View {
+        LazyVGrid(
+            columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)],
+            spacing: 10
+        ) {
+            ForEach(FilterCategory.allCases) { category in
+                NavigationLink {
+                    ResultsView(vehicle: vehicle, category: category)
+                } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: category.systemImage)
+                            .font(.dyslexic(.subheadline))
+                            .frame(width: 22)
+                            .accessibilityHidden(true)
+                        Text(category.title)
+                            .font(.dyslexic(.subheadline).weight(.semibold))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.75)
+                        Spacer(minLength: 0)
+                    }
+                    .foregroundStyle(.white)
+                    .padding(.vertical, 11)
+                    .padding(.horizontal, 12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(.white.opacity(0.16))
+                    .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+                }
+                .buttonStyle(PressableButtonStyle())
+                .accessibilityLabel("\(category.title) results for \(vehicle.displayName)")
+            }
+        }
     }
 
     private var garageChooser: some View {
