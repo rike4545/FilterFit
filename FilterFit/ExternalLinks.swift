@@ -71,8 +71,18 @@ enum ExternalLinks {
     /// to `amazonReferralBase` at the call site when nil. Extend as links are added.
     static func amazonProductLink(forPartNumber partNumber: String?) -> URL? {
         guard let pn = partNumber?.uppercased() else { return nil }
-        // Mobil 1 M1-110A (Toyota/Honda spin-on) — the app's most-recommended filter.
+        // Direct affiliate product links for the exact Mobil 1 filters the app
+        // recommends. Order matters: check the more specific M1C-251A before M1-110A.
+        if pn.contains("M1C-251A") {
+            // Toyota/Lexus Dynamic Force & V6 cartridge.
+            return URL(string: "https://www.amazon.com/Mobil-M1C-251A-Extended-Performance-Filter/dp/B0727SRHL8?tag=evcompanion-20&linkCode=sl2&linkId=5cf249b55cde8386289fbbdf2446c4ea")
+        }
+        if pn.contains("M1-212A") {
+            // Ford 2.7-3.5 EcoBoost & 5.0 Coyote.
+            return URL(string: "https://www.amazon.com/Mobil-M1-212A-Extended-Performance-Filter/dp/B0784BFHMQ?tag=evcompanion-20&linkCode=sl2&linkId=61b8e644b5f08a3bec58e224316b647a")
+        }
         if pn.contains("M1-110A") {
+            // Toyota/Honda spin-on — the app's most-recommended filter.
             return URL(string: "https://www.amazon.com/Mobil-M1-110A-Extended-Performance-Filter/dp/B0727SCP22?tag=evcompanion-20&linkCode=sl2&linkId=c3279c44ae8bc7a04cf867c49eccdc8b")
         }
         return nil
