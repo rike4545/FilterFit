@@ -107,6 +107,33 @@ enum CrossReferenceCatalog {
             engineIncludes: ["2.7l", "3.5l", "5.0l", "coyote", "powerboost"],
             engineExcludes: ["1.0l", "1.5l", "2.0l", "2.3l", "3.0l"],
             years: 2011...2031
+        ),
+        PartCrossReference(
+            application: "Chrysler / Jeep / Dodge / Ram 3.2L–3.6L Pentastar V6 cartridge",
+            category: .oilFilter,
+            parts: [
+                CrossRefPart(brand: "OEM (Mopar)", partNumber: "MO-349"),
+                CrossRefPart(brand: "FRAM", partNumber: "CH11665"),
+                CrossRefPart(brand: "WIX", partNumber: "WL10010")
+            ],
+            makes: ["chrysler", "jeep", "dodge", "ram"],
+            engineIncludes: ["pentastar", "3.6l", "3.2l"],
+            years: 2011...2031
+        ),
+        PartCrossReference(
+            // GM Gen V V8 / 3.6L V6 all share ACDelco PF63E. Brand crosses omitted —
+            // public aggregators conflict on them (one lists the Ford FL-500S FRAM
+            // number), so the OEM is the only confidently verified part here.
+            application: "GM Gen V 5.3L/6.2L V8 & 3.6L V6 (Silverado, Tahoe, Sierra, Traverse, Camaro)",
+            category: .oilFilter,
+            parts: [
+                CrossRefPart(brand: "OEM (ACDelco)", partNumber: "PF63E")
+            ],
+            makes: ["chevrolet", "gmc", "cadillac", "buick"],
+            engineIncludes: ["5.3l", "6.2l", "6.0l", "3.6l"],
+            // Exclude the Gen IV 6.2 Camaro SS (PF48, not PF63); the 2016+ LT1 stays.
+            engineExcludes: ["diesel", "duramax", "(ss)"],
+            years: 2014...2031
         )
     ]
 
