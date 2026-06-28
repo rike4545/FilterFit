@@ -181,6 +181,61 @@ enum EngineCatalog {
             (2011...2018, ["3.6L V6 (Pentastar)", "5.7L V8 HEMI", "3.0L EcoDiesel V6"]),
             (2019...2031, ["3.6L V6 (Pentastar)", "5.7L V8 HEMI", "3.0L EcoDiesel V6", "6.2L Supercharged V8 (TRX)"]),
         ],
+        "hyundai|tucson": [
+            (2010...2015, ["2.0L I4", "2.4L I4"]),
+            (2016...2021, ["2.0L I4", "1.6L Turbo I4", "2.4L I4"]),
+            (2022...2031, ["2.5L I4", "1.6L Turbo Hybrid", "1.6L Turbo Plug-in Hybrid"]),
+        ],
+        "hyundai|santa fe": [
+            (2013...2018, ["2.4L I4", "2.0L Turbo I4", "3.3L V6"]),
+            (2019...2023, ["2.4L I4", "2.0L Turbo I4", "1.6L Turbo Hybrid"]),
+            (2024...2031, ["2.5L Turbo I4", "1.6L Turbo Hybrid"]),
+        ],
+        "kia|sportage": [
+            (2011...2016, ["2.4L I4", "2.0L Turbo I4"]),
+            (2017...2022, ["2.4L I4", "2.0L I4", "1.6L Turbo I4"]),
+            (2023...2031, ["2.5L I4", "1.6L Turbo Hybrid"]),
+        ],
+        "subaru|crosstrek": [
+            (2013...2017, ["2.0L H4 (FB20)"]),
+            (2018...2023, ["2.0L H4 (FB20)", "2.5L H4 (FB25)"]),
+            (2024...2031, ["2.0L H4 (FB20)", "2.5L H4 (FB25)"]),
+        ],
+        "mazda|cx-5": [
+            (2013...2016, ["2.0L I4 (Skyactiv-G)", "2.5L I4 (Skyactiv-G)"]),
+            (2017...2031, ["2.5L I4 (Skyactiv-G)", "2.5L Turbo I4", "2.2L Diesel I4"]),
+        ],
+        "toyota|prius": [
+            (2010...2015, ["1.8L Hybrid (2ZR-FXE)"]),
+            (2016...2022, ["1.8L Hybrid (2ZR-FXE)"]),
+            (2023...2031, ["2.0L Hybrid (M20A-FXS)"]),
+        ],
+        "ford|edge": [
+            (2011...2014, ["3.5L V6", "2.0L EcoBoost I4", "3.7L V6 (Sport)"]),
+            (2015...2024, ["2.0L EcoBoost I4", "3.5L V6", "2.7L EcoBoost V6 (Sport/ST)"]),
+        ],
+        "chevrolet|malibu": [
+            (2008...2012, ["2.4L I4", "3.5L V6", "3.6L V6"]),
+            (2013...2015, ["2.5L I4", "2.0L Turbo I4", "2.4L Hybrid (Eco)"]),
+            (2016...2024, ["1.5L Turbo I4", "2.0L Turbo I4", "1.8L Hybrid"]),
+        ],
+        "dodge|charger": [
+            (2011...2014, ["3.6L V6 (Pentastar)", "5.7L V8 HEMI", "6.4L V8 (SRT8)"]),
+            (2015...2023, ["3.6L V6 (Pentastar)", "5.7L V8 HEMI", "6.4L V8 HEMI", "6.2L Supercharged V8 (Hellcat)"]),
+        ],
+        "jeep|cherokee": [
+            (2014...2018, ["2.4L I4", "3.2L V6", "2.0L Turbo I4"]),
+            (2019...2023, ["2.4L I4", "3.2L V6", "2.0L Turbo I4"]),
+        ],
+        "volkswagen|jetta": [
+            (2011...2018, ["2.0L I4", "1.4L Turbo I4", "1.8L Turbo I4", "2.0L Turbo I4 (GLI)", "2.0L TDI Diesel I4"]),
+            (2019...2031, ["1.4L Turbo I4", "1.5L Turbo I4", "2.0L Turbo I4 (GLI)"]),
+        ],
+        "chevrolet|tahoe": [
+            (2007...2014, ["5.3L V8", "6.0L V8 (Hybrid)"]),
+            (2015...2020, ["5.3L V8", "6.2L V8"]),
+            (2021...2031, ["5.3L V8", "6.2L V8", "3.0L Duramax Diesel I6"]),
+        ],
     ]
 
     /// Engine lineups keyed by "make|model" (both lowercased). Strings include

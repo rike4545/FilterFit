@@ -187,6 +187,69 @@ enum TrimCatalog {
             (2011...2018, ["Tradesman", "Express", "Big Horn", "Laramie", "Rebel", "Laramie Longhorn", "Limited"]),
             (2019...2031, ["Tradesman", "Big Horn", "Laramie", "Rebel", "Limited Longhorn", "Limited", "TRX"]),
         ],
+        "hyundai|tucson": [
+            (2010...2015, ["GLS", "SE", "Limited"]),
+            (2016...2021, ["SE", "SEL", "Value", "Sport", "Limited", "Ultimate"]),
+            (2022...2031, ["SE", "SEL", "XRT", "Limited"]),
+        ],
+        "hyundai|santa fe": [
+            (2013...2018, ["GLS", "SE", "Sport", "Limited"]),
+            (2019...2023, ["SE", "SEL", "Limited", "Calligraphy", "XRT"]),
+            (2024...2031, ["SE", "SEL", "XRT", "Limited", "Calligraphy"]),
+        ],
+        "kia|sportage": [
+            (2011...2016, ["Base", "LX", "EX", "SX"]),
+            (2017...2022, ["LX", "EX", "SX", "SX Turbo"]),
+            (2023...2031, ["LX", "EX", "X-Line", "SX", "SX Prestige"]),
+        ],
+        "subaru|crosstrek": [
+            (2013...2017, ["2.0i", "2.0i Premium", "2.0i Limited"]),
+            (2018...2023, ["Base", "Premium", "Sport", "Limited"]),
+            (2024...2031, ["Base", "Premium", "Sport", "Limited", "Wilderness"]),
+        ],
+        "mazda|cx-5": [
+            (2013...2016, ["Sport", "Touring", "Grand Touring"]),
+            (2017...2031, ["Sport", "Touring", "Grand Touring", "Grand Touring Reserve", "Carbon Edition", "Signature"]),
+        ],
+        "toyota|prius": [
+            (2010...2015, ["Two", "Three", "Four", "Five"]),
+            (2016...2022, ["L Eco", "LE", "XLE", "Limited"]),
+            (2023...2031, ["LE", "XLE", "Limited"]),
+        ],
+        "ford|edge": [
+            (2011...2014, ["SE", "SEL", "Limited", "Sport"]),
+            (2015...2024, ["SE", "SEL", "Titanium", "ST-Line", "ST"]),
+        ],
+        "chevrolet|malibu": [
+            (2008...2012, ["LS", "LT", "LTZ"]),
+            (2013...2015, ["LS", "LT", "LTZ", "Eco"]),
+            (2016...2024, ["L", "LS", "LT", "RS", "Premier"]),
+        ],
+        "dodge|charger": [
+            (2011...2014, ["SE", "SXT", "R/T", "R/T Road & Track", "SRT8"]),
+            (2015...2023, ["SXT", "GT", "R/T", "Scat Pack", "SRT Hellcat"]),
+        ],
+        "jeep|cherokee": [
+            (2014...2018, ["Sport", "Latitude", "Limited", "Trailhawk", "Overland"]),
+            (2019...2023, ["Latitude", "Latitude Plus", "Limited", "Trailhawk", "High Altitude"]),
+        ],
+        "volkswagen|jetta": [
+            (2011...2018, ["S", "SE", "SEL", "GLI"]),
+            (2019...2031, ["S", "SE", "R-Line", "SEL", "GLI"]),
+        ],
+        "chevrolet|tahoe": [
+            (2007...2014, ["LS", "LT", "LTZ"]),
+            (2015...2020, ["LS", "LT", "Z71", "Premier"]),
+            (2021...2031, ["LS", "LT", "RST", "Z71", "Premier", "High Country"]),
+        ],
+        "nissan|pathfinder": [
+            (2013...2020, ["S", "SV", "SL", "Platinum"]),
+            (2021...2031, ["S", "SV", "SL", "Platinum", "Rock Creek"]),
+        ],
+        "nissan|maxima": [
+            (2009...2014, ["S", "SV", "Sport"]),
+            (2016...2031, ["S", "SV", "SL", "SR", "Platinum"]),
+        ],
     ]
 
     /// Trim lineups keyed by "make|model" (both lowercased).
