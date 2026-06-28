@@ -65,6 +65,19 @@ enum ExternalLinks {
     // Amazon referral base (you provided). Use for outbound Amazon links.
     static let amazonReferralBase = URL(string: "https://amzn.to/4raA7hi")!
 
+    /// A direct Amazon affiliate product link for an exact filter part number,
+    /// when one is on file — so the buy button lands on the precise part the app
+    /// recommended (better for the user and for affiliate attribution). Falls back
+    /// to `amazonReferralBase` at the call site when nil. Extend as links are added.
+    static func amazonProductLink(forPartNumber partNumber: String?) -> URL? {
+        guard let pn = partNumber?.uppercased() else { return nil }
+        // Mobil 1 M1-110A (Toyota/Honda spin-on) — the app's most-recommended filter.
+        if pn.contains("M1-110A") {
+            return URL(string: "https://www.amazon.com/Mobil-M1-110A-Extended-Performance-Filter/dp/B0727SCP22?tag=evcompanion-20&linkCode=sl2&linkId=c3279c44ae8bc7a04cf867c49eccdc8b")
+        }
+        return nil
+    }
+
     // Referrals
     static let tessieReferral = URL(string: "https://share.tessie.com/M3m37jU8N0b")!
 

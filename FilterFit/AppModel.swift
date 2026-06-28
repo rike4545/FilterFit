@@ -197,7 +197,7 @@ final class AppModel {
             .joined(separator: " ")
 
             let merchants = merchantLinksForRecommendation(
-                query: query, category: category, brand: brand, vehicle: vehicle
+                query: query, category: category, brand: brand, vehicle: vehicle, partNumber: match.model
             )
 
             results.append(FilterRecommendation(
@@ -449,7 +449,7 @@ final class AppModel {
         ]
     }
 
-    private func merchantLinksForRecommendation(query: String, category: FilterCategory, brand: String, vehicle: VehicleSpec? = nil) -> [MerchantOffer] {
+    private func merchantLinksForRecommendation(query: String, category: FilterCategory, brand: String, vehicle: VehicleSpec? = nil, partNumber: String? = nil) -> [MerchantOffer] {
         var links: [MerchantOffer] = []
 
         // Official brand finder (when the brand publishes one). Applies to any
@@ -459,12 +459,15 @@ final class AppModel {
             links.append(finder)
         }
 
+        // Direct product link for exact known part numbers, else the referral base.
+        let amazonURL = ExternalLinks.amazonProductLink(forPartNumber: partNumber) ?? ExternalLinks.amazonReferralBase
+
         links += [
             MerchantOffer(
                 id: "amazon-affiliate",
                 merchant: "Amazon",
                 subtitle: "Affiliate",
-                url: ExternalLinks.amazonReferralBase,
+                url: amazonURL,
                 isAffiliate: true
             ),
             MerchantOffer(
