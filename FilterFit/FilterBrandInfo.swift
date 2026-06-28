@@ -39,13 +39,15 @@ enum FilterBrandInfo {
             return "Premium Guard (PGI)"
         }
 
-        // NOTE: AMSOIL, K&N, and Mopar are deliberately omitted — their filters are
-        // contract-manufactured and vary by application/era, so there is no single
-        // stable maker to assert (AMSOIL full-flow: Clarcor/Champion; bypass:
-        // in-house; air: founder-owned company; plus rebadged WIX/Donaldson/MANN.
-        // Mopar OEM filters are sourced from MANN+HUMMEL, Purolator, WIX, and
-        // Champion Labs depending on application). OEM cards also carry no maker
-        // caption by design — the brand string is the generic "OEM".
+        // NOTE: AMSOIL, K&N, Mopar, and STP are deliberately omitted — their filters
+        // are contract-manufactured and vary by application/era, so there is no single
+        // stable maker to assert:
+        //  - AMSOIL full-flow: Clarcor/Champion; bypass: in-house; air: founder-owned
+        //    company; plus rebadged WIX/Donaldson/MANN.
+        //  - Mopar OEM: MANN+HUMMEL, Purolator, WIX, or Champion Labs by application.
+        //  - STP: Energizer-owned, AutoZone-exclusive, built by Champion Labs /
+        //    First Brands (occasionally Premium Guard).
+        // OEM cards also carry no maker caption by design — the brand string is "OEM".
 
         return nil
     }

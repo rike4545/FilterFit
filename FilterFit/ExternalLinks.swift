@@ -9,6 +9,7 @@ enum ExternalLinks {
     static let knFilterFinder = URL(string: "https://www.knfilters.com/oil-filters/search-by-manufacturer")!
     static let oreillyFilters = URL(string: "https://www.oreillyauto.com/shop/b/filters/a33cc96e8cbd")!
     static let napaFilterFinder = URL(string: "https://napa-filters.com/filter-lookup")!
+    static let champLabsSearch = URL(string: "https://champfiltration.com/multi-part-search/")!
     static let baldwinFilterFinder = URL(string: "https://www.baldwinfilters.com/us/en/filter-finder.html")!
     static let pennzoilFilterSelector = URL(string: "https://www.pennzoil.com/en_us/filter-selector.html")!
     static let interfilCatalog = URL(string: "https://interfil.com/en/product-catalog/")!
@@ -28,6 +29,7 @@ enum ExternalLinks {
     static let moparOnlineParts = URL(string: "https://www.moparonlineparts.com/")!
     static let toyotaGenuineParts = URL(string: "https://autoparts.toyota.com/")!
     static let motorcraftParts = URL(string: "https://www.ford.com/support/category/motorcraft/products/")!
+    static let hyundaiGenuineParts = URL(string: "https://hyundai.oempartsonline.com/")!
 
     /// The official genuine-parts store for a make, if we have one. Covers the
     /// brands these retailers actually supply (Toyota family; Stellantis/Mopar;
@@ -40,6 +42,8 @@ enum ExternalLinks {
             return moparOnlineParts
         case "ford", "lincoln", "mercury":
             return motorcraftParts
+        case "hyundai":
+            return hyundaiGenuineParts
         default:
             return nil
         }

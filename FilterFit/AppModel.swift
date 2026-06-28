@@ -362,7 +362,7 @@ final class AppModel {
     private func recommendedBrands(for category: FilterCategory) -> [String] {
         switch category {
         case .oilFilter:
-            return ["OEM", "Mobil 1", "Purolator", "FRAM", "WIX", "K&N", "AMSOIL", "NAPA", "Pennzoil"]
+            return ["OEM", "Mobil 1", "Purolator", "FRAM", "WIX", "K&N", "AMSOIL", "NAPA", "Pennzoil", "STP"]
         case .engineAirFilter:
             return ["OEM", "FRAM", "WIX", "Purolator", "K&N", "Baldwin", "Luber-finer"]
         case .cabinAirFilter:

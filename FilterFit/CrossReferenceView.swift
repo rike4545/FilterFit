@@ -73,6 +73,7 @@ struct CrossReferenceView: View {
                     finderButton("NAPA Filter Lookup", ExternalLinks.napaFilterFinder)
                     finderButton("Baldwin Filter Finder", ExternalLinks.baldwinFilterFinder)
                     finderButton("Luber-finer Catalog", ExternalLinks.luberFinerFilters)
+                    finderButton("Champion Labs Part Search", ExternalLinks.champLabsSearch)
 
                     Button {
                         openURL(ExternalLinks.sourceSearch(domain: "rockauto.com", query: trimmedQuery))
