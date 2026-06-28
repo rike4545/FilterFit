@@ -13,11 +13,13 @@
 
 /* Begin PBXFileReference section */
 		0B8FE8C58B23D2288819C897 /* FilterFit.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FilterFit.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		932C820D2FF0D66B005DBFA5 /* FilterFit.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = FilterFit.xcodeproj; sourceTree = "<group>"; };
 		934C7E002FE4A1E400D2FFB0 /* FilterFit.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = FilterFit.xcodeproj; sourceTree = "<group>"; };
 		9386DCB92FE4A45500A0B0F9 /* FilterFit.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = FilterFit.xcodeproj; sourceTree = "<group>"; };
 		9386DDE62FE4EC4D00A0B0F9 /* FilterFit.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = FilterFit.xcodeproj; sourceTree = "<group>"; };
 		9386E0002FE4FAB100A0B0F9 /* FilterFit.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = FilterFit.xcodeproj; sourceTree = "<group>"; };
 		9396978A2FE49F7A00153D0A /* FilterFit.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = FilterFit.xcodeproj; sourceTree = "<group>"; };
+		93AFFFF82FE89EA700C20BA5 /* FilterFit.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = FilterFit.xcodeproj; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -55,6 +57,11 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
+		932C822D2FF0D66B005DBFA5 /* Products */ = {
+			isa = PBXGroup;
+			name = Products;
+			sourceTree = "<group>";
+		};
 		934C7E1C2FE4A1E400D2FFB0 /* Products */ = {
 			isa = PBXGroup;
 			name = Products;
@@ -76,6 +83,11 @@
 			sourceTree = "<group>";
 		};
 		939697922FE49F7A00153D0A /* Products */ = {
+			isa = PBXGroup;
+			name = Products;
+			sourceTree = "<group>";
+		};
+		93AF00182FE89EA700C20BA5 /* Products */ = {
 			isa = PBXGroup;
 			name = Products;
 			sourceTree = "<group>";
@@ -159,12 +171,20 @@
 					ProjectRef = 9386DDE62FE4EC4D00A0B0F9 /* FilterFit.xcodeproj */;
 				},
 				{
+					ProductGroup = 93AF00182FE89EA700C20BA5 /* Products */;
+					ProjectRef = 93AFFFF82FE89EA700C20BA5 /* FilterFit.xcodeproj */;
+				},
+				{
 					ProductGroup = 9386E01A2FE4FAB100A0B0F9 /* Products */;
 					ProjectRef = 9386E0002FE4FAB100A0B0F9 /* FilterFit.xcodeproj */;
 				},
 				{
 					ProductGroup = 939697922FE49F7A00153D0A /* Products */;
 					ProjectRef = 9396978A2FE49F7A00153D0A /* FilterFit.xcodeproj */;
+				},
+				{
+					ProductGroup = 932C822D2FF0D66B005DBFA5 /* Products */;
+					ProjectRef = 932C820D2FF0D66B005DBFA5 /* FilterFit.xcodeproj */;
 				},
 				{
 					ProductGroup = 934C7E1C2FE4A1E400D2FFB0 /* Products */;
@@ -259,8 +279,8 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 55;
-				DEVELOPMENT_TEAM = "";
+				CURRENT_PROJECT_VERSION = 57;
+				DEVELOPMENT_TEAM = RT25WXR9M5;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Info.plist;
@@ -271,9 +291,9 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2026.06.18;
+				MARKETING_VERSION = 2026.06.28;
 				OTHER_LDFLAGS = "-ObjC";
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.FilterFit;
+				PRODUCT_BUNDLE_IDENTIFIER = Me.FilterFit;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -281,7 +301,7 @@
 				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 6.0;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
 		};
@@ -291,8 +311,8 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 55;
-				DEVELOPMENT_TEAM = "";
+				CURRENT_PROJECT_VERSION = 57;
+				DEVELOPMENT_TEAM = RT25WXR9M5;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Info.plist;
@@ -303,9 +323,9 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2026.06.18;
+				MARKETING_VERSION = 2026.06.28;
 				OTHER_LDFLAGS = "-ObjC";
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.FilterFit;
+				PRODUCT_BUNDLE_IDENTIFIER = Me.FilterFit;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -313,7 +333,7 @@
 				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 6.0;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
 		};

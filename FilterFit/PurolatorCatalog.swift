@@ -245,6 +245,8 @@ struct PurolatorPartResolver {
         case .engineAirFilter:
             if tier == .twentyK { return nil }
             return "\(tier.engineAirPrefix)\(base)"
+        case .fuelFilter, .transmissionFilter:
+            return nil   // Not covered by the tiered oil/air catalog — defer to the part finder
         case .wiperBlades:
             return nil   // Purolator does not make wiper blades
         }
@@ -302,6 +304,8 @@ struct PurolatorPartResolver {
             lines += tier.cabinFilterFeatures.prefix(2)
         case .engineAirFilter:
             lines.append("Verify exact filter dimensions in Purolator's online catalog.")
+        case .fuelFilter, .transmissionFilter:
+            break   // Not covered by the tiered oil/air catalog
         case .wiperBlades:
             break   // Purolator does not make wiper blades
         }

@@ -4,6 +4,8 @@ enum FilterCategory: String, CaseIterable, Identifiable, Codable {
     case oilFilter
     case engineAirFilter
     case cabinAirFilter
+    case fuelFilter
+    case transmissionFilter
     case wiperBlades
 
     var id: String { rawValue }
@@ -13,6 +15,8 @@ enum FilterCategory: String, CaseIterable, Identifiable, Codable {
         case .oilFilter: return "Oil Filter"
         case .engineAirFilter: return "Engine Air Filter"
         case .cabinAirFilter: return "Cabin Air Filter"
+        case .fuelFilter: return "Fuel Filter"
+        case .transmissionFilter: return "Transmission Filter"
         case .wiperBlades: return "Wiper Blades"
         }
     }
@@ -22,6 +26,8 @@ enum FilterCategory: String, CaseIterable, Identifiable, Codable {
         case .oilFilter: return "drop.fill"
         case .engineAirFilter: return "wind"
         case .cabinAirFilter: return "aqi.low"
+        case .fuelFilter: return "fuelpump.fill"
+        case .transmissionFilter: return "gearshape.2.fill"
         case .wiperBlades: return "windshield.front.and.wiper"
         }
     }
@@ -31,7 +37,19 @@ enum FilterCategory: String, CaseIterable, Identifiable, Codable {
         case .oilFilter: return "oil filter"
         case .engineAirFilter: return "engine air filter"
         case .cabinAirFilter: return "cabin air filter"
+        case .fuelFilter: return "fuel filter"
+        case .transmissionFilter: return "transmission filter kit"
         case .wiperBlades: return "wiper blades"
+        }
+    }
+
+    /// Filters that exist only on combustion drivetrains (skipped for EVs).
+    var requiresCombustionDrivetrain: Bool {
+        switch self {
+        case .oilFilter, .engineAirFilter, .fuelFilter, .transmissionFilter:
+            return true
+        case .cabinAirFilter, .wiperBlades:
+            return false
         }
     }
 }

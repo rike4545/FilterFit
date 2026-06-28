@@ -3,9 +3,19 @@ import Foundation
 enum ExternalLinks {
     static let purolatorFinder = URL(string: "https://www.purolatornow.com/en/part-finder.html")!
     static let mobilOilFilters = URL(string: "https://www.mobil.com/en/lubricants/for-personal-vehicles/our-products/oil-filters")!
+    static let mobilOilFinder = URL(string: "https://www.mobil.com/en/lubricants/what-to-buy/find-the-right-motor-oil")!
     static let framFinder = URL(string: "https://www.fram.com/parts-search")!
     static let wixFinder = URL(string: "https://www.wixfilters.com/en-us/filter-finder.html")!
+    static let knFilterFinder = URL(string: "https://www.knfilters.com/oil-filters/search-by-manufacturer")!
+    static let oreillyFilters = URL(string: "https://www.oreillyauto.com/shop/b/filters/a33cc96e8cbd")!
     static let oilFilterCrossRef = URL(string: "https://www.oilfilter-crossreference.com/")!
+
+    // Educational guides (community references)
+    static let oilGuyChartsCalculators = URL(string: "https://bobistheoilguy.com/category/charts-calculators/")!
+    static let oilGuyAirFiltration = URL(string: "https://bobistheoilguy.com/category/air-filtration/")!
+
+    // In-app feedback survey
+    static let feedbackSurvey = URL(string: "https://forms.gle/x8MxnGUhsFeUzJb59")!
 
     // Advertisement link (opens in Safari)
     static let ebayCoupon = URL(string: "https://www.ebay.com/e/p&a/p-a-coupon-021126?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339142307&toolid=20014&customid=&mkevt=1")!

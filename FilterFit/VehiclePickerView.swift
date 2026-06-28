@@ -186,8 +186,8 @@ struct VehiclePickerView: View {
 
     private var trims: [String] {
         guard !selectedMake.isEmpty, !effectiveModel.isEmpty else { return [] }
-        let catalogTrims = model.availableTrims(year: selectedYear, make: selectedMake, model: effectiveModel)
-        return catalogTrims.isEmpty ? Self.fallbackTrims : catalogTrims
+        let curated = model.trimOptions(year: selectedYear, make: selectedMake, model: effectiveModel)
+        return curated.isEmpty ? Self.fallbackTrims : curated
     }
 
     private var engineOptions: [String] {

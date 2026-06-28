@@ -211,6 +211,48 @@ extension AppModel {
         }
     }
 
+    /// Built-in offers so the Deals screen has content out of the box. These are
+    /// not persisted — they're merged with the user's saved deals for display.
+    func curatedDeals() -> [DealRecord] {
+        [
+            DealRecord(
+                title: "Shop Filters on Amazon",
+                category: nil,
+                merchant: "Amazon",
+                url: ExternalLinks.amazonReferralBase,
+                note: "Oil, air & cabin filters",
+                isAmazonFirst: true
+            ),
+            DealRecord(
+                title: "eBay Parts & Accessories Coupon",
+                category: nil,
+                merchant: "eBay",
+                url: ExternalLinks.ebayCoupon,
+                note: "Coupon savings on parts",
+                isAmazonFirst: false
+            ),
+            DealRecord(
+                title: "Up to 27% Off Portable Power",
+                category: nil,
+                merchant: "Amazon",
+                url: ExternalLinks.bluettiAmazon,
+                note: "Bluetti generators",
+                isAmazonFirst: true
+            )
+        ]
+    }
+
+    /// Curated offers plus the user's saved deals, de-duplicated by link and
+    /// ordered so Amazon affiliate offers always come first.
+    func featuredDeals() -> [DealRecord] {
+        var seen = Set<URL>()
+        let combined = (curatedDeals() + savedDeals).filter { seen.insert($0.url).inserted }
+        return combined.sorted { lhs, rhs in
+            if lhs.isAmazonFirst != rhs.isAmazonFirst { return lhs.isAmazonFirst }
+            return lhs.timestamp > rhs.timestamp
+        }
+    }
+
     /// Promotional lookup sources for a category. No curated sources yet.
     func categoryLookupSources(for vehicle: VehicleSpec, category: FilterCategory) -> [LiveLookupSource] {
         []
@@ -220,6 +262,21 @@ extension AppModel {
 
     func markOilChanged(for vehicle: VehicleSpec, mileage: Int) {
         logService(.oilChange, for: vehicle, mileage: mileage)
+    }
+
+    /// One-tap oil change: records it in history at the vehicle's current
+    /// mileage AND resets the service interval (last-change mileage and date) so
+    /// the maintenance plan immediately reflects the work. Returns the mileage
+    /// used so callers can surface a confirmation.
+    @discardableResult
+    func logOilChangeNow(for vehicle: VehicleSpec) -> Int {
+        var profile = serviceProfile(for: vehicle)
+        let mileage = profile.currentMileage
+        profile.lastOilChangeMileage = mileage
+        profile.lastOilChangeDate = Date()
+        updateServiceProfile(profile, for: vehicle)
+        logService(.oilChange, for: vehicle, mileage: mileage)
+        return mileage
     }
 
     /// Records a maintenance entry and persists the log.

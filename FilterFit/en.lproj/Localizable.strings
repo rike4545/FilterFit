@@ -208,3 +208,43 @@
 "Deals on eBay" = "Deals on eBay";
 "Referrals" = "Referrals";
 "Accessories" = "Accessories";
+
+/* Onboarding, Service dashboard, deals, insights, weather suggestions (added 2026-06-20) */
+"Welcome to FilterFit" = "Welcome to FilterFit";
+"Exact filter matches" = "Exact filter matches";
+"Oil, engine air, cabin air, and wiper fitments in seconds." = "Oil, engine air, cabin air, and wiper fitments in seconds.";
+"Your garage, decoded" = "Your garage, decoded";
+"Save vehicles or scan a VIN to auto-fill the details." = "Save vehicles or scan a VIN to auto-fill the details.";
+"Stay on schedule" = "Stay on schedule";
+"Track oil-change intervals and get reminders before you're due." = "Track oil-change intervals and get reminders before you're due.";
+"Deals & savings" = "Deals & savings";
+"Curated parts deals and accessory offers in one place." = "Curated parts deals and accessory offers in one place.";
+"Get Started" = "Get Started";
+"Service" = "Service";
+"Nothing to Service" = "Nothing to Service";
+"Your saved vehicles are electric, so there's no engine oil to track." = "Your saved vehicles are electric, so there's no engine oil to track.";
+"All caught up" = "All caught up";
+"No oil changes are due across your garage." = "No oil changes are due across your garage.";
+"Tap a vehicle below to log service or set a reminder." = "Tap a vehicle below to log service or set a reminder.";
+"Vehicles" = "Vehicles";
+"No Vehicles Yet" = "No Vehicles Yet";
+"Add a vehicle to your Garage to start tracking oil-change intervals and reminders." = "Add a vehicle to your Garage to start tracking oil-change intervals and reminders.";
+"Next Oil Change" = "Next Oil Change";
+"Deals & Savings" = "Deals & Savings";
+"Pick a Vehicle" = "Pick a Vehicle";
+"Add another vehicle" = "Add another vehicle";
+"Due now" = "Due now";
+"Due soon" = "Due soon";
+"On track" = "On track";
+"Referrals & Accessories" = "Referrals & Accessories";
+"Insights" = "Insights";
+"Records logged" = "Records logged";
+"Avg oil interval" = "Avg oil interval";
+"Total spent" = "Total spent";
+"Avg per service" = "Avg per service";
+"weather.suggestion.great" = "Good window to knock out an oil change or filter swap.";
+"weather.suggestion.okay" = "Fine for a quick job — save wax and open panels for a calmer day.";
+"weather.suggestion.wait" = "Better for indoor tasks: order filters, log service, or plan your next change.";
+
+"Oil Changed" = "Oil Changed";
+"Log Oil Change" = "Log Oil Change";

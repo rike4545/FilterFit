@@ -63,6 +63,13 @@ final class AppModel {
         .sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
 
         if !seeded.isEmpty { return seeded }
+
+        // Curated real-world engines for the make/model, with "Unspecified" kept
+        // as a final option for buyers who aren't sure which engine they have.
+        if let curated = EngineCatalog.engines(make: make, model: model), !curated.isEmpty {
+            return curated + ["Unspecified"]
+        }
+
         return ["Unspecified"]
     }
 
@@ -81,6 +88,16 @@ final class AppModel {
     func availableTrims(year: Int, make: String, model: String) -> [String] {
         Array(Set(catalog.vehicles.filter { $0.year == year && $0.make == make && $0.model == model }.map { $0.trim }))
             .sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
+    }
+
+    /// Trim options for the picker: demo-catalog trims first (when present), then
+    /// the curated real-world trim lineup for this make/model. Returns an empty
+    /// array only when we have nothing — the caller then shows a generic list.
+    /// Curated trims keep their authored order (e.g. LX → Sport → Touring).
+    func trimOptions(year: Int, make: String, model: String) -> [String] {
+        let catalogTrims = availableTrims(year: year, make: make, model: model)
+        if !catalogTrims.isEmpty { return catalogTrims }
+        return TrimCatalog.trims(make: make, model: model) ?? []
     }
 
     func availableEngines(year: Int, make: String, model: String, trim: String) -> [String] {
@@ -145,8 +162,8 @@ final class AppModel {
     // than guessing from scraped search text.
 
     func filterRecommendations(for vehicle: VehicleSpec, category: FilterCategory) -> [FilterRecommendation] {
-        // Electric powertrains have no engine oil filter or engine air filter.
-        if (category == .oilFilter || category == .engineAirFilter), !isOilFilterApplicable(for: vehicle) {
+        // Electric powertrains have no oil, fuel, engine-air, or transmission filter.
+        if category.requiresCombustionDrivetrain, !isOilFilterApplicable(for: vehicle) {
             return [electricNotApplicable(for: vehicle, category: category)]
         }
 
@@ -329,11 +346,15 @@ final class AppModel {
     private func recommendedBrands(for category: FilterCategory) -> [String] {
         switch category {
         case .oilFilter:
-            return ["OEM", "Mobil 1", "Purolator", "FRAM", "WIX"]
+            return ["OEM", "Mobil 1", "Purolator", "FRAM", "WIX", "K&N"]
         case .engineAirFilter:
             return ["OEM", "FRAM", "WIX", "Purolator", "K&N"]
         case .cabinAirFilter:
             return ["OEM", "EcoGard", "FRAM", "Bosch", "Purolator"]
+        case .fuelFilter:
+            return ["OEM", "WIX", "FRAM", "Bosch", "ACDelco"]
+        case .transmissionFilter:
+            return ["OEM", "WIX", "FRAM", "ACDelco", "Beck/Arnley"]
         case .wiperBlades:
             return ["Bosch", "Rain-X", "Trico", "PIAA", "Michelin"]
         }
@@ -414,50 +435,11 @@ final class AppModel {
     private func merchantLinksForRecommendation(query: String, category: FilterCategory, brand: String, vehicle: VehicleSpec? = nil) -> [MerchantOffer] {
         var links: [MerchantOffer] = []
 
-        if category == .oilFilter {
-            let loweredBrand = brand.lowercased()
-            if loweredBrand.contains("mobil") {
-                let mobilURL = vehicle.flatMap(mobilRecommendationURL(for:)) ?? ExternalLinks.mobilOilFilters
-                links.append(
-                    MerchantOffer(
-                        id: "mobil-oem-finder",
-                        merchant: "Mobil 1 Finder",
-                        subtitle: "Official oil filter lookup",
-                        url: mobilURL,
-                        isAffiliate: false
-                    )
-                )
-            } else if loweredBrand.contains("purolator") {
-                links.append(
-                    MerchantOffer(
-                        id: "purolator-finder",
-                        merchant: "Purolator Finder",
-                        subtitle: "Official part finder",
-                        url: ExternalLinks.purolatorFinder,
-                        isAffiliate: false
-                    )
-                )
-            } else if loweredBrand.contains("fram") {
-                links.append(
-                    MerchantOffer(
-                        id: "fram-finder",
-                        merchant: "FRAM Finder",
-                        subtitle: "Official parts search",
-                        url: ExternalLinks.framFinder,
-                        isAffiliate: false
-                    )
-                )
-            } else if loweredBrand.contains("wix") {
-                links.append(
-                    MerchantOffer(
-                        id: "wix-finder",
-                        merchant: "WIX Finder",
-                        subtitle: "Official filter finder",
-                        url: ExternalLinks.wixFinder,
-                        isAffiliate: false
-                    )
-                )
-            }
+        // Official brand finder (when the brand publishes one). Applies to any
+        // filter category the brand is recommended for — e.g. K&N covers both oil
+        // and engine air filters.
+        if category != .wiperBlades, let finder = brandFinderOffer(brand: brand, vehicle: vehicle) {
+            links.append(finder)
         }
 
         links += [
@@ -480,6 +462,13 @@ final class AppModel {
                 merchant: "AutoZone",
                 subtitle: "Buy Link",
                 url: ExternalLinks.sourceSearch(domain: "autozone.com", query: query),
+                isAffiliate: false
+            ),
+            MerchantOffer(
+                id: "oreilly",
+                merchant: "O'Reilly Auto",
+                subtitle: "Buy Link",
+                url: ExternalLinks.sourceSearch(domain: "oreillyauto.com", query: query),
                 isAffiliate: false
             ),
             MerchantOffer(
@@ -512,6 +501,29 @@ final class AppModel {
         }
 
         return links
+    }
+
+    /// The official manufacturer finder for a brand, if it publishes one. Returns
+    /// nil for brands without a dedicated finder (the buy links still apply).
+    private func brandFinderOffer(brand: String, vehicle: VehicleSpec?) -> MerchantOffer? {
+        let b = brand.lowercased()
+        if b.contains("mobil") {
+            let url = vehicle.flatMap(mobilRecommendationURL(for:)) ?? ExternalLinks.mobilOilFinder
+            return MerchantOffer(id: "mobil-oem-finder", merchant: "Mobil 1 Finder", subtitle: "Official oil filter lookup", url: url, isAffiliate: false)
+        }
+        if b.contains("purolator") {
+            return MerchantOffer(id: "purolator-finder", merchant: "Purolator Finder", subtitle: "Official part finder", url: ExternalLinks.purolatorFinder, isAffiliate: false)
+        }
+        if b.contains("fram") {
+            return MerchantOffer(id: "fram-finder", merchant: "FRAM Finder", subtitle: "Official parts search", url: ExternalLinks.framFinder, isAffiliate: false)
+        }
+        if b.contains("wix") {
+            return MerchantOffer(id: "wix-finder", merchant: "WIX Finder", subtitle: "Official filter finder", url: ExternalLinks.wixFinder, isAffiliate: false)
+        }
+        if b.contains("k&n") || b.contains("k and n") {
+            return MerchantOffer(id: "kn-finder", merchant: "K&N Finder", subtitle: "Search by manufacturer", url: ExternalLinks.knFilterFinder, isAffiliate: false)
+        }
+        return nil
     }
 
     private func mobilRecommendationURL(for vehicle: VehicleSpec) -> URL? {

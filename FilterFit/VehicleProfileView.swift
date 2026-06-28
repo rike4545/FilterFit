@@ -102,6 +102,21 @@ struct VehicleProfileView: View {
 
             let history = model.serviceHistory(for: vehicle)
             if !history.isEmpty {
+                Section("Insights") {
+                    LabeledContent("Records logged", value: "\(history.count)")
+
+                    if let avgInterval = averageOilInterval {
+                        LabeledContent("Avg oil interval", value: "\(formattedMileage(avgInterval)) mi")
+                    }
+
+                    let costs = history.compactMap(\.cost)
+                    if !costs.isEmpty {
+                        let total = costs.reduce(0, +)
+                        LabeledContent("Total spent", value: total.formatted(.currency(code: currencyCode)))
+                        LabeledContent("Avg per service", value: (total / Double(costs.count)).formatted(.currency(code: currencyCode)))
+                    }
+                }
+
                 Section("Service History") {
                     ForEach(history) { record in
                         HStack(spacing: 12) {
@@ -246,5 +261,22 @@ struct VehicleProfileView: View {
 
     private func formattedMileage(_ mileage: Int) -> String {
         mileage.formatted(.number.grouping(.automatic))
+    }
+
+    private var currencyCode: String {
+        Locale.current.currency?.identifier ?? "USD"
+    }
+
+    /// Average mileage gap between logged oil changes, or nil with fewer than
+    /// two data points.
+    private var averageOilInterval: Int? {
+        let mileages = model.serviceHistory(for: vehicle)
+            .filter { $0.type == .oilChange }
+            .map(\.mileage)
+            .sorted()
+        guard mileages.count >= 2 else { return nil }
+        let gaps = zip(mileages.dropFirst(), mileages).map { $0 - $1 }.filter { $0 > 0 }
+        guard !gaps.isEmpty else { return nil }
+        return gaps.reduce(0, +) / gaps.count
     }
 }

@@ -1,0 +1,304 @@
+import Foundation
+
+/// Curated, realistic engine options for popular makes and models so the vehicle
+/// picker offers the actual engines a buyer might have — instead of collapsing to
+/// a single "Unspecified" choice for every live-sourced vehicle. Engine matters
+/// most for oil-filter fitment, so giving real options (and letting the user say
+/// "Unspecified" when unsure) directly improves match quality.
+///
+/// Engines are approximate modern (~2015+) lineups; older years differ, so the
+/// picker still treats the choice as a hint to verify, not a guarantee.
+enum EngineCatalog {
+
+    /// Realistic engine options for a make/model, or `nil` when we have no curated
+    /// data (the caller then keeps its existing fallback behavior).
+    static func engines(make: String, model: String) -> [String]? {
+        let makeKey = make.lowercased().trimmingCharacters(in: .whitespaces)
+        let modelKey = model.lowercased().trimmingCharacters(in: .whitespaces)
+
+        // 1. Exact "make|model" match.
+        if let exact = modelEngines["\(makeKey)|\(modelKey)"] { return exact }
+
+        // 2. Base-model prefix match, so a submodel like "Civic Si" resolves to
+        //    the Civic engine set.
+        for (key, value) in modelEngines {
+            let parts = key.split(separator: "|", maxSplits: 1).map(String.init)
+            guard parts.count == 2, parts[0] == makeKey else { continue }
+            if modelKey.hasPrefix(parts[1] + " ") { return value }
+        }
+
+        return nil
+    }
+
+    /// Engine lineups keyed by "make|model" (both lowercased). Strings include
+    /// displacement, configuration, and a well-known engine code where it helps
+    /// cross-referencing.
+    private static let modelEngines: [String: [String]] = [
+        // Honda
+        "honda|civic": ["2.0L I4", "1.5L Turbo I4", "2.0L Turbo I4 (Type R)", "2.0L Hybrid"],
+        "honda|accord": ["1.5L Turbo I4", "2.0L Turbo I4", "2.0L Hybrid"],
+        "honda|cr-v": ["1.5L Turbo I4", "2.0L Hybrid"],
+        "honda|pilot": ["3.5L V6 (J35)"],
+        "honda|odyssey": ["3.5L V6 (J35)"],
+        "honda|hr-v": ["1.8L I4", "2.0L I4"],
+
+        // Toyota
+        "toyota|camry": ["2.5L I4 (A25A)", "3.5L V6 (2GR-FKS)", "2.5L Hybrid"],
+        "toyota|corolla": ["1.8L I4", "2.0L I4 (M20A)", "1.8L Hybrid"],
+        "toyota|rav4": ["2.5L I4 (A25A)", "2.5L Hybrid", "2.5L Plug-in Hybrid (Prime)"],
+        "toyota|tacoma": ["2.7L I4", "3.5L V6 (2GR-FKS)", "2.4L Turbo I4", "2.4L Turbo Hybrid"],
+        "toyota|tundra": ["3.4L Twin-Turbo V6 (i-FORCE)", "3.4L Twin-Turbo V6 Hybrid (i-FORCE MAX)"],
+        "toyota|highlander": ["3.5L V6", "2.4L Turbo I4", "2.5L Hybrid"],
+        "toyota|4runner": ["4.0L V6 (1GR-FE)"],
+        "toyota|prius": ["2.0L Hybrid", "1.8L Hybrid"],
+
+        // Ford
+        "ford|f-150": ["3.3L V6", "2.7L EcoBoost V6", "5.0L V8", "3.5L EcoBoost V6", "3.5L PowerBoost Hybrid V6"],
+        "ford|mustang": ["2.3L EcoBoost I4", "5.0L V8 (Coyote)", "5.2L V8 (Voodoo)"],
+        "ford|explorer": ["2.3L EcoBoost I4", "3.0L EcoBoost V6", "3.3L Hybrid V6"],
+        "ford|escape": ["1.5L EcoBoost I3", "2.0L EcoBoost I4", "2.5L Hybrid"],
+        "ford|edge": ["2.0L EcoBoost I4", "2.7L EcoBoost V6 (ST)"],
+        "ford|bronco": ["2.3L EcoBoost I4", "2.7L EcoBoost V6", "3.0L EcoBoost V6 (Raptor)"],
+
+        // Chevrolet
+        "chevrolet|silverado 1500": ["2.7L Turbo I4", "5.3L V8", "6.2L V8", "3.0L Duramax Diesel I6"],
+        "chevrolet|equinox": ["1.5L Turbo I4"],
+        "chevrolet|malibu": ["1.5L Turbo I4", "2.0L Turbo I4"],
+        "chevrolet|tahoe": ["5.3L V8", "6.2L V8", "3.0L Duramax Diesel I6"],
+        "chevrolet|traverse": ["3.6L V6", "2.5L Turbo I4"],
+        "chevrolet|colorado": ["2.7L Turbo I4", "3.6L V6", "2.8L Duramax Diesel I4"],
+
+        // GMC
+        "gmc|sierra 1500": ["2.7L Turbo I4", "5.3L V8", "6.2L V8", "3.0L Duramax Diesel I6"],
+
+        // Ram
+        "ram|1500": ["3.6L V6 (Pentastar)", "5.7L V8 HEMI", "3.0L EcoDiesel V6", "6.2L Supercharged V8 (TRX)"],
+
+        // Jeep
+        "jeep|wrangler": ["3.6L V6 (Pentastar)", "2.0L Turbo I4", "6.4L V8 (392)", "3.0L EcoDiesel V6"],
+        "jeep|grand cherokee": ["3.6L V6", "5.7L V8 HEMI", "2.0L Turbo I4 (4xe)"],
+        "jeep|cherokee": ["2.4L I4", "3.2L V6", "2.0L Turbo I4"],
+        "jeep|compass": ["2.4L I4", "2.0L Turbo I4"],
+
+        // Nissan
+        "nissan|altima": ["2.5L I4 (PR25DD)", "2.0L VC-Turbo I4"],
+        "nissan|rogue": ["1.5L VC-Turbo I3", "2.5L I4 (QR25)"],
+        "nissan|sentra": ["2.0L I4 (PR20DD)"],
+        "nissan|frontier": ["3.8L V6 (VQ38)"],
+
+        // Subaru
+        "subaru|outback": ["2.5L H4 (FB25)", "2.4L Turbo H4 (FA24)"],
+        "subaru|forester": ["2.5L H4 (FB25)"],
+        "subaru|crosstrek": ["2.0L H4 (FB20)", "2.5L H4 (FB25)"],
+        "subaru|impreza": ["2.0L H4 (FB20)", "2.5L H4 (FB25)"],
+
+        // Hyundai
+        "hyundai|elantra": ["2.0L I4", "1.6L Turbo I4 (N Line)", "2.0L Turbo I4 (N)", "1.6L Hybrid"],
+        "hyundai|sonata": ["2.5L I4", "1.6L Turbo I4", "2.5L Turbo I4 (N Line)", "2.0L Hybrid"],
+        "hyundai|tucson": ["2.5L I4", "1.6L Turbo Hybrid", "1.6L Turbo Plug-in Hybrid"],
+        "hyundai|santa fe": ["2.5L I4", "2.5L Turbo I4", "1.6L Turbo Hybrid"],
+
+        // Kia
+        "kia|sorento": ["2.5L I4", "2.5L Turbo I4", "1.6L Turbo Hybrid"],
+        "kia|telluride": ["3.8L V6 (Lambda II)"],
+        "kia|sportage": ["2.5L I4", "1.6L Turbo Hybrid"],
+        "kia|forte": ["2.0L I4", "1.6L Turbo I4 (GT)"],
+
+        // Volkswagen
+        "volkswagen|jetta": ["1.5L Turbo I4", "2.0L Turbo I4 (GLI)"],
+        "volkswagen|tiguan": ["2.0L Turbo I4"],
+
+        // Mazda
+        "mazda|cx-5": ["2.5L I4 (Skyactiv-G)", "2.5L Turbo I4"],
+        "mazda|cx-50": ["2.5L I4 (Skyactiv-G)", "2.5L Turbo I4"],
+        "mazda|mazda3": ["2.5L I4 (Skyactiv-G)", "2.5L Turbo I4"],
+        "mazda|cx-30": ["2.5L I4 (Skyactiv-G)", "2.5L Turbo I4"],
+        "mazda|cx-9": ["2.5L Turbo I4 (Skyactiv-G)"],
+        "mazda|cx-90": ["3.3L Turbo I6 (e-Skyactiv-G)", "2.5L Plug-in Hybrid I4"],
+        "mazda|mazda6": ["2.5L I4 (Skyactiv-G)", "2.5L Turbo I4"],
+        "mazda|mx-5 miata": ["2.0L I4 (Skyactiv-G)"],
+
+        // Honda (additional)
+        "honda|passport": ["3.5L V6 (J35)"],
+        "honda|ridgeline": ["3.5L V6 (J35)"],
+        "honda|fit": ["1.5L I4 (L15)"],
+        "honda|insight": ["1.5L Hybrid"],
+
+        // Toyota (additional)
+        "toyota|sienna": ["2.5L Hybrid"],
+        "toyota|venza": ["2.5L Hybrid"],
+        "toyota|avalon": ["3.5L V6 (2GR-FKS)", "2.5L Hybrid"],
+        "toyota|corolla cross": ["2.0L I4 (M20A)", "2.0L Hybrid"],
+        "toyota|sequoia": ["3.4L Twin-Turbo V6 Hybrid (i-FORCE MAX)"],
+        "toyota|gr86": ["2.4L H4 (FA24)"],
+        "toyota|supra": ["2.0L Turbo I4 (B48)", "3.0L Turbo I6 (B58)"],
+        "toyota|c-hr": ["2.0L I4"],
+        "toyota|land cruiser": ["2.4L Turbo Hybrid (i-FORCE MAX)", "5.7L V8 (3UR-FE)"],
+
+        // Ford (additional)
+        "ford|f-250": ["6.8L V8", "7.3L V8 (Godzilla)", "6.7L Power Stroke Diesel V8"],
+        "ford|f-350": ["6.8L V8", "7.3L V8 (Godzilla)", "6.7L Power Stroke Diesel V8"],
+        "ford|ranger": ["2.3L EcoBoost I4", "2.7L EcoBoost V6 (Raptor)"],
+        "ford|expedition": ["3.5L EcoBoost V6"],
+        "ford|bronco sport": ["1.5L EcoBoost I3", "2.0L EcoBoost I4"],
+        "ford|maverick": ["2.5L Hybrid I4", "2.0L EcoBoost I4"],
+        "ford|fusion": ["2.5L I4", "1.5L EcoBoost I4", "2.0L EcoBoost I4", "2.0L Hybrid"],
+        "ford|focus": ["2.0L I4", "1.0L EcoBoost I3", "2.3L EcoBoost I4 (RS)"],
+
+        // Chevrolet (additional)
+        "chevrolet|silverado 2500hd": ["6.6L V8 (L8T)", "6.6L Duramax Diesel V8"],
+        "chevrolet|suburban": ["5.3L V8", "6.2L V8", "3.0L Duramax Diesel I6"],
+        "chevrolet|blazer": ["2.0L Turbo I4", "3.6L V6"],
+        "chevrolet|trailblazer": ["1.2L Turbo I3", "1.3L Turbo I3"],
+        "chevrolet|trax": ["1.2L Turbo I3"],
+        "chevrolet|camaro": ["2.0L Turbo I4", "3.6L V6", "6.2L V8 (LT1)", "6.2L Supercharged V8 (LT4)"],
+        "chevrolet|corvette": ["6.2L V8 (LT2)", "5.5L V8 (LT6)"],
+        "chevrolet|impala": ["2.5L I4", "3.6L V6"],
+        "chevrolet|cruze": ["1.4L Turbo I4", "1.6L Turbo Diesel I4"],
+        "chevrolet|spark": ["1.4L I4"],
+
+        // GMC (additional)
+        "gmc|sierra 2500hd": ["6.6L V8 (L8T)", "6.6L Duramax Diesel V8"],
+        "gmc|yukon": ["5.3L V8", "6.2L V8", "3.0L Duramax Diesel I6"],
+        "gmc|acadia": ["2.5L Turbo I4", "3.6L V6"],
+        "gmc|terrain": ["1.5L Turbo I4"],
+        "gmc|canyon": ["2.7L Turbo I4"],
+
+        // Ram (additional)
+        "ram|2500": ["6.4L V8 HEMI", "6.7L Cummins Turbo Diesel I6"],
+        "ram|3500": ["6.4L V8 HEMI", "6.7L Cummins Turbo Diesel I6"],
+
+        // Jeep (additional)
+        "jeep|gladiator": ["3.6L V6 (Pentastar)", "3.0L EcoDiesel V6"],
+        "jeep|renegade": ["1.3L Turbo I4", "2.4L I4"],
+        "jeep|wagoneer": ["5.7L V8 HEMI eTorque", "3.0L Twin-Turbo I6 (Hurricane)"],
+        "jeep|grand wagoneer": ["6.4L V8 HEMI", "3.0L Twin-Turbo I6 (Hurricane)"],
+
+        // Nissan (additional)
+        "nissan|murano": ["3.5L V6 (VQ35)"],
+        "nissan|pathfinder": ["3.5L V6 (VQ35)"],
+        "nissan|kicks": ["1.6L I4 (HR16)"],
+        "nissan|maxima": ["3.5L V6 (VQ35)"],
+        "nissan|titan": ["5.6L V8 (VK56)"],
+        "nissan|versa": ["1.6L I4 (HR16)"],
+        "nissan|armada": ["5.6L V8 (VK56)", "3.5L Twin-Turbo V6 (VR35)"],
+
+        // Subaru (additional)
+        "subaru|ascent": ["2.4L Turbo H4 (FA24)"],
+        "subaru|legacy": ["2.5L H4 (FB25)", "2.4L Turbo H4 (FA24)"],
+        "subaru|wrx": ["2.4L Turbo H4 (FA24)"],
+        "subaru|brz": ["2.4L H4 (FA24)"],
+
+        // Hyundai (additional)
+        "hyundai|kona": ["2.0L I4", "1.6L Turbo I4", "2.0L Turbo I4 (N)"],
+        "hyundai|palisade": ["3.8L V6 (Lambda II)"],
+        "hyundai|venue": ["1.6L I4"],
+        "hyundai|accent": ["1.6L I4"],
+        "hyundai|santa cruz": ["2.5L I4", "2.5L Turbo I4"],
+        "hyundai|ioniq": ["1.6L Hybrid", "1.6L Plug-in Hybrid"],
+
+        // Kia (additional)
+        "kia|soul": ["2.0L I4", "1.6L Turbo I4"],
+        "kia|seltos": ["2.0L I4", "1.6L Turbo I4"],
+        "kia|carnival": ["3.5L V6 (Lambda II)", "1.6L Turbo Hybrid"],
+        "kia|optima": ["2.4L I4", "1.6L Turbo I4", "2.0L Turbo I4"],
+        "kia|rio": ["1.6L I4"],
+        "kia|niro": ["1.6L Hybrid", "1.6L Plug-in Hybrid"],
+        "kia|k5": ["1.6L Turbo I4", "2.5L Turbo I4 (GT)"],
+
+        // Volkswagen (additional)
+        "volkswagen|atlas": ["2.0L Turbo I4"],
+        "volkswagen|passat": ["2.0L Turbo I4"],
+        "volkswagen|golf": ["1.4L Turbo I4", "2.0L Turbo I4 (GTI)"],
+        "volkswagen|gti": ["2.0L Turbo I4"],
+        "volkswagen|taos": ["1.5L Turbo I4"],
+        "volkswagen|arteon": ["2.0L Turbo I4"],
+
+        // Dodge
+        "dodge|charger": ["3.6L V6 (Pentastar)", "5.7L V8 HEMI", "6.4L V8 HEMI", "6.2L Supercharged V8 (Hellcat)"],
+        "dodge|challenger": ["3.6L V6 (Pentastar)", "5.7L V8 HEMI", "6.4L V8 HEMI", "6.2L Supercharged V8 (Hellcat)"],
+        "dodge|durango": ["3.6L V6 (Pentastar)", "5.7L V8 HEMI", "6.4L V8 HEMI", "6.2L Supercharged V8 (Hellcat)"],
+        "dodge|hornet": ["2.0L Turbo I4", "1.3L Turbo Plug-in Hybrid I4"],
+
+        // Chrysler
+        "chrysler|pacifica": ["3.6L V6 (Pentastar)", "3.6L Plug-in Hybrid V6"],
+        "chrysler|300": ["3.6L V6 (Pentastar)", "5.7L V8 HEMI"],
+
+        // Buick
+        "buick|encore": ["1.4L Turbo I4"],
+        "buick|encore gx": ["1.2L Turbo I3", "1.3L Turbo I3"],
+        "buick|enclave": ["3.6L V6"],
+        "buick|envision": ["2.0L Turbo I4"],
+
+        // Lexus
+        "lexus|rx": ["2.4L Turbo I4", "2.5L Hybrid", "2.4L Turbo Hybrid", "3.5L Plug-in Hybrid V6"],
+        "lexus|nx": ["2.5L I4", "2.4L Turbo I4", "2.5L Hybrid", "2.5L Plug-in Hybrid"],
+        "lexus|es": ["2.5L I4 (A25A)", "3.5L V6 (2GR-FKS)", "2.5L Hybrid"],
+        "lexus|gx": ["3.4L Twin-Turbo V6 (i-FORCE MAX)", "4.6L V8 (1UR-FE)"],
+        "lexus|is": ["2.0L Turbo I4", "3.5L V6 (2GR-FKS)", "5.0L V8 (2UR-GSE)"],
+        "lexus|ux": ["2.0L Hybrid"],
+
+        // Acura
+        "acura|mdx": ["3.5L V6 (J35)", "3.0L Turbo V6 (Type S)"],
+        "acura|rdx": ["2.0L Turbo I4 (K20C)"],
+        "acura|tlx": ["2.0L Turbo I4", "3.0L Turbo V6 (Type S)"],
+        "acura|integra": ["1.5L Turbo I4", "2.0L Turbo I4 (Type S)"],
+
+        // BMW
+        "bmw|3 series": ["2.0L Turbo I4 (B48)", "3.0L Turbo I6 (B58)"],
+        "bmw|5 series": ["2.0L Turbo I4 (B48)", "3.0L Turbo I6 (B58)", "4.4L Twin-Turbo V8 (N63)"],
+        "bmw|x1": ["2.0L Turbo I4 (B48)"],
+        "bmw|x3": ["2.0L Turbo I4 (B48)", "3.0L Turbo I6 (B58)"],
+        "bmw|x5": ["3.0L Turbo I6 (B58)", "4.4L Twin-Turbo V8 (N63)"],
+        "bmw|x7": ["3.0L Turbo I6 (B58)", "4.4L Twin-Turbo V8 (N63)"],
+
+        // Mercedes-Benz
+        "mercedes-benz|c-class": ["2.0L Turbo I4 (M254)", "2.0L Turbo I4 + EQ Boost (AMG)"],
+        "mercedes-benz|e-class": ["2.0L Turbo I4 (M254)", "3.0L Turbo I6 (M256)"],
+        "mercedes-benz|gle": ["2.0L Turbo I4", "3.0L Turbo I6 (M256)", "4.0L Twin-Turbo V8 (M177)"],
+        "mercedes-benz|glc": ["2.0L Turbo I4 (M254)"],
+        "mercedes-benz|gla": ["2.0L Turbo I4 (M260)"],
+
+        // Audi
+        "audi|a3": ["2.0L Turbo I4 (EA888)"],
+        "audi|a4": ["2.0L Turbo I4 (EA888)"],
+        "audi|a6": ["2.0L Turbo I4", "3.0L Turbo V6 (EA839)"],
+        "audi|q3": ["2.0L Turbo I4 (EA888)"],
+        "audi|q5": ["2.0L Turbo I4 (EA888)", "3.0L Turbo V6 (SQ5)"],
+        "audi|q7": ["2.0L Turbo I4", "3.0L Turbo V6 (EA839)"],
+
+        // Volvo
+        "volvo|xc90": ["2.0L Turbo I4 (B5/B6)", "2.0L Turbo Plug-in Hybrid I4 (T8)"],
+        "volvo|xc60": ["2.0L Turbo I4 (B5/B6)", "2.0L Turbo Plug-in Hybrid I4 (T8)"],
+        "volvo|xc40": ["2.0L Turbo I4 (B5)"],
+        "volvo|s60": ["2.0L Turbo I4 (B5)", "2.0L Turbo Plug-in Hybrid I4 (T8)"],
+
+        // Tesla (electric — motor configuration, no combustion engine)
+        "tesla|model 3": ["Single Motor (RWD)", "Dual Motor (AWD)", "Dual Motor Performance"],
+        "tesla|model y": ["Single Motor (RWD)", "Dual Motor (AWD)", "Dual Motor Performance"],
+        "tesla|model s": ["Dual Motor (AWD)", "Tri Motor (Plaid)"],
+        "tesla|model x": ["Dual Motor (AWD)", "Tri Motor (Plaid)"],
+
+        // Cadillac
+        "cadillac|escalade": ["6.2L V8 (L87)", "3.0L Duramax Diesel I6"],
+        "cadillac|xt5": ["2.0L Turbo I4", "3.6L V6"],
+        "cadillac|xt4": ["2.0L Turbo I4"],
+        "cadillac|ct5": ["2.0L Turbo I4", "3.0L Twin-Turbo V6", "6.2L Supercharged V8 (Blackwing)"],
+
+        // Infiniti
+        "infiniti|qx60": ["3.5L V6 (VQ35)"],
+        "infiniti|qx50": ["2.0L VC-Turbo I4 (KR20)"],
+        "infiniti|q50": ["3.0L Twin-Turbo V6 (VR30)"],
+
+        // Lincoln
+        "lincoln|navigator": ["3.5L Twin-Turbo EcoBoost V6"],
+        "lincoln|aviator": ["3.0L Twin-Turbo V6", "3.0L Plug-in Hybrid V6 (Grand Touring)"],
+        "lincoln|corsair": ["2.0L Turbo I4", "2.5L Plug-in Hybrid I4 (Grand Touring)"],
+        "lincoln|nautilus": ["2.0L Turbo I4", "2.0L Turbo Hybrid I4"],
+
+        // Mitsubishi
+        "mitsubishi|outlander": ["2.5L I4", "2.4L Plug-in Hybrid I4"],
+        "mitsubishi|outlander sport": ["2.0L I4", "2.4L I4"],
+        "mitsubishi|eclipse cross": ["1.5L Turbo I4"],
+    ]
+}

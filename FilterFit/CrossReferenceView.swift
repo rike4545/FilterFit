@@ -68,6 +68,7 @@ struct CrossReferenceView: View {
                     finderButton("WIX Filter Finder", ExternalLinks.wixFinder)
                     finderButton("FRAM Parts Search", ExternalLinks.framFinder)
                     finderButton("Purolator Part Finder", ExternalLinks.purolatorFinder)
+                    finderButton("K&N Filter Finder", ExternalLinks.knFilterFinder)
 
                     Button {
                         openURL(ExternalLinks.sourceSearch(domain: "rockauto.com", query: trimmedQuery))

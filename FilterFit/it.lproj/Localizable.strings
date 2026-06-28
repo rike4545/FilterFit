@@ -179,3 +179,43 @@
 "Deals on eBay" = "Offerte su eBay";
 "Referrals" = "Referral";
 "Accessories" = "Accessori";
+
+/* Onboarding, schermata Manutenzione, offerte, statistiche, suggerimenti meteo (aggiunto 2026-06-20) */
+"Welcome to FilterFit" = "Benvenuto in FilterFit";
+"Exact filter matches" = "Corrispondenze esatte dei filtri";
+"Oil, engine air, cabin air, and wiper fitments in seconds." = "Filtri olio, aria motore, aria abitacolo e tergicristalli in pochi secondi.";
+"Your garage, decoded" = "Il tuo garage, decodificato";
+"Save vehicles or scan a VIN to auto-fill the details." = "Salva i veicoli o scansiona un VIN per compilare i dati automaticamente.";
+"Stay on schedule" = "Rispetta le scadenze";
+"Track oil-change intervals and get reminders before you're due." = "Tieni d'occhio gli intervalli del cambio olio e ricevi promemoria prima della scadenza.";
+"Deals & savings" = "Offerte e risparmi";
+"Curated parts deals and accessory offers in one place." = "Offerte selezionate di ricambi e accessori in un unico posto.";
+"Get Started" = "Inizia";
+"Service" = "Manutenzione";
+"Nothing to Service" = "Nessuna manutenzione";
+"Your saved vehicles are electric, so there's no engine oil to track." = "I veicoli salvati sono elettrici, quindi non c'è olio motore da monitorare.";
+"All caught up" = "Tutto in ordine";
+"No oil changes are due across your garage." = "Nessun cambio olio in scadenza nel tuo garage.";
+"Tap a vehicle below to log service or set a reminder." = "Tocca un veicolo per registrare un intervento o impostare un promemoria.";
+"Vehicles" = "Veicoli";
+"No Vehicles Yet" = "Ancora nessun veicolo";
+"Add a vehicle to your Garage to start tracking oil-change intervals and reminders." = "Aggiungi un veicolo al garage per monitorare gli intervalli del cambio olio e i promemoria.";
+"Next Oil Change" = "Prossimo cambio olio";
+"Deals & Savings" = "Offerte e risparmi";
+"Pick a Vehicle" = "Scegli un veicolo";
+"Add another vehicle" = "Aggiungi un altro veicolo";
+"Due now" = "Scade ora";
+"Due soon" = "A breve";
+"On track" = "In linea";
+"Referrals & Accessories" = "Referral e accessori";
+"Insights" = "Riepilogo";
+"Records logged" = "Interventi registrati";
+"Avg oil interval" = "Intervallo olio medio";
+"Total spent" = "Spesa totale";
+"Avg per service" = "Media per intervento";
+"weather.suggestion.great" = "Buona occasione per fare un cambio olio o sostituire un filtro.";
+"weather.suggestion.okay" = "Va bene per un lavoro veloce; rimanda cera e pannelli aperti a una giornata più calma.";
+"weather.suggestion.wait" = "Meglio dedicarsi a compiti al chiuso: ordina filtri, registra interventi o pianifica il prossimo cambio.";
+
+"Oil Changed" = "Olio cambiato";
+"Log Oil Change" = "Registra cambio olio";

@@ -179,3 +179,43 @@
 "Deals on eBay" = "eBay 优惠";
 "Referrals" = "推荐";
 "Accessories" = "配件";
+
+/* 引导、保养页、优惠、概览、天气建议（2026-06-20 新增） */
+"Welcome to FilterFit" = "欢迎使用 FilterFit";
+"Exact filter matches" = "精准匹配滤清器";
+"Oil, engine air, cabin air, and wiper fitments in seconds." = "几秒钟找到机油、发动机空气、空调和雨刷配件。";
+"Your garage, decoded" = "解析你的车库";
+"Save vehicles or scan a VIN to auto-fill the details." = "保存车辆或扫描 VIN 自动填写信息。";
+"Stay on schedule" = "按时保养";
+"Track oil-change intervals and get reminders before you're due." = "记录换油周期，并在到期前提醒你。";
+"Deals & savings" = "优惠与省钱";
+"Curated parts deals and accessory offers in one place." = "精选配件优惠和配件一站获取。";
+"Get Started" = "开始使用";
+"Service" = "保养";
+"Nothing to Service" = "无需保养";
+"Your saved vehicles are electric, so there's no engine oil to track." = "你保存的车辆是电动车，无需跟踪发动机机油。";
+"All caught up" = "全部已处理";
+"No oil changes are due across your garage." = "车库中没有到期的换油。";
+"Tap a vehicle below to log service or set a reminder." = "点按下方车辆以记录保养或设置提醒。";
+"Vehicles" = "车辆";
+"No Vehicles Yet" = "暂无车辆";
+"Add a vehicle to your Garage to start tracking oil-change intervals and reminders." = "在车库中添加车辆，即可开始跟踪换油周期和提醒。";
+"Next Oil Change" = "下次换油";
+"Deals & Savings" = "优惠与省钱";
+"Pick a Vehicle" = "选择车辆";
+"Add another vehicle" = "添加其他车辆";
+"Due now" = "立即";
+"Due soon" = "即将";
+"On track" = "正常";
+"Referrals & Accessories" = "推荐与配件";
+"Insights" = "概览";
+"Records logged" = "记录数";
+"Avg oil interval" = "平均换油里程";
+"Total spent" = "总花费";
+"Avg per service" = "每次平均";
+"weather.suggestion.great" = "适合趁机更换机油或滤清器。";
+"weather.suggestion.okay" = "适合快速作业；打蜡和拆面板等留到更平静的日子。";
+"weather.suggestion.wait" = "更适合室内任务：订购滤清器、记录保养或规划下次更换。";
+
+"Oil Changed" = "已换机油";
+"Log Oil Change" = "记录换油";

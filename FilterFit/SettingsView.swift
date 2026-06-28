@@ -9,6 +9,8 @@ struct SettingsView: View {
     @AppStorage(AppColorPreference.colorSchemeKey) private var displayModeRawValue = AppDisplayMode.system.rawValue
     @AppStorage(AppLanguagePreference.key) private var languageRawValue = AppLanguage.system.rawValue
     @State private var showLanguageRestartHint = false
+    @State private var versionTapCount = 0
+    @State private var showOwnerMode = false
 
     var body: some View {
         NavigationStack {
@@ -30,6 +32,18 @@ struct SettingsView: View {
                         CrossReferenceView()
                     } label: {
                         Label("Cross-Reference Lookup", systemImage: "arrow.left.arrow.right")
+                    }
+
+                    NavigationLink {
+                        DealsView()
+                    } label: {
+                        Label("Deals & Savings", systemImage: "tag.fill")
+                    }
+
+                    NavigationLink {
+                        ReferralsAndAccessoriesView()
+                    } label: {
+                        Label("Referrals & Accessories", systemImage: "giftcard.fill")
                     }
 
                     Toggle(isOn: $compactMode) {
@@ -196,12 +210,50 @@ struct SettingsView: View {
                     }
                 }
 
+                Section("Guides & Resources") {
+                    Link(destination: ExternalLinks.oilGuyChartsCalculators) {
+                        Label("Oil Charts & Calculators", systemImage: "chart.bar.doc.horizontal")
+                    }
+                    Link(destination: ExternalLinks.oilGuyAirFiltration) {
+                        Label("Air Filtration Guides", systemImage: "wind")
+                    }
+                    Link(destination: ExternalLinks.mobilOilFinder) {
+                        Label("Find the Right Motor Oil", systemImage: "drop.fill")
+                    }
+
+                    Text("Independent references for filter charts, air-filtration comparisons, and motor-oil selection. Always confirm against your owner's manual.")
+                        .font(.dyslexic(.caption))
+                        .foregroundStyle(.secondary)
+                }
+
+                Section("Feedback") {
+                    Link(destination: ExternalLinks.feedbackSurvey) {
+                        Label("Send Feedback", systemImage: "square.and.pencil")
+                    }
+                    .accessibilityHint("Opens a short survey to suggest filters, vehicles, or improvements.")
+
+                    Text("Missing a filter type or vehicle? Tell us in a 1-minute survey and we'll prioritize it.")
+                        .font(.dyslexic(.caption))
+                        .foregroundStyle(.secondary)
+                }
+
                 Section("About") {
                     LabeledContent("Version", value: appVersion)
+                        .contentShape(Rectangle())
+                        .onTapGesture {
+                            versionTapCount += 1
+                            if versionTapCount >= 7 {
+                                versionTapCount = 0
+                                showOwnerMode = true
+                            }
+                        }
                     LabeledContent("App", value: "FilterFit")
                 }
             }
             .navigationTitle("Settings")
+            .sheet(isPresented: $showOwnerMode) {
+                RightToRepairEasterEggView()
+            }
         }
     }
 

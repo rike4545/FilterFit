@@ -13,6 +13,18 @@ struct PressableButtonStyle: ButtonStyle {
     }
 }
 
+extension ServicePlanSnapshot {
+    /// Color used for the urgency badge/accent shared by the home service card
+    /// and the Service maintenance dashboard, keyed off `urgencyLabel`.
+    var urgencyColor: Color {
+        switch urgencyLabel {
+        case "Due now": return AppColors.warningOrange
+        case "Due soon": return AppColors.amber
+        default: return AppColors.successGreen
+        }
+    }
+}
+
 extension View {
     /// Wraps content in the translucent, rounded "glass" panel used on the
     /// home screen's blue gradient background.
