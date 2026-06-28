@@ -97,7 +97,7 @@ final class AppModel {
     func trimOptions(year: Int, make: String, model: String) -> [String] {
         let catalogTrims = availableTrims(year: year, make: make, model: model)
         if !catalogTrims.isEmpty { return catalogTrims }
-        return TrimCatalog.trims(make: make, model: model) ?? []
+        return TrimCatalog.trims(make: make, model: model, year: year) ?? []
     }
 
     func availableEngines(year: Int, make: String, model: String, trim: String) -> [String] {

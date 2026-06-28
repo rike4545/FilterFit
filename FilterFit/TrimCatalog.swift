@@ -7,16 +7,26 @@ import Foundation
 /// the picker still asks the user to confirm.
 enum TrimCatalog {
 
-    /// Realistic trims for a make/model, or `nil` when we have no curated data
-    /// (the caller then falls back to a generic list).
-    static func trims(make: String, model: String) -> [String]? {
+    /// Realistic trims for a make/model/year, or `nil` when we have no curated
+    /// data (the caller then falls back to a generic list).
+    ///
+    /// Trims change by generation (e.g. the Civic dropped the DX and gained Sport
+    /// and Type R over the years), so year-specific entries are consulted first to
+    /// avoid offering a trim that didn't exist for the selected year.
+    static func trims(make: String, model: String, year: Int) -> [String]? {
         let makeKey = make.lowercased().trimmingCharacters(in: .whitespaces)
         let modelKey = model.lowercased().trimmingCharacters(in: .whitespaces)
 
-        // 1. Exact "make|model" match.
+        // 1. Year-specific generation override.
+        if let eras = modelTrimsByYear["\(makeKey)|\(modelKey)"],
+           let era = eras.first(where: { $0.years.contains(year) }) {
+            return era.trims
+        }
+
+        // 2. Exact year-agnostic "make|model" match.
         if let exact = modelTrims["\(makeKey)|\(modelKey)"] { return exact }
 
-        // 2. Base-model prefix match, so a submodel like "Civic Si" or
+        // 3. Base-model prefix match, so a submodel like "Civic Si" or
         //    "Mustang Mach-E" resolves to its base model's trim set.
         for (key, value) in modelTrims {
             let parts = key.split(separator: "|", maxSplits: 1).map(String.init)
@@ -24,12 +34,105 @@ enum TrimCatalog {
             if modelKey.hasPrefix(parts[1] + " ") { return value }
         }
 
-        // 3. Make-level default — used mainly for luxury brands where the generic
+        // 4. Make-level default — used mainly for luxury brands where the generic
         //    placeholder trims would be especially wrong.
         if let makeDefault = makeTrims[makeKey] { return makeDefault }
 
         return nil
     }
+
+    /// Year-scoped trim lineups for high-volume models whose trims changed
+    /// noticeably between generations. Checked before the year-agnostic map.
+    private static let modelTrimsByYear: [String: [(years: ClosedRange<Int>, trims: [String])]] = [
+        "toyota|camry": [
+            (2007...2011, ["CE", "LE", "SE", "XLE"]),
+            (2012...2014, ["L", "LE", "SE", "XLE"]),
+            (2015...2017, ["LE", "SE", "XSE", "XLE"]),
+            (2018...2024, ["L", "LE", "SE", "XSE", "XLE", "TRD"]),
+            (2025...2031, ["LE", "SE", "XLE", "XSE"]),
+        ],
+        "toyota|corolla": [
+            (2009...2013, ["L", "LE", "S", "XLE", "XRS"]),
+            (2014...2019, ["L", "LE", "LE Eco", "S", "XLE", "XSE"]),
+            (2020...2031, ["L", "LE", "SE", "XLE", "XSE"]),
+        ],
+        "toyota|rav4": [
+            (2006...2012, ["Base", "Sport", "Limited"]),
+            (2013...2018, ["LE", "XLE", "SE", "Limited"]),
+            (2019...2031, ["LE", "XLE", "XLE Premium", "Adventure", "TRD Off-Road", "Limited"]),
+        ],
+        "toyota|tacoma": [
+            (2005...2015, ["Base", "PreRunner", "SR5", "TRD Sport", "TRD Off-Road", "Limited"]),
+            (2016...2023, ["SR", "SR5", "TRD Sport", "TRD Off-Road", "Limited", "TRD Pro"]),
+            (2024...2031, ["SR", "SR5", "TRD PreRunner", "TRD Sport", "TRD Off-Road", "Limited", "TRD Pro", "Trailhunter"]),
+        ],
+        "honda|civic": [
+            (2006...2011, ["DX", "LX", "EX", "EX-L", "Si"]),
+            (2012...2015, ["LX", "EX", "EX-L", "Si"]),
+            (2016...2021, ["LX", "Sport", "EX", "EX-L", "Touring", "Si", "Type R"]),
+            (2022...2031, ["LX", "Sport", "EX", "Touring", "Si", "Type R"]),
+        ],
+        "honda|accord": [
+            (2008...2012, ["LX", "LX-P", "EX", "EX-L"]),
+            (2013...2017, ["LX", "Sport", "EX", "EX-L", "Touring"]),
+            (2018...2022, ["LX", "Sport", "EX-L", "Touring"]),
+            (2023...2031, ["LX", "EX", "Sport", "EX-L", "Sport-L", "Touring"]),
+        ],
+        "honda|cr-v": [
+            (2007...2011, ["LX", "EX", "EX-L"]),
+            (2012...2016, ["LX", "EX", "EX-L", "Touring"]),
+            (2017...2022, ["LX", "EX", "EX-L", "Touring"]),
+            (2023...2031, ["LX", "EX", "EX-L", "Sport", "Sport-L", "Sport Touring"]),
+        ],
+        "ford|f-150": [
+            (2009...2014, ["XL", "XLT", "FX4", "Lariat", "King Ranch", "Platinum", "Limited"]),
+            (2015...2020, ["XL", "XLT", "Lariat", "King Ranch", "Platinum", "Limited", "Raptor"]),
+            (2021...2031, ["XL", "XLT", "Lariat", "King Ranch", "Platinum", "Tremor", "Limited", "Raptor"]),
+        ],
+        "ford|mustang": [
+            (2005...2014, ["V6", "GT", "Boss 302", "Shelby GT500"]),
+            (2015...2023, ["EcoBoost", "GT", "Mach 1", "Shelby GT350", "Shelby GT500"]),
+            (2024...2031, ["EcoBoost", "GT", "Dark Horse"]),
+        ],
+        "chevrolet|silverado 1500": [
+            (2014...2018, ["WT", "LS", "LT", "LTZ", "High Country"]),
+            (2019...2031, ["WT", "Custom", "LT", "RST", "LTZ", "High Country", "ZR2"]),
+        ],
+        "jeep|wrangler": [
+            (2007...2017, ["Sport", "Sport S", "Sahara", "Rubicon"]),
+            (2018...2031, ["Sport", "Sport S", "Willys", "Sahara", "Rubicon", "Rubicon 392"]),
+        ],
+        "nissan|rogue": [
+            (2008...2013, ["S", "SV", "SL"]),
+            (2014...2020, ["S", "SV", "SL"]),
+            (2021...2031, ["S", "SV", "SL", "Platinum"]),
+        ],
+        "nissan|altima": [
+            (2013...2018, ["2.5 S", "2.5 SV", "2.5 SL", "3.5 SR", "3.5 SL"]),
+            (2019...2031, ["S", "SV", "SR", "SL", "Platinum"]),
+        ],
+        "ford|explorer": [
+            (2011...2015, ["Base", "XLT", "Limited", "Sport"]),
+            (2016...2019, ["Base", "XLT", "Limited", "Sport", "Platinum"]),
+            (2020...2031, ["Base", "XLT", "Limited", "ST", "Platinum", "King Ranch"]),
+        ],
+        "chevrolet|equinox": [
+            (2010...2017, ["LS", "LT", "LTZ", "Premier"]),
+            (2018...2031, ["L", "LS", "LT", "RS", "Premier"]),
+        ],
+        "jeep|grand cherokee": [
+            (2011...2021, ["Laredo", "Limited", "Trailhawk", "Overland", "Summit", "SRT", "Trackhawk"]),
+            (2022...2031, ["Laredo", "Limited", "Trailhawk", "Overland", "Summit"]),
+        ],
+        "toyota|sienna": [
+            (2011...2020, ["L", "LE", "SE", "XLE", "Limited"]),
+            (2021...2031, ["LE", "XLE", "XSE", "Limited", "Platinum", "Woodland Edition"]),
+        ],
+        "toyota|4runner": [
+            (2010...2024, ["SR5", "TRD Sport", "TRD Off-Road", "Limited", "TRD Pro"]),
+            (2025...2031, ["SR5", "TRD Sport", "TRD Off-Road", "Limited", "Platinum", "TRD Pro", "Trailhunter"]),
+        ],
+    ]
 
     /// Trim lineups keyed by "make|model" (both lowercased).
     private static let modelTrims: [String: [String]] = [

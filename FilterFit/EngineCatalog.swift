@@ -76,6 +76,70 @@ enum EngineCatalog {
             (2012...2015, ["1.8L I4 (R18)", "2.4L I4 (K24) (Si)"]),
             (2016...2031, ["2.0L I4", "1.5L Turbo I4", "2.0L Turbo I4 (Type R)", "2.0L Hybrid"]),
         ],
+        "honda|cr-v": [
+            (2007...2014, ["2.4L I4 (K24)"]),
+            (2015...2016, ["2.4L I4 (K24)"]),
+            (2017...2022, ["1.5L Turbo I4", "2.4L I4", "2.0L Hybrid"]),
+            (2023...2031, ["1.5L Turbo I4", "2.0L Hybrid"]),
+        ],
+        "ford|f-150": [
+            (2011...2014, ["3.7L V6", "5.0L V8 (Coyote)", "6.2L V8", "3.5L EcoBoost V6"]),
+            (2015...2017, ["3.5L V6", "2.7L EcoBoost V6", "5.0L V8 (Coyote)", "3.5L EcoBoost V6"]),
+            (2018...2020, ["3.3L V6", "2.7L EcoBoost V6", "5.0L V8 (Coyote)", "3.5L EcoBoost V6", "3.0L Power Stroke Diesel V6"]),
+            (2021...2031, ["3.3L V6", "2.7L EcoBoost V6", "5.0L V8 (Coyote)", "3.5L EcoBoost V6", "3.5L PowerBoost Hybrid V6"]),
+        ],
+        "ford|mustang": [
+            (2011...2014, ["3.7L V6", "5.0L V8 (Coyote)", "5.8L Supercharged V8 (GT500)"]),
+            (2015...2023, ["2.3L EcoBoost I4", "5.0L V8 (Coyote)", "5.2L V8 (Voodoo)"]),
+            (2024...2031, ["2.3L EcoBoost I4", "5.0L V8 (Coyote)"]),
+        ],
+        "chevrolet|silverado 1500": [
+            (2014...2018, ["4.3L V6", "5.3L V8", "6.2L V8"]),
+            (2019...2031, ["2.7L Turbo I4", "5.3L V8", "6.2L V8", "3.0L Duramax Diesel I6"]),
+        ],
+        "toyota|tacoma": [
+            (2005...2015, ["2.7L I4 (2TR-FE)", "4.0L V6 (1GR-FE)"]),
+            (2016...2023, ["2.7L I4 (2TR-FE)", "3.5L V6 (2GR-FKS)"]),
+            (2024...2031, ["2.4L Turbo I4", "2.4L Turbo Hybrid"]),
+        ],
+        "jeep|wrangler": [
+            (2007...2011, ["3.8L V6"]),
+            (2012...2017, ["3.6L V6 (Pentastar)"]),
+            (2018...2031, ["3.6L V6 (Pentastar)", "2.0L Turbo I4", "3.0L EcoDiesel V6", "6.4L V8 (392)"]),
+        ],
+        "nissan|rogue": [
+            (2008...2020, ["2.5L I4 (QR25)"]),
+            (2021...2031, ["2.5L I4 (PR25DD)", "1.5L VC-Turbo I3"]),
+        ],
+        "nissan|sentra": [
+            (2013...2019, ["1.8L I4 (MRA8)"]),
+            (2020...2031, ["2.0L I4 (PR20DD)"]),
+        ],
+        "nissan|altima": [
+            (2013...2018, ["2.5L I4 (QR25)", "3.5L V6 (VQ35)"]),
+            (2019...2031, ["2.5L I4 (PR25DD)", "2.0L VC-Turbo I4"]),
+        ],
+        "ford|explorer": [
+            (2011...2015, ["3.5L V6", "2.0L EcoBoost I4", "3.5L EcoBoost V6"]),
+            (2016...2019, ["3.5L V6", "2.3L EcoBoost I4", "3.5L EcoBoost V6"]),
+            (2020...2031, ["2.3L EcoBoost I4", "3.0L EcoBoost V6", "3.3L Hybrid V6"]),
+        ],
+        "chevrolet|equinox": [
+            (2010...2017, ["2.4L I4", "3.0L V6", "3.6L V6"]),
+            (2018...2031, ["1.5L Turbo I4", "2.0L Turbo I4", "1.6L Turbo Diesel I4"]),
+        ],
+        "jeep|grand cherokee": [
+            (2011...2021, ["3.6L V6 (Pentastar)", "5.7L V8 HEMI", "6.4L V8 (SRT)", "6.2L Supercharged V8 (Trackhawk)", "3.0L EcoDiesel V6"]),
+            (2022...2031, ["3.6L V6 (Pentastar)", "5.7L V8 HEMI", "2.0L Turbo I4 (4xe)"]),
+        ],
+        "toyota|sienna": [
+            (2011...2020, ["3.5L V6 (2GR-FE/FKS)"]),
+            (2021...2031, ["2.5L Hybrid"]),
+        ],
+        "toyota|4runner": [
+            (2010...2024, ["4.0L V6 (1GR-FE)"]),
+            (2025...2031, ["2.4L Turbo I4", "2.4L Turbo Hybrid (i-FORCE MAX)"]),
+        ],
     ]
 
     /// Engine lineups keyed by "make|model" (both lowercased). Strings include
