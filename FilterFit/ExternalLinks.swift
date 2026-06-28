@@ -50,6 +50,7 @@ enum ExternalLinks {
     static let oilGuyChartsCalculators = URL(string: "https://bobistheoilguy.com/category/charts-calculators/")!
     static let oilGuyAirFiltration = URL(string: "https://bobistheoilguy.com/category/air-filtration/")!
     static let motorcycleFilterCrossRef = URL(string: "https://motorcycleinfo.calsci.com/FilterXRef.html")!
+    static let pqiaOilTesting = URL(string: "https://pqia.org/")!
 
     // In-app feedback survey
     static let feedbackSurvey = URL(string: "https://forms.gle/x8MxnGUhsFeUzJb59")!
