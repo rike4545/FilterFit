@@ -89,6 +89,10 @@ enum ExternalLinks {
             // Genuine Toyota spin-on filter (current 90915-YZZN1 supersedes YZZF2).
             return URL(string: "https://www.amazon.com/Toyota-Genuine-Filter-90915-YZZN1-Engine/dp/B0DVV74BZR?tag=evcompanion-20&linkCode=sl2&linkId=dd87f55039bc7ddcb96d55b5ffb2784d")
         }
+        if pn.contains("90915-YZZD3") {
+            // Toyota 4.0L V6 (1GR-FE) spin-on (4Runner, Tacoma V6, FJ Cruiser).
+            return URL(string: "https://www.amazon.com/Genuine-90915-YZZD3-APSG-Compatible-vehicles/dp/B0D6ZY8Z2L?tag=evcompanion-20&linkCode=sl2&linkId=99c6d0f0299be45e86330fa27d1da22f")
+        }
         return nil
     }
 
