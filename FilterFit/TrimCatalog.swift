@@ -77,11 +77,11 @@ enum TrimCatalog {
         "honda|accord": [
             (2008...2012, ["LX", "LX-P", "EX", "EX-L"]),
             (2013...2017, ["LX", "Sport", "EX", "EX-L", "Touring"]),
-            (2018...2022, ["LX", "Sport", "EX-L", "Touring"]),
+            (2018...2022, ["LX", "Sport", "EX", "EX-L", "Touring"]),
             (2023...2031, ["LX", "EX", "Sport", "EX-L", "Sport-L", "Touring"]),
         ],
         "honda|cr-v": [
-            (2007...2011, ["LX", "EX", "EX-L"]),
+            (2007...2011, ["LX", "EX", "EX-L", "SE"]),
             (2012...2016, ["LX", "EX", "EX-L", "Touring"]),
             (2017...2022, ["LX", "EX", "EX-L", "Touring"]),
             (2023...2031, ["LX", "EX", "EX-L", "Sport", "Sport-L", "Sport Touring"]),
@@ -130,7 +130,8 @@ enum TrimCatalog {
             (2022...2031, ["Laredo", "Limited", "Trailhawk", "Overland", "Summit"]),
         ],
         "toyota|sienna": [
-            (2011...2020, ["L", "LE", "SE", "XLE", "Limited"]),
+            (2011...2012, ["Base", "LE", "SE", "XLE", "Limited"]),
+            (2013...2020, ["L", "LE", "SE", "XLE", "Limited"]),
             (2021...2031, ["LE", "XLE", "XSE", "Limited", "Platinum", "Woodland Edition"]),
         ],
         "toyota|4runner": [
@@ -355,7 +356,8 @@ enum TrimCatalog {
             (2020...2031, ["Base", "Premium", "Sport", "Limited", "Touring XT"]),
         ],
         "toyota|avalon": [
-            (2013...2018, ["XLE", "Touring", "Limited", "Hybrid"]),
+            (2013...2015, ["XLE", "Touring", "Limited"]),
+            (2016...2018, ["XLE", "XSE", "Touring", "Limited"]),
             (2019...2031, ["XLE", "XSE", "Touring", "Limited", "TRD"]),
         ],
         "honda|fit": [
