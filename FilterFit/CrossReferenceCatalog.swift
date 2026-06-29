@@ -293,6 +293,43 @@ enum CrossReferenceCatalog {
             makes: ["ram"],
             engineIncludes: ["cummins"],
             years: 2007...2031
+        ),
+        PartCrossReference(
+            // GM 6.6 Duramax diesel V8 (2500/3500). PF2232 fits 2001-2019; the 2020+
+            // L5P uses PF63. The 3.0 Duramax I6 (1500) uses a different filter.
+            application: "GM 6.6L Duramax diesel V8 (Silverado/Sierra 2500HD, 3500HD)",
+            category: .oilFilter,
+            parts: [
+                CrossRefPart(brand: "OEM (ACDelco)", partNumber: "PF2232")
+            ],
+            makes: ["chevrolet", "gmc"],
+            engineIncludes: ["duramax"],
+            engineExcludes: ["3.0l", "i6"],
+            years: 2001...2019
+        ),
+        PartCrossReference(
+            // BMW B46/B48 2.0L turbo cartridge (also Toyota GR Supra 2.0). OEM only.
+            application: "BMW B48 2.0L turbo (330i, X3/X4 30i, Z4 30i, GR Supra 2.0)",
+            category: .oilFilter,
+            parts: [
+                CrossRefPart(brand: "OEM (BMW)", partNumber: "11428575211")
+            ],
+            makes: ["bmw", "toyota"],
+            engineIncludes: ["b48", "b46"],
+            years: 2014...2031
+        ),
+        PartCrossReference(
+            // Mazda 2.5T (and CX-90 3.3T) Skyactiv turbo cartridge. Distinct from the
+            // NA Skyactiv filter; hybrid/PHEV use a different element.
+            application: "Mazda Skyactiv turbo (2.5T / CX-90 3.3T: CX-5, CX-9, CX-50, CX-90, Mazda3 Turbo)",
+            category: .oilFilter,
+            parts: [
+                CrossRefPart(brand: "OEM (Mazda)", partNumber: "PY8W-14-302")
+            ],
+            makes: ["mazda"],
+            engineIncludes: ["turbo"],
+            engineExcludes: ["diesel", "hybrid", "plug-in"],
+            years: 2016...2031
         )
     ]
 
