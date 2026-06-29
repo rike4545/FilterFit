@@ -332,6 +332,53 @@ enum EngineCatalog {
             (2015...2022, ["1.4L Turbo I4"]),
             (2024...2031, ["1.2L Turbo I3"]),
         ],
+        "chevrolet|suburban": [
+            (2007...2014, ["5.3L V8", "6.0L V8"]),
+            (2015...2020, ["5.3L V8", "6.2L V8"]),
+            (2021...2031, ["5.3L V8", "6.2L V8", "3.0L Duramax Diesel I6"]),
+        ],
+        "gmc|yukon": [
+            (2007...2014, ["5.3L V8", "6.2L V8"]),
+            (2015...2020, ["5.3L V8", "6.2L V8"]),
+            (2021...2031, ["5.3L V8", "6.2L V8", "3.0L Duramax Diesel I6"]),
+        ],
+        "gmc|canyon": [
+            (2015...2022, ["2.5L I4", "3.6L V6", "2.8L Duramax Diesel I4"]),
+            (2023...2031, ["2.7L Turbo I4"]),
+        ],
+        "ram|2500": [
+            (2010...2018, ["5.7L V8 HEMI", "6.4L V8 HEMI", "6.7L Cummins Turbo Diesel I6"]),
+            (2019...2031, ["6.4L V8 HEMI", "6.7L Cummins Turbo Diesel I6"]),
+        ],
+        "ram|3500": [
+            (2010...2018, ["5.7L V8 HEMI", "6.4L V8 HEMI", "6.7L Cummins Turbo Diesel I6"]),
+            (2019...2031, ["6.4L V8 HEMI", "6.7L Cummins Turbo Diesel I6"]),
+        ],
+        "mazda|mazda3": [
+            (2010...2013, ["2.0L I4", "2.5L I4", "2.3L Turbo I4 (Mazdaspeed)"]),
+            (2014...2018, ["2.0L I4 (Skyactiv-G)", "2.5L I4 (Skyactiv-G)"]),
+            (2019...2031, ["2.5L I4 (Skyactiv-G)", "2.5L Turbo I4"]),
+        ],
+        "mazda|cx-9": [
+            (2007...2015, ["3.7L V6"]),
+            (2016...2031, ["2.5L Turbo I4 (Skyactiv-G)"]),
+        ],
+        "jeep|compass": [
+            (2007...2016, ["2.0L I4", "2.4L I4"]),
+            (2017...2031, ["2.4L I4", "2.0L Turbo I4"]),
+        ],
+        "volkswagen|atlas": [
+            (2018...2023, ["2.0L Turbo I4 (EA888)", "3.6L VR6"]),
+            (2024...2031, ["2.0L Turbo I4 (EA888)"]),
+        ],
+        "subaru|wrx": [
+            (2015...2021, ["2.0L Turbo H4 (FA20)", "2.5L Turbo H4 (EJ25 STI)"]),
+            (2022...2031, ["2.4L Turbo H4 (FA24)"]),
+        ],
+        "subaru|brz": [
+            (2013...2020, ["2.0L H4 (FA20)"]),
+            (2022...2031, ["2.4L H4 (FA24)"]),
+        ],
     ]
 
     /// Engine lineups keyed by "make|model" (both lowercased). Strings include

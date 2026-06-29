@@ -368,6 +368,65 @@ enum TrimCatalog {
             (2015...2022, ["LS", "LT", "ACTIV", "Premier"]),
             (2024...2031, ["LS", "1RS", "LT", "2RS", "ACTIV"]),
         ],
+        "chevrolet|suburban": [
+            (2007...2014, ["LS", "LT", "LTZ"]),
+            (2015...2020, ["LS", "LT", "Z71", "Premier"]),
+            (2021...2031, ["LS", "LT", "RST", "Z71", "Premier", "High Country"]),
+        ],
+        "gmc|yukon": [
+            (2007...2014, ["SLE", "SLT", "Denali"]),
+            (2015...2020, ["SLE", "SLT", "Denali"]),
+            (2021...2031, ["SLE", "SLT", "AT4", "Denali", "Denali Ultimate"]),
+        ],
+        "gmc|canyon": [
+            (2015...2022, ["Base", "SL", "Elevation", "AT4", "Denali"]),
+            (2023...2031, ["Elevation", "AT4", "Denali", "AT4X"]),
+        ],
+        "nissan|titan": [
+            (2004...2015, ["S", "SV", "PRO-4X", "SL"]),
+            (2016...2031, ["S", "SV", "PRO-4X", "Platinum Reserve"]),
+        ],
+        "nissan|armada": [
+            (2005...2015, ["SE", "LE", "SV", "SL", "Platinum"]),
+            (2017...2031, ["SV", "SL", "Platinum"]),
+        ],
+        "ram|2500": [
+            (2010...2018, ["Tradesman", "SLT", "Big Horn", "Laramie", "Power Wagon", "Laramie Longhorn", "Limited"]),
+            (2019...2031, ["Tradesman", "Big Horn", "Laramie", "Power Wagon", "Limited Longhorn", "Limited"]),
+        ],
+        "ram|3500": [
+            (2010...2018, ["Tradesman", "SLT", "Big Horn", "Laramie", "Laramie Longhorn", "Limited"]),
+            (2019...2031, ["Tradesman", "Big Horn", "Laramie", "Limited Longhorn", "Limited"]),
+        ],
+        "mazda|mazda3": [
+            (2010...2013, ["i", "s", "Mazdaspeed3"]),
+            (2014...2018, ["i Sport", "i Touring", "s Touring", "s Grand Touring"]),
+            (2019...2031, ["2.5 S", "2.5 S Select", "2.5 S Preferred", "2.5 S Premium", "2.5 Turbo"]),
+        ],
+        "mazda|cx-9": [
+            (2007...2015, ["Sport", "Touring", "Grand Touring"]),
+            (2016...2031, ["Sport", "Touring", "Grand Touring", "Signature"]),
+        ],
+        "jeep|compass": [
+            (2007...2016, ["Sport", "Latitude", "Limited"]),
+            (2017...2031, ["Sport", "Latitude", "Altitude", "Limited", "Trailhawk"]),
+        ],
+        "volkswagen|atlas": [
+            (2018...2023, ["S", "SE", "SE w/Technology", "SEL", "SEL Premium"]),
+            (2024...2031, ["SE", "SE w/Technology", "SEL", "SEL Premium R-Line"]),
+        ],
+        "subaru|wrx": [
+            (2015...2021, ["Base", "Premium", "Limited", "STI"]),
+            (2022...2031, ["Base", "Premium", "Limited", "GT", "TR"]),
+        ],
+        "subaru|brz": [
+            (2013...2020, ["Premium", "Limited"]),
+            (2022...2031, ["Premium", "Limited", "tS"]),
+        ],
+        "kia|niro": [
+            (2017...2022, ["LX", "EX", "EX Premium", "Touring"]),
+            (2023...2031, ["LX", "EX", "SX", "SX Touring"]),
+        ],
     ]
 
     /// Trim lineups keyed by "make|model" (both lowercased).
