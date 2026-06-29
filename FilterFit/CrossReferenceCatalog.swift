@@ -160,7 +160,8 @@ enum CrossReferenceCatalog {
             application: "Nissan 4-cylinder spin-on (Altima, Rogue, Sentra — QR25/PR/MR/HR)",
             category: .oilFilter,
             parts: [
-                CrossRefPart(brand: "OEM (Nissan)", partNumber: "15208-65F0E")
+                CrossRefPart(brand: "OEM (Nissan)", partNumber: "15208-65F0E"),
+                CrossRefPart(brand: "FRAM", partNumber: "PH6607")
             ],
             makes: ["nissan"],
             engineIncludes: ["qr25", "pr25", "pr20", "mra8", "hr16"],
