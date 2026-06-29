@@ -465,11 +465,13 @@ enum TrimCatalog {
             (2024...2031, ["Premium", "Overtrail", "Luxury"]),
         ],
         "acura|mdx": [
-            (2014...2020, ["Base", "Technology", "A-Spec", "Advance"]),
+            (2014...2018, ["Base", "Technology", "Advance"]),
+            (2019...2020, ["Base", "Technology", "A-Spec", "Advance"]),
             (2022...2031, ["Base", "Technology", "A-Spec", "Advance", "Type S"]),
         ],
         "acura|tlx": [
-            (2015...2020, ["Base", "Technology", "A-Spec", "Advance"]),
+            (2015...2017, ["Base", "Technology", "Advance"]),
+            (2018...2020, ["Base", "Technology", "A-Spec", "Advance"]),
             (2021...2031, ["Base", "Technology", "A-Spec", "Advance", "Type S"]),
         ],
         "acura|rdx": [
