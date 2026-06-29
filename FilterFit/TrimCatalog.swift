@@ -119,7 +119,8 @@ enum TrimCatalog {
             (2021...2031, ["Base", "XLT", "Limited", "ST", "Timberline", "King Ranch", "Platinum"]),
         ],
         "chevrolet|equinox": [
-            (2010...2017, ["LS", "LT", "LTZ", "Premier"]),
+            (2010...2016, ["LS", "LT", "LTZ"]),
+            (2017...2017, ["L", "LS", "LT", "Premier"]),
             (2018...2031, ["L", "LS", "LT", "RS", "Premier"]),
         ],
         "jeep|grand cherokee": [

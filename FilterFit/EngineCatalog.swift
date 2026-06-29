@@ -97,7 +97,8 @@ enum EngineCatalog {
         ],
         "chevrolet|silverado 1500": [
             (2014...2018, ["4.3L V6", "5.3L V8", "6.2L V8"]),
-            (2019...2031, ["2.7L Turbo I4", "5.3L V8", "6.2L V8", "3.0L Duramax Diesel I6"]),
+            (2019...2021, ["4.3L V6", "2.7L Turbo I4", "5.3L V8", "6.2L V8", "3.0L Duramax Diesel I6"]),
+            (2022...2031, ["2.7L Turbo I4", "5.3L V8", "6.2L V8", "3.0L Duramax Diesel I6"]),
         ],
         "toyota|tacoma": [
             (2005...2015, ["2.7L I4 (2TR-FE)", "4.0L V6 (1GR-FE)"]),
@@ -180,7 +181,8 @@ enum EngineCatalog {
         ],
         "gmc|sierra 1500": [
             (2014...2018, ["4.3L V6", "5.3L V8", "6.2L V8"]),
-            (2019...2031, ["2.7L Turbo I4", "5.3L V8", "6.2L V8", "3.0L Duramax Diesel I6"]),
+            (2019...2021, ["4.3L V6", "2.7L Turbo I4", "5.3L V8", "6.2L V8", "3.0L Duramax Diesel I6"]),
+            (2022...2031, ["2.7L Turbo I4", "5.3L V8", "6.2L V8", "3.0L Duramax Diesel I6"]),
         ],
         "ram|1500": [
             (2011...2018, ["3.6L V6 (Pentastar)", "5.7L V8 HEMI", "3.0L EcoDiesel V6"]),
