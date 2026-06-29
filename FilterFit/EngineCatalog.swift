@@ -456,6 +456,20 @@ enum EngineCatalog {
             (2011...2019, ["6.2L V8", "6.7L Power Stroke Diesel V8"]),
             (2020...2031, ["6.2L V8", "7.3L V8 (Godzilla)", "6.7L Power Stroke Diesel V8"]),
         ],
+        "ford|taurus": [
+            (2008...2009, ["3.5L V6"]),
+            (2010...2013, ["3.5L V6", "3.5L EcoBoost V6 (SHO)"]),
+            (2014...2019, ["3.5L V6", "2.0L EcoBoost I4", "3.5L EcoBoost V6 (SHO)"]),
+        ],
+        "ford|flex": [
+            (2009...2009, ["3.5L V6"]),
+            (2010...2019, ["3.5L V6", "3.5L EcoBoost V6"]),
+        ],
+        "ford|transit connect": [
+            (2010...2013, ["2.0L I4"]),
+            (2014...2018, ["2.5L I4", "1.6L EcoBoost I4"]),
+            (2019...2023, ["2.5L I4", "2.0L I4"]),
+        ],
     ]
 
     /// Engine lineups keyed by "make|model" (both lowercased). Strings include

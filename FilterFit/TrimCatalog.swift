@@ -508,6 +508,19 @@ enum TrimCatalog {
             (2011...2016, ["XL", "XLT", "Lariat", "King Ranch", "Platinum"]),
             (2017...2031, ["XL", "XLT", "Lariat", "King Ranch", "Platinum", "Limited"]),
         ],
+        "ford|taurus": [
+            (2008...2009, ["SE", "SEL", "Limited"]),
+            (2010...2019, ["SE", "SEL", "Limited", "SHO"]),
+        ],
+        "ford|flex": [
+            (2009...2010, ["SE", "SEL", "Limited"]),
+            (2011...2012, ["SE", "SEL", "Limited", "Titanium"]),
+            (2013...2019, ["SE", "SEL", "Limited"]),
+        ],
+        "ford|transit connect": [
+            (2010...2013, ["XL", "XLT"]),
+            (2014...2023, ["XL", "XLT", "Titanium"]),
+        ],
     ]
 
     /// Trim lineups keyed by "make|model" (both lowercased).
