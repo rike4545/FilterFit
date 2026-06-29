@@ -176,11 +176,11 @@ enum TrimCatalog {
             (2021...2031, ["LX", "S", "EX", "SX", "SX Prestige", "X-Line"]),
         ],
         "ford|escape": [
-            (2001...2007, ["XLS", "XLT", "Limited"]),
-            (2008...2012, ["XLS", "XLT", "Limited"]),
-            (2013...2016, ["S", "SE", "Titanium"]),
-            (2017...2019, ["S", "SE", "SEL", "Titanium"]),
-            (2020...2022, ["S", "SE", "SEL", "Titanium"]),
+            (2001...2007, ["XLS", "XLT", "Limited", "Hybrid"]),
+            (2008...2012, ["XLS", "XLT", "Limited", "Hybrid"]),
+            (2013...2016, ["S", "SE", "SEL", "Titanium"]),
+            (2017...2017, ["S", "SE", "Titanium"]),
+            (2018...2022, ["S", "SE", "SEL", "Titanium"]),
             (2023...2031, ["Active", "ST-Line", "ST-Line Select", "ST-Line Elite", "Platinum"]),
         ],
         "gmc|sierra 1500": [
