@@ -176,8 +176,12 @@ enum TrimCatalog {
             (2021...2031, ["LX", "S", "EX", "SX", "SX Prestige", "X-Line"]),
         ],
         "ford|escape": [
-            (2013...2019, ["S", "SE", "SEL", "Titanium"]),
-            (2020...2031, ["S", "SE", "SEL", "ST-Line", "Titanium", "Platinum"]),
+            (2001...2007, ["XLS", "XLT", "Limited"]),
+            (2008...2012, ["XLS", "XLT", "Limited"]),
+            (2013...2016, ["S", "SE", "Titanium"]),
+            (2017...2019, ["S", "SE", "SEL", "Titanium"]),
+            (2020...2022, ["S", "SE", "SEL", "Titanium"]),
+            (2023...2031, ["Active", "ST-Line", "ST-Line Select", "ST-Line Elite", "Platinum"]),
         ],
         "gmc|sierra 1500": [
             (2014...2018, ["Base", "SLE", "SLT", "Denali"]),
@@ -523,7 +527,7 @@ enum TrimCatalog {
         "ford|f-150": ["XL", "XLT", "Lariat", "King Ranch", "Platinum", "Limited", "Raptor"],
         "ford|mustang": ["EcoBoost", "EcoBoost Premium", "GT", "GT Premium", "Mach 1", "Dark Horse"],
         "ford|explorer": ["Base", "XLT", "Limited", "ST", "Platinum", "King Ranch"],
-        "ford|escape": ["Base", "Active", "ST-Line", "ST-Line Select", "Platinum"],
+        "ford|escape": ["Active", "ST-Line", "ST-Line Select", "ST-Line Elite", "Platinum"],
         "ford|edge": ["SE", "SEL", "ST-Line", "Titanium", "ST"],
         "ford|bronco": ["Base", "Big Bend", "Black Diamond", "Outer Banks", "Badlands", "Wildtrak", "Raptor"],
 

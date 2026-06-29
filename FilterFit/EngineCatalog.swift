@@ -170,8 +170,11 @@ enum EngineCatalog {
             (2021...2031, ["2.5L I4", "2.5L Turbo I4", "1.6L Turbo Hybrid"]),
         ],
         "ford|escape": [
-            (2013...2019, ["2.5L I4", "1.6L EcoBoost I4", "2.0L EcoBoost I4"]),
-            (2020...2031, ["1.5L EcoBoost I3", "2.0L EcoBoost I4", "2.5L Hybrid"]),
+            (2001...2007, ["2.0L I4 (Zetec)", "3.0L V6 (Duratec)"]),
+            (2008...2012, ["2.5L I4 (Duratec)", "3.0L V6 (Duratec)", "2.5L Hybrid"]),
+            (2013...2016, ["2.5L I4", "1.6L EcoBoost I4", "2.0L EcoBoost I4"]),
+            (2017...2019, ["2.5L I4", "1.5L EcoBoost I4", "2.0L EcoBoost I4"]),
+            (2020...2031, ["1.5L EcoBoost I3", "2.0L EcoBoost I4", "2.5L Hybrid", "2.5L Plug-in Hybrid"]),
         ],
         "gmc|sierra 1500": [
             (2014...2018, ["4.3L V6", "5.3L V8", "6.2L V8"]),
