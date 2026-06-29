@@ -272,6 +272,7 @@ enum CrossReferenceCatalog {
             category: .oilFilter,
             parts: [
                 CrossRefPart(brand: "OEM (BMW)", partNumber: "11428583898"),
+                CrossRefPart(brand: "FRAM", partNumber: "CH12059"),
                 CrossRefPart(brand: "WIX", partNumber: "WL10342")
             ],
             makes: ["bmw", "toyota"],
@@ -284,7 +285,11 @@ enum CrossReferenceCatalog {
             application: "Ford 6.7L Power Stroke diesel (F-250, F-350 Super Duty)",
             category: .oilFilter,
             parts: [
-                CrossRefPart(brand: "OEM (Motorcraft)", partNumber: "FL-2051S")
+                CrossRefPart(brand: "OEM (Motorcraft)", partNumber: "FL-2051S"),
+                CrossRefPart(brand: "Mobil 1", partNumber: "M1-405A"),
+                CrossRefPart(brand: "FRAM", partNumber: "PH10890"),
+                CrossRefPart(brand: "WIX", partNumber: "57151"),
+                CrossRefPart(brand: "K&N", partNumber: "HP-4005")
             ],
             makes: ["ford"],
             engineIncludes: ["power stroke"],
@@ -297,7 +302,11 @@ enum CrossReferenceCatalog {
             application: "Ram 6.7L Cummins turbo diesel (2500, 3500)",
             category: .oilFilter,
             parts: [
-                CrossRefPart(brand: "OEM (Mopar/Fleetguard)", partNumber: "Fleetguard LF16035")
+                CrossRefPart(brand: "OEM (Mopar/Fleetguard)", partNumber: "Fleetguard LF16035"),
+                CrossRefPart(brand: "Mobil 1", partNumber: "M1-403"),
+                CrossRefPart(brand: "FRAM", partNumber: "PH3976A"),
+                CrossRefPart(brand: "WIX", partNumber: "57620"),
+                CrossRefPart(brand: "K&N", partNumber: "HP-4003")
             ],
             makes: ["ram"],
             engineIncludes: ["cummins"],
