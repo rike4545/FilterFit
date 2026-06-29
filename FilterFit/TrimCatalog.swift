@@ -203,7 +203,7 @@ enum TrimCatalog {
         "hyundai|tucson": [
             (2010...2015, ["GLS", "SE", "Limited"]),
             (2016...2021, ["SE", "SEL", "Value", "Sport", "Limited", "Ultimate"]),
-            (2022...2031, ["SE", "SEL", "XRT", "Limited"]),
+            (2022...2031, ["SE", "SEL", "N Line", "XRT", "Limited"]),
         ],
         "hyundai|santa fe": [
             (2013...2018, ["GLS", "SE", "Sport", "Limited"]),
@@ -258,7 +258,7 @@ enum TrimCatalog {
         ],
         "nissan|pathfinder": [
             (2013...2020, ["S", "SV", "SL", "Platinum"]),
-            (2021...2031, ["S", "SV", "SL", "Platinum", "Rock Creek"]),
+            (2022...2031, ["S", "SV", "SL", "Platinum", "Rock Creek"]),
         ],
         "nissan|maxima": [
             (2009...2014, ["S", "SV", "Sport"]),
