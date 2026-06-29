@@ -487,6 +487,16 @@ enum TrimCatalog {
             (2009...2017, ["Premium", "Premium Plus", "Prestige", "SQ5"]),
             (2018...2031, ["Premium", "Premium Plus", "Prestige", "SQ5"]),
         ],
+        "ford|f-250": [
+            (2008...2010, ["XL", "XLT", "Lariat", "King Ranch"]),
+            (2011...2016, ["XL", "XLT", "Lariat", "King Ranch", "Platinum"]),
+            (2017...2031, ["XL", "XLT", "Lariat", "King Ranch", "Platinum", "Limited"]),
+        ],
+        "ford|f-350": [
+            (2008...2010, ["XL", "XLT", "Lariat", "King Ranch"]),
+            (2011...2016, ["XL", "XLT", "Lariat", "King Ranch", "Platinum"]),
+            (2017...2031, ["XL", "XLT", "Lariat", "King Ranch", "Platinum", "Limited"]),
+        ],
     ]
 
     /// Trim lineups keyed by "make|model" (both lowercased).
@@ -595,6 +605,17 @@ enum TrimCatalog {
         // Ford (additional)
         "ford|f-250": ["XL", "XLT", "Lariat", "King Ranch", "Platinum", "Limited"],
         "ford|f-350": ["XL", "XLT", "Lariat", "King Ranch", "Platinum", "Limited"],
+        "ford|f-450": ["XL", "XLT", "Lariat", "King Ranch", "Platinum", "Limited"],
+        "ford|ecosport": ["S", "SE", "SES", "Titanium"],
+        "ford|transit": ["Base", "XL", "XLT"],
+        "ford|e-350": ["XL", "XLT"],
+        "ford|excursion": ["XLS", "XLT", "Eddie Bauer", "Limited"],
+        "ford|crown victoria": ["Base", "LX", "LX Sport", "Police Interceptor"],
+        "ford|five hundred": ["SE", "SEL", "Limited"],
+        "ford|freestyle": ["SE", "SEL", "Limited"],
+        "ford|freestar": ["S", "SE", "SEL", "Limited"],
+        "ford|c-max": ["SE", "SEL", "Titanium", "Energi"],
+        "ford|thunderbird": ["Deluxe", "Premium"],
         "ford|ranger": ["XL", "XLT", "Lariat", "Raptor"],
         "ford|expedition": ["XL", "XLT", "Limited", "Timberline", "King Ranch", "Platinum"],
         "ford|bronco sport": ["Base", "Big Bend", "Outer Banks", "Heritage", "Badlands"],

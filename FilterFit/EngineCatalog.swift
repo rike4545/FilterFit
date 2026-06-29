@@ -439,6 +439,16 @@ enum EngineCatalog {
             (2009...2017, ["2.0L Turbo I4 (EA888)", "3.0L Supercharged V6 (SQ5)"]),
             (2018...2031, ["2.0L Turbo I4 (EA888)", "3.0L Turbo V6 (SQ5)"]),
         ],
+        "ford|f-250": [
+            (2008...2010, ["5.4L V8", "6.8L V10", "6.4L Power Stroke Diesel V8"]),
+            (2011...2019, ["6.2L V8", "6.7L Power Stroke Diesel V8"]),
+            (2020...2031, ["6.2L V8", "7.3L V8 (Godzilla)", "6.7L Power Stroke Diesel V8"]),
+        ],
+        "ford|f-350": [
+            (2008...2010, ["5.4L V8", "6.8L V10", "6.4L Power Stroke Diesel V8"]),
+            (2011...2019, ["6.2L V8", "6.7L Power Stroke Diesel V8"]),
+            (2020...2031, ["6.2L V8", "7.3L V8 (Godzilla)", "6.7L Power Stroke Diesel V8"]),
+        ],
     ]
 
     /// Engine lineups keyed by "make|model" (both lowercased). Strings include
@@ -547,8 +557,19 @@ enum EngineCatalog {
         "toyota|land cruiser": ["2.4L Turbo Hybrid (i-FORCE MAX)", "5.7L V8 (3UR-FE)"],
 
         // Ford (additional)
-        "ford|f-250": ["6.8L V8", "7.3L V8 (Godzilla)", "6.7L Power Stroke Diesel V8"],
-        "ford|f-350": ["6.8L V8", "7.3L V8 (Godzilla)", "6.7L Power Stroke Diesel V8"],
+        "ford|f-250": ["6.2L V8", "7.3L V8 (Godzilla)", "6.7L Power Stroke Diesel V8"],
+        "ford|f-350": ["6.2L V8", "7.3L V8 (Godzilla)", "6.7L Power Stroke Diesel V8"],
+        "ford|f-450": ["6.7L Power Stroke Diesel V8", "7.3L V8 (Godzilla)"],
+        "ford|ecosport": ["1.0L EcoBoost I3", "2.0L I4"],
+        "ford|transit": ["3.5L V6 (PFDi)", "3.5L EcoBoost V6", "3.2L Power Stroke Diesel I5", "2.0L EcoBlue Diesel I4"],
+        "ford|e-350": ["5.4L V8", "6.8L V10", "7.3L Power Stroke Diesel V8", "6.0L Power Stroke Diesel V8"],
+        "ford|excursion": ["5.4L V8", "6.8L V10", "7.3L Power Stroke Diesel V8", "6.0L Power Stroke Diesel V8"],
+        "ford|crown victoria": ["4.6L V8 (Modular)"],
+        "ford|five hundred": ["3.0L V6 (Duratec)"],
+        "ford|freestyle": ["3.0L V6 (Duratec)"],
+        "ford|freestar": ["3.9L V6", "4.2L V6"],
+        "ford|c-max": ["2.0L Hybrid", "2.0L Plug-in Hybrid (Energi)"],
+        "ford|thunderbird": ["3.9L V8 (AJ-V8)"],
         "ford|ranger": ["2.3L EcoBoost I4", "2.7L EcoBoost V6 (Raptor)"],
         "ford|expedition": ["3.5L EcoBoost V6"],
         "ford|bronco sport": ["1.5L EcoBoost I3", "2.0L EcoBoost I4"],
