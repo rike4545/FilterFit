@@ -268,15 +268,19 @@ enum TrimCatalog {
         ],
         "ford|fusion": [
             (2010...2012, ["S", "SE", "SEL", "Sport", "Hybrid"]),
-            (2013...2020, ["S", "SE", "SEL", "Titanium", "Sport", "Platinum"]),
+            (2013...2016, ["S", "SE", "Titanium"]),
+            (2017...2018, ["S", "SE", "Titanium", "Sport", "Platinum"]),
+            (2019...2020, ["S", "SE", "SEL", "Titanium"]),
         ],
         "ford|focus": [
             (2008...2011, ["S", "SE", "SES", "SEL"]),
             (2012...2018, ["S", "SE", "SEL", "Titanium", "ST", "RS"]),
         ],
         "ford|expedition": [
-            (2007...2017, ["XLT", "Limited", "King Ranch", "Platinum"]),
-            (2018...2031, ["XL", "XLT", "Limited", "Timberline", "King Ranch", "Platinum"]),
+            (2007...2014, ["XL", "XLT", "Eddie Bauer", "Limited", "King Ranch"]),
+            (2015...2017, ["XLT", "Limited", "King Ranch", "Platinum"]),
+            (2018...2021, ["XL", "XLT", "Limited", "King Ranch", "Platinum"]),
+            (2022...2031, ["XL", "STX", "XLT", "Limited", "Timberline", "King Ranch", "Platinum"]),
         ],
         "chevrolet|traverse": [
             (2009...2017, ["LS", "LT", "LTZ"]),

@@ -248,7 +248,8 @@ enum EngineCatalog {
         ],
         "ford|fusion": [
             (2010...2012, ["2.5L I4", "3.0L V6", "3.5L V6 (Sport)", "2.5L Hybrid"]),
-            (2013...2020, ["2.5L I4", "1.5L EcoBoost I4", "2.0L EcoBoost I4", "2.7L EcoBoost V6 (Sport)", "2.0L Hybrid"]),
+            (2013...2016, ["2.5L I4", "1.6L EcoBoost I4", "1.5L EcoBoost I4", "2.0L EcoBoost I4", "2.0L Hybrid"]),
+            (2017...2020, ["2.5L I4", "1.5L EcoBoost I4", "2.0L EcoBoost I4", "2.7L EcoBoost V6 (Sport)", "2.0L Hybrid"]),
         ],
         "ford|focus": [
             (2008...2011, ["2.0L I4"]),
@@ -332,7 +333,7 @@ enum EngineCatalog {
         ],
         "ford|ranger": [
             (2019...2023, ["2.3L EcoBoost I4"]),
-            (2024...2031, ["2.3L EcoBoost I4", "2.7L EcoBoost V6 (Raptor)"]),
+            (2024...2031, ["2.3L EcoBoost I4", "2.7L EcoBoost V6", "3.0L EcoBoost V6 (Raptor)"]),
         ],
         "chevrolet|trax": [
             (2015...2022, ["1.4L Turbo I4"]),
