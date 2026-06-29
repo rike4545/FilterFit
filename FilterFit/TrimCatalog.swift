@@ -427,6 +427,66 @@ enum TrimCatalog {
             (2017...2022, ["LX", "EX", "EX Premium", "Touring"]),
             (2023...2031, ["LX", "EX", "SX", "SX Touring"]),
         ],
+        "lexus|rx": [
+            (2010...2015, ["350", "450h", "350 F Sport"]),
+            (2016...2022, ["350", "350 F Sport", "350L", "450h", "450hL"]),
+            (2023...2031, ["350", "350h", "500h F Sport", "450h+"]),
+        ],
+        "lexus|es": [
+            (2013...2018, ["350", "300h"]),
+            (2019...2031, ["250", "350", "350 F Sport", "300h"]),
+        ],
+        "lexus|nx": [
+            (2015...2021, ["200t", "300", "300h", "300 F Sport"]),
+            (2022...2031, ["250", "350", "350 F Sport", "350h", "450h+"]),
+        ],
+        "lexus|gx": [
+            (2010...2023, ["460", "460 Premium", "460 Luxury"]),
+            (2024...2031, ["Premium", "Overtrail", "Luxury"]),
+        ],
+        "acura|mdx": [
+            (2014...2020, ["Base", "Technology", "A-Spec", "Advance"]),
+            (2022...2031, ["Base", "Technology", "A-Spec", "Advance", "Type S"]),
+        ],
+        "acura|tlx": [
+            (2015...2020, ["Base", "Technology", "A-Spec", "Advance"]),
+            (2021...2031, ["Base", "Technology", "A-Spec", "Advance", "Type S"]),
+        ],
+        "acura|rdx": [
+            (2013...2018, ["Base", "Technology", "Advance"]),
+            (2019...2031, ["Base", "Technology", "A-Spec", "Advance"]),
+        ],
+        "bmw|3 series": [
+            (2012...2015, ["320i", "328i", "335i", "ActiveHybrid 3"]),
+            (2016...2018, ["320i", "330i", "340i"]),
+            (2019...2031, ["330i", "330i xDrive", "M340i"]),
+        ],
+        "bmw|5 series": [
+            (2010...2016, ["528i", "535i", "550i", "ActiveHybrid 5"]),
+            (2017...2023, ["530i", "540i", "M550i"]),
+            (2024...2031, ["530i", "540i", "M550i"]),
+        ],
+        "bmw|x3": [
+            (2011...2017, ["xDrive28i", "xDrive35i"]),
+            (2018...2024, ["sDrive30i", "xDrive30i", "M40i"]),
+            (2025...2031, ["xDrive30", "M50"]),
+        ],
+        "bmw|x5": [
+            (2014...2018, ["xDrive35i", "xDrive50i", "xDrive35d"]),
+            (2019...2031, ["sDrive40i", "xDrive40i", "xDrive50e", "M60i"]),
+        ],
+        "mercedes-benz|c-class": [
+            (2015...2021, ["C 300", "C 300 4MATIC", "AMG C 43", "AMG C 63"]),
+            (2022...2031, ["C 300", "C 300 4MATIC", "AMG C 43"]),
+        ],
+        "audi|a4": [
+            (2009...2016, ["Premium", "Premium Plus", "Prestige", "S4"]),
+            (2017...2031, ["Premium", "Premium Plus", "Prestige", "S4"]),
+        ],
+        "audi|q5": [
+            (2009...2017, ["Premium", "Premium Plus", "Prestige", "SQ5"]),
+            (2018...2031, ["Premium", "Premium Plus", "Prestige", "SQ5"]),
+        ],
     ]
 
     /// Trim lineups keyed by "make|model" (both lowercased).

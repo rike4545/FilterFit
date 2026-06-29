@@ -379,6 +379,66 @@ enum EngineCatalog {
             (2013...2020, ["2.0L H4 (FA20)"]),
             (2022...2031, ["2.4L H4 (FA24)"]),
         ],
+        "lexus|rx": [
+            (2010...2015, ["3.5L V6 (2GR-FE)", "3.5L Hybrid (450h)"]),
+            (2016...2022, ["3.5L V6 (2GR-FKS)", "3.5L Hybrid"]),
+            (2023...2031, ["2.4L Turbo I4", "2.5L Hybrid", "2.4L Turbo Hybrid", "3.5L Plug-in Hybrid V6"]),
+        ],
+        "lexus|es": [
+            (2013...2018, ["3.5L V6 (2GR-FE)", "2.5L Hybrid"]),
+            (2019...2031, ["2.5L I4 (A25A)", "3.5L V6 (2GR-FKS)", "2.5L Hybrid"]),
+        ],
+        "lexus|nx": [
+            (2015...2021, ["2.0L Turbo I4 (8AR)", "2.5L Hybrid"]),
+            (2022...2031, ["2.5L I4 (A25A)", "2.4L Turbo I4", "2.5L Hybrid", "2.5L Plug-in Hybrid"]),
+        ],
+        "lexus|gx": [
+            (2010...2023, ["4.6L V8 (1UR-FE)"]),
+            (2024...2031, ["3.4L Twin-Turbo V6 (i-FORCE MAX)"]),
+        ],
+        "acura|mdx": [
+            (2014...2020, ["3.5L V6 (J35)"]),
+            (2022...2031, ["3.5L V6 (J35)", "3.0L Turbo V6 (Type S)"]),
+        ],
+        "acura|tlx": [
+            (2015...2020, ["2.4L I4 (K24)", "3.5L V6 (J35)"]),
+            (2021...2031, ["2.0L Turbo I4", "3.0L Turbo V6 (Type S)"]),
+        ],
+        "acura|rdx": [
+            (2013...2018, ["3.5L V6 (J35)"]),
+            (2019...2031, ["2.0L Turbo I4 (K20C)"]),
+        ],
+        "bmw|3 series": [
+            (2012...2015, ["2.0L Turbo I4 (N20)", "3.0L Turbo I6 (N55)"]),
+            (2016...2018, ["2.0L Turbo I4 (B46)", "3.0L Turbo I6 (B58)"]),
+            (2019...2031, ["2.0L Turbo I4 (B48)", "3.0L Turbo I6 (B58)"]),
+        ],
+        "bmw|5 series": [
+            (2010...2016, ["2.0L Turbo I4 (N20)", "3.0L Turbo I6 (N55)", "4.4L Twin-Turbo V8 (N63)"]),
+            (2017...2023, ["2.0L Turbo I4 (B48)", "3.0L Turbo I6 (B58)", "4.4L Twin-Turbo V8 (N63)"]),
+            (2024...2031, ["2.0L Turbo I4 (B48)", "3.0L Turbo I6 (B58)"]),
+        ],
+        "bmw|x3": [
+            (2011...2017, ["2.0L Turbo I4 (N20)", "3.0L Turbo I6 (N55)"]),
+            (2018...2024, ["2.0L Turbo I4 (B48)", "3.0L Turbo I6 (B58)"]),
+            (2025...2031, ["2.0L Turbo I4 (B48)", "3.0L Turbo I6 (B58)"]),
+        ],
+        "bmw|x5": [
+            (2014...2018, ["3.0L Turbo I6 (N55)", "4.4L Twin-Turbo V8 (N63)"]),
+            (2019...2031, ["3.0L Turbo I6 (B58)", "4.4L Twin-Turbo V8 (N63)"]),
+        ],
+        "mercedes-benz|c-class": [
+            (2015...2021, ["2.0L Turbo I4 (M274)", "3.0L Twin-Turbo V6 (AMG 43)", "4.0L Twin-Turbo V8 (AMG 63)"]),
+            (2022...2031, ["2.0L Turbo I4 (M254)", "2.0L Turbo I4 + EQ Boost (AMG 43)"]),
+        ],
+        "audi|a4": [
+            (2009...2016, ["2.0L Turbo I4 (EA888)", "3.0L Supercharged V6 (S4)"]),
+            (2017...2031, ["2.0L Turbo I4 (EA888)", "3.0L Turbo V6 (S4)"]),
+        ],
+        "audi|q5": [
+            (2009...2017, ["2.0L Turbo I4 (EA888)", "3.0L Supercharged V6 (SQ5)"]),
+            (2018...2031, ["2.0L Turbo I4 (EA888)", "3.0L Turbo V6 (SQ5)"]),
+        ],
     ]
 
     /// Engine lineups keyed by "make|model" (both lowercased). Strings include
