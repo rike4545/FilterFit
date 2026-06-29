@@ -185,7 +185,10 @@ enum CrossReferenceCatalog {
             application: "Hyundai / Kia / Genesis 3.3L–3.8L Lambda V6 cartridge (Telluride, Palisade, Sorento, G80)",
             category: .oilFilter,
             parts: [
-                CrossRefPart(brand: "OEM (Hyundai/Kia)", partNumber: "26320-3CKB0")
+                CrossRefPart(brand: "OEM (Hyundai/Kia)", partNumber: "26320-3CKB0"),
+                CrossRefPart(brand: "FRAM", partNumber: "CH11934"),
+                CrossRefPart(brand: "WIX", partNumber: "WL10033"),
+                CrossRefPart(brand: "NAPA", partNumber: "Gold 100033")
             ],
             makes: ["hyundai", "kia", "genesis"],
             engineIncludes: ["lambda", "3.8l", "3.3l"],
