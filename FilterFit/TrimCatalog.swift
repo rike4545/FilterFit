@@ -52,13 +52,15 @@ enum TrimCatalog {
             (2025...2031, ["LE", "SE", "XLE", "XSE"]),
         ],
         "toyota|corolla": [
-            (2009...2013, ["L", "LE", "S", "XLE", "XRS"]),
+            (2009...2010, ["Base", "S", "LE", "XLE", "XRS"]),
+            (2011...2013, ["L", "S", "LE"]),
             (2014...2019, ["L", "LE", "LE Eco", "S", "XLE", "XSE"]),
             (2020...2031, ["L", "LE", "SE", "XLE", "XSE"]),
         ],
         "toyota|rav4": [
             (2006...2012, ["Base", "Sport", "Limited"]),
-            (2013...2018, ["LE", "XLE", "SE", "Limited"]),
+            (2013...2015, ["LE", "XLE", "Limited"]),
+            (2016...2018, ["LE", "XLE", "SE", "Limited"]),
             (2019...2031, ["LE", "XLE", "XLE Premium", "Adventure", "TRD Off-Road", "Limited"]),
         ],
         "toyota|tacoma": [
@@ -132,11 +134,14 @@ enum TrimCatalog {
             (2021...2031, ["LE", "XLE", "XSE", "Limited", "Platinum", "Woodland Edition"]),
         ],
         "toyota|4runner": [
-            (2010...2024, ["SR5", "TRD Sport", "TRD Off-Road", "Limited", "TRD Pro"]),
+            (2010...2016, ["SR5", "Trail", "Limited", "TRD Pro"]),
+            (2017...2021, ["SR5", "TRD Off-Road", "Limited", "TRD Pro"]),
+            (2022...2024, ["SR5", "TRD Sport", "TRD Off-Road", "Limited", "TRD Pro"]),
             (2025...2031, ["SR5", "TRD Sport", "TRD Off-Road", "Limited", "Platinum", "TRD Pro", "Trailhunter"]),
         ],
         "toyota|highlander": [
-            (2008...2013, ["Base", "Plus", "SE", "Limited"]),
+            (2008...2010, ["Base", "Sport", "Limited"]),
+            (2011...2013, ["Base", "SE", "Limited"]),
             (2014...2019, ["LE", "LE Plus", "XLE", "SE", "Limited", "Limited Platinum"]),
             (2020...2031, ["L", "LE", "XLE", "XSE", "Limited", "Platinum"]),
         ],
