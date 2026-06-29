@@ -223,7 +223,10 @@ enum CrossReferenceCatalog {
             category: .oilFilter,
             parts: [
                 CrossRefPart(brand: "OEM (Motorcraft)", partNumber: "FL-910S"),
-                CrossRefPart(brand: "FRAM", partNumber: "PH3614")
+                CrossRefPart(brand: "Mobil 1", partNumber: "M1-102A"),
+                CrossRefPart(brand: "FRAM", partNumber: "PH3614"),
+                CrossRefPart(brand: "WIX", partNumber: "51348"),
+                CrossRefPart(brand: "K&N", partNumber: "HP-1002")
             ],
             makes: ["ford", "lincoln"],
             engineIncludes: ["ecoboost"],

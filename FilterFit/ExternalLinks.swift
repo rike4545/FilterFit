@@ -81,6 +81,10 @@ enum ExternalLinks {
             // Ford 2.7-3.5 EcoBoost & 5.0 Coyote.
             return URL(string: "https://www.amazon.com/Mobil-M1-212A-Extended-Performance-Filter/dp/B0784BFHMQ?tag=evcompanion-20&linkCode=sl2&linkId=61b8e644b5f08a3bec58e224316b647a")
         }
+        if pn.contains("M1-102A") {
+            // Ford small EcoBoost (1.0-2.3L) and other small applications.
+            return URL(string: "https://www.amazon.com/Mobil-M1-102A-Extended-Performance-Filter/dp/B071HCB8PC?tag=evcompanion-20&linkCode=sl2&linkId=44b25477a264c22816854c6ecfbcf22b")
+        }
         if pn.contains("M1-110A") {
             // Toyota/Honda spin-on — the app's most-recommended filter.
             return URL(string: "https://www.amazon.com/Mobil-M1-110A-Extended-Performance-Filter/dp/B0727SCP22?tag=evcompanion-20&linkCode=sl2&linkId=c3279c44ae8bc7a04cf867c49eccdc8b")
