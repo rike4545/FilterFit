@@ -248,11 +248,14 @@ enum CrossReferenceCatalog {
         PartCrossReference(
             // Mazda Skyactiv-G NA cartridge (2.0/2.5). The 2.5 turbo uses a different
             // filter and is excluded.
-            application: "Mazda 2.0/2.5 Skyactiv-G (Mazda3, CX-5, CX-30, CX-50, Miata)",
+            application: "Mazda 2.0/2.5 Skyactiv-G spin-on (Mazda3, CX-5, CX-30, CX-50, Miata)",
             category: .oilFilter,
             parts: [
                 CrossRefPart(brand: "OEM (Mazda)", partNumber: "PE01-14-302"),
-                CrossRefPart(brand: "WIX", partNumber: "57002")
+                CrossRefPart(brand: "Mobil 1", partNumber: "M1-108A"),
+                CrossRefPart(brand: "FRAM", partNumber: "PH6607"),
+                CrossRefPart(brand: "WIX", partNumber: "57002"),
+                CrossRefPart(brand: "K&N", partNumber: "HP-1008")
             ],
             makes: ["mazda"],
             engineIncludes: ["skyactiv"],
