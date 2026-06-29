@@ -302,7 +302,8 @@ enum TrimCatalog {
             (2024...2031, ["Elevation", "AT4", "Denali"]),
         ],
         "gmc|terrain": [
-            (2010...2017, ["SLE", "SLT", "Denali"]),
+            (2010...2012, ["SLE", "SLT"]),
+            (2013...2017, ["SLE", "SLT", "Denali"]),
             (2018...2031, ["SL", "SLE", "SLT", "AT4", "Denali"]),
         ],
         "nissan|murano": [

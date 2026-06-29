@@ -280,7 +280,8 @@ enum EngineCatalog {
             (2024...2031, ["2.5L Turbo I4"]),
         ],
         "gmc|terrain": [
-            (2010...2017, ["2.4L I4", "3.0L V6", "3.6L V6"]),
+            (2010...2012, ["2.4L I4", "3.0L V6"]),
+            (2013...2017, ["2.4L I4", "3.6L V6"]),
             (2018...2031, ["1.5L Turbo I4", "2.0L Turbo I4", "1.6L Turbo Diesel I4"]),
         ],
         "nissan|frontier": [
