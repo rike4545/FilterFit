@@ -83,12 +83,14 @@ enum EngineCatalog {
             (2023...2031, ["1.5L Turbo I4", "2.0L Hybrid"]),
         ],
         "ford|f-150": [
+            (2009...2010, ["4.6L V8", "5.4L V8"]),
             (2011...2014, ["3.7L V6", "5.0L V8 (Coyote)", "6.2L V8", "3.5L EcoBoost V6"]),
             (2015...2017, ["3.5L V6", "2.7L EcoBoost V6", "5.0L V8 (Coyote)", "3.5L EcoBoost V6"]),
             (2018...2020, ["3.3L V6", "2.7L EcoBoost V6", "5.0L V8 (Coyote)", "3.5L EcoBoost V6", "3.0L Power Stroke Diesel V6"]),
             (2021...2031, ["3.3L V6", "2.7L EcoBoost V6", "5.0L V8 (Coyote)", "3.5L EcoBoost V6", "3.5L PowerBoost Hybrid V6"]),
         ],
         "ford|mustang": [
+            (2005...2010, ["4.0L V6", "4.6L V8 (GT)", "5.4L Supercharged V8 (GT500)"]),
             (2011...2014, ["3.7L V6", "5.0L V8 (Coyote)", "5.8L Supercharged V8 (GT500)"]),
             (2015...2023, ["2.3L EcoBoost I4", "5.0L V8 (Coyote)", "5.2L V8 (Voodoo)"]),
             (2024...2031, ["2.3L EcoBoost I4", "5.0L V8 (Coyote)"]),
@@ -215,7 +217,8 @@ enum EngineCatalog {
         ],
         "ford|edge": [
             (2011...2014, ["3.5L V6", "2.0L EcoBoost I4", "3.7L V6 (Sport)"]),
-            (2015...2024, ["2.0L EcoBoost I4", "3.5L V6", "2.7L EcoBoost V6 (Sport/ST)"]),
+            (2015...2018, ["2.0L EcoBoost I4", "3.5L V6", "2.7L EcoBoost V6 (Sport)"]),
+            (2019...2024, ["2.0L EcoBoost I4", "2.7L EcoBoost V6 (ST)"]),
         ],
         "chevrolet|malibu": [
             (2008...2012, ["2.4L I4", "3.5L V6", "3.6L V6"]),

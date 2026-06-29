@@ -85,12 +85,13 @@ enum TrimCatalog {
             (2023...2031, ["LX", "EX", "EX-L", "Sport", "Sport-L", "Sport Touring"]),
         ],
         "ford|f-150": [
-            (2009...2014, ["XL", "XLT", "FX4", "Lariat", "King Ranch", "Platinum", "Limited"]),
-            (2015...2020, ["XL", "XLT", "Lariat", "King Ranch", "Platinum", "Limited", "Raptor"]),
+            (2009...2014, ["XL", "STX", "XLT", "FX4", "Lariat", "King Ranch", "Platinum", "Limited", "Raptor"]),
+            (2015...2020, ["XL", "STX", "XLT", "Lariat", "King Ranch", "Platinum", "Limited", "Raptor"]),
             (2021...2031, ["XL", "XLT", "Lariat", "King Ranch", "Platinum", "Tremor", "Limited", "Raptor"]),
         ],
         "ford|mustang": [
-            (2005...2014, ["V6", "GT", "Boss 302", "Shelby GT500"]),
+            (2005...2010, ["V6", "GT", "Bullitt", "Shelby GT500"]),
+            (2011...2014, ["V6", "GT", "Boss 302", "Shelby GT500"]),
             (2015...2023, ["EcoBoost", "GT", "Mach 1", "Shelby GT350", "Shelby GT500"]),
             (2024...2031, ["EcoBoost", "GT", "Dark Horse"]),
         ],
@@ -114,7 +115,8 @@ enum TrimCatalog {
         "ford|explorer": [
             (2011...2015, ["Base", "XLT", "Limited", "Sport"]),
             (2016...2019, ["Base", "XLT", "Limited", "Sport", "Platinum"]),
-            (2020...2031, ["Base", "XLT", "Limited", "ST", "Platinum", "King Ranch"]),
+            (2020...2020, ["Base", "XLT", "Limited", "ST", "Platinum"]),
+            (2021...2031, ["Base", "XLT", "Limited", "ST", "Timberline", "King Ranch", "Platinum"]),
         ],
         "chevrolet|equinox": [
             (2010...2017, ["LS", "LT", "LTZ", "Premier"]),
@@ -222,7 +224,8 @@ enum TrimCatalog {
         ],
         "ford|edge": [
             (2011...2014, ["SE", "SEL", "Limited", "Sport"]),
-            (2015...2024, ["SE", "SEL", "Titanium", "ST-Line", "ST"]),
+            (2015...2018, ["SE", "SEL", "Titanium", "Sport"]),
+            (2019...2024, ["SE", "SEL", "Titanium", "ST-Line", "ST"]),
         ],
         "chevrolet|malibu": [
             (2008...2012, ["LS", "LT", "LTZ"]),
