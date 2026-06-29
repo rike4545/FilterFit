@@ -197,7 +197,8 @@ final class AppModel {
             .joined(separator: " ")
 
             let merchants = merchantLinksForRecommendation(
-                query: query, category: category, brand: brand, vehicle: vehicle, partNumber: match.model
+                query: query, category: category, brand: brand, vehicle: vehicle,
+                partNumber: match.model, oemReference: match.oemReference
             )
 
             results.append(FilterRecommendation(
@@ -449,8 +450,23 @@ final class AppModel {
         ]
     }
 
-    private func merchantLinksForRecommendation(query: String, category: FilterCategory, brand: String, vehicle: VehicleSpec? = nil, partNumber: String? = nil) -> [MerchantOffer] {
+    private func merchantLinksForRecommendation(query: String, category: FilterCategory, brand: String, vehicle: VehicleSpec? = nil, partNumber: String? = nil, oemReference: String? = nil) -> [MerchantOffer] {
         var links: [MerchantOffer] = []
+
+        // A precise gateway to every brand equivalent, keyed on the reliable OEM
+        // number — so even cards without a confident brand number still lead the
+        // user to the full, authoritative cross-reference list.
+        if category == .oilFilter, let oem = oemReference?.trimmingCharacters(in: .whitespaces), !oem.isEmpty {
+            links.append(
+                MerchantOffer(
+                    id: "crossref-all",
+                    merchant: "All Cross-References",
+                    subtitle: "Every brand for OEM \(oem)",
+                    url: ExternalLinks.oilFilterCrossReferenceSearch(model: oem),
+                    isAffiliate: false
+                )
+            )
+        }
 
         // Official brand finder (when the brand publishes one). Applies to any
         // category the brand is recommended for — e.g. K&N covers oil and engine
