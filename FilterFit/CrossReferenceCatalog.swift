@@ -121,13 +121,16 @@ enum CrossReferenceCatalog {
             years: 2011...2031
         ),
         PartCrossReference(
-            // GM Gen V V8 / 3.6L V6 all share ACDelco PF63E. Brand crosses omitted —
-            // public aggregators conflict on them (one lists the Ford FL-500S FRAM
-            // number), so the OEM is the only confidently verified part here.
+            // GM Gen V V8 / 3.6L V6 all share ACDelco PF63E — the longer filter. It
+            // physically cross-references the same long element as Ford's FL-500S, so
+            // FRAM PH10575 and Mobil 1 M1-212A apply (the shorter PF48E / FRAM PH10060
+            // is the pre-2014 Gen IV filter, excluded by the 2014+ year bound).
             application: "GM Gen V 5.3L/6.2L V8 & 3.6L V6 (Silverado, Tahoe, Sierra, Traverse, Camaro)",
             category: .oilFilter,
             parts: [
-                CrossRefPart(brand: "OEM (ACDelco)", partNumber: "PF63E")
+                CrossRefPart(brand: "OEM (ACDelco)", partNumber: "PF63E"),
+                CrossRefPart(brand: "Mobil 1", partNumber: "M1-212A"),
+                CrossRefPart(brand: "FRAM", partNumber: "PH10575")
             ],
             makes: ["chevrolet", "gmc", "cadillac", "buick"],
             engineIncludes: ["5.3l", "6.2l", "6.0l", "3.6l"],
