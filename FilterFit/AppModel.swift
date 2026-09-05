@@ -158,12 +158,61 @@ final class AppModel {
 
         var results: [FilterRecommendation] = []
         for brand in brands {
-            // Purolator is resolved through the tiered catalog (Classic / ONE / BOSS / 20K),
-            // which returns its own FilterRecommendation entries with cross-references.
-            if brand.lowercased().contains("purolator") {
+            let brandKey = brand.lowercased()
+
+            // Brands with distinct consumer product lines resolve through their
+            // own catalogs, which return one entry per line along with the
+            // sibling-brand numbers that fit the same application.
+
+            // Purolator: Classic / ONE / BOSS / 20K.
+            if brandKey.contains("purolator") {
                 results.append(contentsOf: PurolatorPartResolver.recommendations(
                     for: vehicle,
                     category: category,
+                    isHighMileage: isHighMileage,
+                    drivingPattern: profile.drivingPattern
+                ))
+                continue
+            }
+
+            // WIX: standard / XP, plus the NAPA Gold and Platinum equivalents.
+            if brandKey.contains("wix") {
+                results.append(contentsOf: WIXPartResolver.recommendations(
+                    for: vehicle,
+                    category: category,
+                    oemNumber: oemNumber,
+                    knownWIXNumber: resolveModel(
+                        for: vehicle, category: category, brand: "WIX", oemNumber: oemNumber
+                    ).model,
+                    isHighMileage: isHighMileage,
+                    drivingPattern: profile.drivingPattern
+                ))
+                continue
+            }
+
+            // STP: standard / Extended Life. Its spin-on numbers mirror the
+            // Champion Labs number FRAM also uses, so hand it FRAM's answer.
+            if brandKey.contains("stp") {
+                results.append(contentsOf: STPPartResolver.recommendations(
+                    for: vehicle,
+                    category: category,
+                    oemNumber: oemNumber,
+                    framNumber: resolveModel(
+                        for: vehicle, category: category, brand: "FRAM", oemNumber: oemNumber
+                    ).model,
+                    isHighMileage: isHighMileage,
+                    drivingPattern: profile.drivingPattern
+                ))
+                continue
+            }
+
+            // Premium Guard: Optimal / Extended / Ultimate Synthetic, plus the
+            // matching ECOGARD number.
+            if brandKey.contains("premium guard") {
+                results.append(contentsOf: PremiumGuardPartResolver.recommendations(
+                    for: vehicle,
+                    category: category,
+                    oemNumber: oemNumber,
                     isHighMileage: isHighMileage,
                     drivingPattern: profile.drivingPattern
                 ))
@@ -256,8 +305,11 @@ final class AppModel {
         let model = vehicle.model.lowercased()
         let brandKey = brand.lowercased()
 
-        // 2. Direct brand entry in the curated map.
-        if let direct = knownModelMap["\(make)|\(model)|\(category.rawValue)|\(brandKey)"] {
+        // 2. Direct brand entry in the curated map. Skipped when the engine
+        //    decides the filter family: this map is keyed by make/model only,
+        //    so on those platforms it hands back the other engine's part.
+        if engineSpecificOEMNumber(for: vehicle, category: category) == nil,
+           let direct = knownModelMap["\(make)|\(model)|\(category.rawValue)|\(brandKey)"] {
             return ResolvedModel(
                 model: direct,
                 oemReference: oemNumber,
@@ -283,7 +335,7 @@ final class AppModel {
         }
 
         // 4. Cross-reference from a known OEM number (high-likelihood, not guaranteed).
-        if let oemNumber, let cross = oemCrossReferenceModel(forBrand: brand, oemModel: oemNumber) {
+        if let oemNumber, let cross = oemCrossReferenceModel(forBrand: brand, oemModel: oemNumber, category: category) {
             return ResolvedModel(
                 model: cross,
                 oemReference: oemNumber,
@@ -304,6 +356,11 @@ final class AppModel {
     }
 
     private func knownOEMNumber(for vehicle: VehicleSpec, category: FilterCategory) -> String? {
+        // Engine first: a make/model key cannot tell a Camry's four-cylinder
+        // from its V6, and they take different filter families.
+        if let engineSpecific = engineSpecificOEMNumber(for: vehicle, category: category) {
+            return engineSpecific
+        }
         if let oem = VehiclePartCatalog.entry(
             make: vehicle.make, model: vehicle.model, year: vehicle.year, category: category
         )?.oem {
@@ -312,6 +369,24 @@ final class AppModel {
         let make = vehicle.make.lowercased()
         let model = vehicle.model.lowercased()
         return knownModelMap["\(make)|\(model)|\(category.rawValue)|oem"]
+    }
+
+    /// Platforms whose filter family is decided by the engine rather than the
+    /// year, where resolving from make/model alone hands every brand the wrong
+    /// number. The Toyota/Lexus 3.5L V6 takes the 04152-YZZA1 cartridge while
+    /// the four-cylinder takes the 90915-YZZF2 spin-on — the app already knows
+    /// this for Mobil 1 and Purolator (see `authoritativeFilterModel`), so this
+    /// makes the same distinction available to every brand.
+    private func engineSpecificOEMNumber(for vehicle: VehicleSpec, category: FilterCategory) -> String? {
+        guard category == .oilFilter else { return nil }
+        let make = vehicle.make.lowercased()
+        let engine = vehicle.engine.lowercased()
+
+        let isToyotaFamily = (make == "toyota" || make == "lexus")
+        let isV6 = engine.contains("3.5") || engine.contains("v6") || engine.contains("2gr")
+        if isToyotaFamily && isV6 { return "04152-YZZA1" }
+
+        return nil
     }
 
     private func electricNotApplicable(for vehicle: VehicleSpec, category: FilterCategory) -> FilterRecommendation {
@@ -329,25 +404,28 @@ final class AppModel {
     private func recommendedBrands(for category: FilterCategory) -> [String] {
         switch category {
         case .oilFilter:
-            return ["OEM", "Mobil 1", "Purolator", "FRAM", "WIX"]
+            return ["OEM", "Mobil 1", "Purolator", "FRAM", "WIX", "STP", "Premium Guard"]
         case .engineAirFilter:
-            return ["OEM", "FRAM", "WIX", "Purolator", "K&N"]
+            return ["OEM", "FRAM", "WIX", "Purolator", "STP", "Premium Guard", "K&N"]
         case .cabinAirFilter:
-            return ["OEM", "EcoGard", "FRAM", "Bosch", "Purolator"]
+            return ["OEM", "EcoGard", "FRAM", "Bosch", "Purolator", "WIX", "STP", "Premium Guard"]
         case .wiperBlades:
             return ["Bosch", "Rain-X", "Trico", "PIAA", "Michelin"]
         }
     }
 
-    private func oemCrossReferenceModel(forBrand brand: String, oemModel: String) -> String? {
+    private func oemCrossReferenceModel(forBrand brand: String, oemModel: String, category: FilterCategory) -> String? {
         let brandKey = brand.lowercased()
         let oemKey = oemModel.uppercased()
         let map = oemCrossReferenceMap[oemKey] ?? [:]
-        if brandKey.contains("mobil") { return map["mobil"] }
-        if brandKey.contains("purolator") { return map["purolator"] }
-        if brandKey.contains("fram") { return map["fram"] }
-        if brandKey.contains("wix") { return map["wix"] }
-        return nil
+        // This legacy map wins where it has an answer. A miss falls through to
+        // the shared interchange instead of returning nil, so the four brands
+        // named below are resolvable from OEM numbers the map never listed.
+        if brandKey.contains("mobil"), let hit = map["mobil"] { return hit }
+        if brandKey.contains("purolator"), let hit = map["purolator"] { return hit }
+        if brandKey.contains("fram"), let hit = map["fram"] { return hit }
+        if brandKey.contains("wix"), let hit = map["wix"] { return hit }
+        return FilterInterchange.partNumber(brand: brand, oem: oemModel, category: category)
     }
 
     private func authoritativeFilterModel(for vehicle: VehicleSpec, category: FilterCategory, brand: String) -> String? {
@@ -727,6 +805,24 @@ final class AppModel {
                 url: ExternalLinks.sourceSearch(domain: "wixfilters.com", query: query)
             ),
             LiveLookupSource(
+                id: "napa-gold",
+                title: "NAPA Gold",
+                subtitle: "WIX filters relabelled by NAPA — often the easier one to find in stock",
+                url: ExternalLinks.sourceSearch(domain: "napaonline.com", query: query)
+            ),
+            LiveLookupSource(
+                id: "stp",
+                title: "STP",
+                subtitle: "Champion Labs spin-ons — standard and Extended Life",
+                url: ExternalLinks.sourceSearch(domain: "stp.com", query: query)
+            ),
+            LiveLookupSource(
+                id: "premium-guard",
+                title: "Premium Guard",
+                subtitle: "PG part look-up by part number, VIN, or vehicle",
+                url: ExternalLinks.premiumGuardCatalog
+            ),
+            LiveLookupSource(
                 id: "crossref",
                 title: "Cross Reference",
                 subtitle: "Search cross-reference databases for equivalents",
@@ -762,6 +858,24 @@ final class AppModel {
                 title: "EcoGard Filter Lookup",
                 subtitle: "Search EcoGard catalog for this exact vehicle",
                 url: ExternalLinks.sourceSearch(domain: "ecogard.com", query: "\(query) filter lookup search catalog")
+            ),
+            LiveLookupSource(
+                id: "premium-guard-cabin",
+                title: "Premium Guard / PUREFLOW",
+                subtitle: "PG cabin filters — the same part ECOGARD sells under an XC number",
+                url: ExternalLinks.premiumGuardCabinAirFilters
+            ),
+            LiveLookupSource(
+                id: "wix-cabin",
+                title: "WIX Filter Finder",
+                subtitle: "Official cabin filter lookup for this vehicle",
+                url: ExternalLinks.wixFinder
+            ),
+            LiveLookupSource(
+                id: "stp-cabin",
+                title: "STP Cabin Filters",
+                subtitle: "STP cabin filters use the CAF number series",
+                url: ExternalLinks.stpProducts
             ),
             LiveLookupSource(
                 id: "carcarekiosk-cabin",
@@ -881,7 +995,7 @@ final class AppModel {
         var score = 45
         var rationale: [String] = []
 
-        if ["mobil1", "purolator", "fram", "wix"].contains(source.id) {
+        if ["mobil1", "purolator", "fram", "wix", "stp", "premium-guard"].contains(source.id) {
             score += 35
             rationale.append("Official manufacturer source")
         } else if source.id == "carcarekiosk" {
