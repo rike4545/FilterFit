@@ -2,25 +2,25 @@ import Foundation
 
 // MARK: - STP Filters
 //
-// STP filters are built by Champion Laboratories (First Brands Group) — the
-// same house that builds FRAM and Luber-finer. That shared parentage is what
-// makes STP resolvable at all: STP's spin-on oil filters carry the Champion/
-// FRAM spin-on number with an "S" prefix (FRAM PH7317 -> STP S7317, verified
-// against AutoZone's catalog), and STP's cabin filters carry Luber-finer's
-// CAF numbering.
+// STP filters are built by Champion Laboratories (First Brands Group), the same
+// house that builds FRAM and Luber-finer.
 //
 //  ┌───────────────────┬─────────┬─────────────────────────────────────────────┐
 //  │ Line              │ Format  │ Notes                                       │
 //  ├───────────────────┼─────────┼─────────────────────────────────────────────┤
 //  │ STP Oil Filter    │ S####   │ Spin-on. Conventional media.                │
 //  │ STP Extended Life │ S####XL │ Synthetic media, up to 99% efficiency.      │
-//  │ STP Engine Air    │ SA####  │ Own number series — NOT the FRAM CA number. │
-//  │ STP Cabin Air     │ CAF#### │ Shares Luber-finer's CAF series.           │
+//  │ STP Engine Air    │ SA####  │ Own number series.                          │
+//  │ STP Cabin Air     │ CAF#### │ Shares Luber-finer's CAF series.            │
 //  └───────────────────┴─────────┴─────────────────────────────────────────────┘
 //
-// The "S" + FRAM-digits rule holds for spin-on canisters only. Cartridge
-// elements (FRAM "CH") and both air series use their own numbering, so this
-// file refuses to derive those and sends the user to the finder instead.
+// Only the XL suffix is derived here. An earlier version of this file also
+// derived the base number as "S" + the digits of FRAM's spin-on number, on the
+// strength of FRAM PH7317 <-> STP S7317. That coincidence does not generalise:
+// FRAM PH10575 is STP S10590, not S10575, and Toyota's 90915-YZZF2 is FRAM
+// PH4967 / STP S4967 — same digits in one family, different digits in the next.
+// Base numbers therefore come only from FilterInterchange, where each one is a
+// published cross-reference; anything else defers to the finder.
 
 // MARK: - STPLine
 
@@ -73,28 +73,27 @@ struct STPPartResolver {
     /// media/interval decision rather than a fitment one); air and cabin
     /// filters return a single entry.
     ///
-    /// `oemNumber` and `framNumber` come from the app's already-resolved,
-    /// engine-aware data — passing them in keeps this file from re-deriving
-    /// fitment and getting it wrong.
+    /// `oemNumber` comes from the app's already-resolved, engine-aware data —
+    /// passing it in keeps this file from re-deriving fitment and getting it
+    /// wrong.
     static func recommendations(
         for vehicle: VehicleSpec,
         category: FilterCategory,
         oemNumber: String? = nil,
-        framNumber: String? = nil,
         isHighMileage: Bool = false,
         drivingPattern: DrivingPattern? = nil
     ) -> [FilterRecommendation] {
         // STP does not make wiper blades.
         guard category != .wiperBlades else { return [] }
 
-        let resolved = resolvePartNumber(for: category, oemNumber: oemNumber, framNumber: framNumber)
+        let base = FilterInterchange.partNumber(brand: "stp", oem: oemNumber, category: category)
 
         guard category == .oilFilter else {
             return [recommendation(
                 line: .standard,
                 vehicle: vehicle,
                 category: category,
-                resolved: resolved,
+                base: base,
                 oemNumber: oemNumber,
                 isHighMileage: isHighMileage,
                 drivingPattern: drivingPattern
@@ -106,54 +105,12 @@ struct STPPartResolver {
                 line: line,
                 vehicle: vehicle,
                 category: category,
-                resolved: resolved,
+                base: base,
                 oemNumber: oemNumber,
                 isHighMileage: isHighMileage,
                 drivingPattern: drivingPattern
             )
         }
-    }
-
-    // MARK: Part number resolution
-
-    /// How an STP number was arrived at, so the note and the confidence rating
-    /// can tell the truth about it.
-    enum Source {
-        case published          // STP's own catalogued number
-        case derivedFromFRAM(String)   // "S" + the shared Champion/FRAM spin-on digits
-        case unknown
-    }
-
-    struct Resolved {
-        let base: String?
-        let source: Source
-    }
-
-    static func resolvePartNumber(for category: FilterCategory, oemNumber: String?, framNumber: String?) -> Resolved {
-        if let published = FilterInterchange.partNumber(brand: "stp", oem: oemNumber, category: category) {
-            return Resolved(base: published, source: .published)
-        }
-        // The "S" + FRAM-digits rule is a spin-on-only relationship.
-        if category == .oilFilter, let framNumber, let derived = derivedOilNumber(fromFRAM: framNumber) {
-            return Resolved(base: derived, source: .derivedFromFRAM(framNumber))
-        }
-        return Resolved(base: nil, source: .unknown)
-    }
-
-    /// Converts a FRAM spin-on number to its STP equivalent, or returns nil when
-    /// the FRAM number is not a spin-on canister (cartridges and air filters do
-    /// not follow this pattern and must not be guessed).
-    static func derivedOilNumber(fromFRAM framNumber: String) -> String? {
-        let upper = framNumber.uppercased().trimmingCharacters(in: .whitespaces)
-        let spinOnPrefixes = ["XG", "TG", "PH"]   // Ultra Synthetic, Tough Guard, Extra Guard
-        guard let matchedPrefix = spinOnPrefixes.first(where: { upper.hasPrefix($0) }) else { return nil }
-
-        let remainder = String(upper.dropFirst(matchedPrefix.count))
-        // STP mirrors the digits only; a trailing letter (PH7317A) marks a
-        // FRAM-specific variant that does not carry across.
-        let digits = remainder.prefix { $0.isNumber }
-        guard digits.count >= 3 else { return nil }
-        return "S\(digits)"
     }
 
     // MARK: Recommendation assembly
@@ -162,13 +119,13 @@ struct STPPartResolver {
         line: STPLine,
         vehicle: VehicleSpec,
         category: FilterCategory,
-        resolved: Resolved,
+        base: String?,
         oemNumber: String?,
         isHighMileage: Bool,
         drivingPattern: DrivingPattern?
     ) -> FilterRecommendation {
-        let partNumber = resolved.base.map { base in
-            category == .oilFilter ? "\(base)\(line.oilFilterSuffix)" : base
+        let partNumber = base.map { number in
+            category == .oilFilter ? "\(number)\(line.oilFilterSuffix)" : number
         }
 
         return FilterRecommendation(
@@ -176,12 +133,11 @@ struct STPPartResolver {
             brand: line.brandName,
             filterModel: partNumber,
             oemReference: oemNumber,
-            confidence: confidence(for: resolved.source),
+            confidence: partNumber == nil ? .verify : .likely,
             note: buildNote(
                 line: line,
                 category: category,
                 partNumber: partNumber,
-                source: resolved.source,
                 oemNumber: oemNumber,
                 siblingSummary: FilterInterchange.siblingSummary(
                     excludingBrand: "stp", oem: oemNumber, category: category
@@ -191,23 +147,17 @@ struct STPPartResolver {
             ),
             merchants: merchantOffers(
                 line: line, vehicle: vehicle, category: category, partNumber: partNumber
+            ),
+            crossReferences: FilterInterchange.crossReferenceList(
+                excludingBrand: "stp", oem: oemNumber, category: category
             )
         )
-    }
-
-    private static func confidence(for source: Source) -> FitConfidence {
-        switch source {
-        case .published:        return .likely
-        case .derivedFromFRAM:  return .likely
-        case .unknown:          return .verify
-        }
     }
 
     static func buildNote(
         line: STPLine,
         category: FilterCategory,
         partNumber: String?,
-        source: Source,
         oemNumber: String?,
         siblingSummary: String? = nil,
         isHighMileage: Bool,
@@ -215,19 +165,16 @@ struct STPPartResolver {
     ) -> String {
         var lines: [String] = [line.tagline]
 
-        switch source {
-        case .published:
-            lines.append("Published STP number for this application.")
-        case .derivedFromFRAM(let framNumber):
-            lines.append("STP and FRAM are both built by Champion Laboratories, and STP mirrors the spin-on number with an S prefix — so FRAM \(framNumber) is STP \(partNumber ?? "S…"). Confirm before buying.")
-        case .unknown:
+        if partNumber != nil {
+            lines.append("Published STP cross-reference for this application.")
+        } else {
             switch category {
             case .engineAirFilter:
-                lines.append("STP engine air filters use their own SA number series rather than a cross of the oil-filter number, so it can't be derived here.")
+                lines.append("STP engine air filters use their own SA number series.")
             case .cabinAirFilter:
                 lines.append("STP cabin air filters use the CAF number series shared with Luber-finer.")
             default:
-                lines.append("No STP number on file for this application yet.")
+                lines.append("No published STP number on file for this application yet. STP's numbers do not track FRAM's, so there is nothing safe to derive one from.")
             }
             if let oemNumber {
                 lines.append("Cross-reference OEM \(oemNumber) at the finder below.")

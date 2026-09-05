@@ -188,6 +188,9 @@ struct PremiumGuardPartResolver {
                 category: category,
                 partNumber: partNumber,
                 ecogardBaseNumber: ecogard
+            ),
+            crossReferences: FilterInterchange.crossReferenceList(
+                excludingBrand: "premium guard", oem: oemNumber, category: category
             )
         )
     }

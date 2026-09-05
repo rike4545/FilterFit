@@ -11,10 +11,10 @@ import Foundation
 //  ┌──────────────────┬────────────────────┬──────────────────────────────────┐
 //  │ Line             │ Format             │ Notes                            │
 //  ├──────────────────┼────────────────────┼──────────────────────────────────┤
-//  │ WIX              │ 51348              │ Standard media.                  │
-//  │ WIX XP           │ 51348XP            │ Synthetic media, extended drain.  │
-//  │ NAPA Gold        │ 1348               │ WIX number, leading digit dropped.│
-//  │ NAPA Platinum    │ 41348              │ "4" + the NAPA Gold number.       │
+//  │ WIX              │ 51394              │ Standard media.                  │
+//  │ WIX XP           │ 51394XP            │ Synthetic media, extended drain.  │
+//  │ NAPA Gold        │ 1394               │ WIX number, leading digit dropped.│
+//  │ NAPA Platinum    │ 41394              │ "4" + the NAPA Gold number.       │
 //  └──────────────────┴────────────────────┴──────────────────────────────────┘
 //
 // Number families by category: oil 51###/57###, cabin air 24###,
@@ -120,7 +120,7 @@ struct WIXPartResolver {
     }
 
     /// NAPA Gold numbers are the WIX number with the leading digit dropped:
-    /// WIX 51348 is NAPA Gold 1348, WIX 57047 is NAPA Gold 7047.
+    /// WIX 51394 is NAPA Gold 1394, WIX 57502 is NAPA Gold 7502.
     ///
     /// Only applied to oil filters — that is the application the conversion is
     /// documented for, and a wrong number in a parts store is worse than none.
@@ -184,6 +184,9 @@ struct WIXPartResolver {
                 category: category,
                 partNumber: partNumber,
                 napaNumber: napa
+            ),
+            crossReferences: FilterInterchange.crossReferenceList(
+                excludingBrand: "wix", oem: oemNumber, category: category
             )
         )
     }

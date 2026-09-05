@@ -20,7 +20,10 @@ final class AppModel {
     var isLoadingLiveMakes = false
     var isLoadingLiveModels = false
     var liveMakeModelError: String?
-    private var serviceProfiles: [String: VehicleServiceProfile] = AppModel.loadCodable("service_profiles_v1")
+    /// Injectable so tests can run against a throwaway suite instead of the
+    /// shared standard defaults, where they would leak state into each other.
+    private let defaults: UserDefaults
+    private var serviceProfiles: [String: VehicleServiceProfile]
     private var cachedLiveMakes: [String] = []
     private var cachedLiveModelsByKey: [String: [String]] = [:]
     private var cachedVehicleVariableNames: [Int: String] = [:]
@@ -32,7 +35,13 @@ final class AppModel {
     var savedParts: [SavedPart] = []
     var fitmentFeedback: [FitmentRecord] = []
     var savedDeals: [DealRecord] = []
-    var serviceLog: [String: [ServiceLogRecord]] = AppModel.loadCodable("service_log_v1")
+    var serviceLog: [String: [ServiceLogRecord]]
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        self.serviceProfiles = AppModel.loadCodable("service_profiles_v1", from: defaults)
+        self.serviceLog = AppModel.loadCodable("service_log_v1", from: defaults)
+    }
 
     // MARK: Vehicle pickers
 
@@ -190,16 +199,12 @@ final class AppModel {
                 continue
             }
 
-            // STP: standard / Extended Life. Its spin-on numbers mirror the
-            // Champion Labs number FRAM also uses, so hand it FRAM's answer.
+            // STP: standard / Extended Life.
             if brandKey.contains("stp") {
                 results.append(contentsOf: STPPartResolver.recommendations(
                     for: vehicle,
                     category: category,
                     oemNumber: oemNumber,
-                    framNumber: resolveModel(
-                        for: vehicle, category: category, brand: "FRAM", oemNumber: oemNumber
-                    ).model,
                     isHighMileage: isHighMileage,
                     drivingPattern: profile.drivingPattern
                 ))
@@ -239,7 +244,10 @@ final class AppModel {
                 oemReference: match.oemReference,
                 confidence: match.confidence,
                 note: match.note,
-                merchants: merchants
+                merchants: merchants,
+                crossReferences: FilterInterchange.crossReferenceList(
+                    excludingBrand: brand, oem: oemNumber, category: category
+                )
             ))
         }
         return results
@@ -457,11 +465,13 @@ final class AppModel {
         return nil
     }
 
+    /// Make/model-keyed OEM numbers. Deliberately OEM-only: per-brand rows here
+    /// bypass the OEM cross-reference, and being keyed by make/model they cannot
+    /// see the engine — the two Camry brand rows that used to live here named
+    /// the wrong filter family for the vehicle they matched.
     private var knownModelMap: [String: String] {
         [
             "toyota|camry|oilFilter|oem": "90915-YZZF2",
-            "toyota|camry|oilFilter|wix": "51348",
-            "toyota|camry|oilFilter|mobil 1": "M1-110A",
             "honda|accord|oilFilter|oem": "15400-PLM-A02",
             "ford|f-150|oilFilter|oem": "FL-500S"
         ]
@@ -469,12 +479,14 @@ final class AppModel {
 
     private var oemCrossReferenceMap: [String: [String: String]] {
         [
-            // Toyota / Honda small spin-on (1.8–2.5L four-cylinder)
+            // Toyota / Lexus 1.8–2.5L spin-on. Verified against
+            // oilfilter-crossreference.com and FRAM/WIX interchange listings;
+            // an earlier revision carried the Honda family's numbers here.
             "90915-YZZF2": [
-                "mobil": "M1-110A",
-                "fram": "PH7317",
-                "wix": "51348",
-                "purolator": "L14459"
+                "mobil": "M1-103",
+                "fram": "PH4967",
+                "wix": "51394",
+                "purolator": "L14476"
             ],
             "15400-PLM-A02": [
                 "mobil": "M1-110A",
@@ -482,9 +494,13 @@ final class AppModel {
                 "wix": "51365",
                 "purolator": "L14610"
             ],
-            // Ford EcoBoost / 5.0L Coyote (others omitted pending verification)
+            // Ford EcoBoost / 3.3L Ti-VCT / 5.0L Coyote. WIX 57502 is the
+            // 4.09" canister that crosses to FL-500S; 51372 (carried here
+            // previously) is a different can.
             "FL-500S": [
-                "wix": "51372"
+                "wix": "57502",
+                "fram": "PH10575",
+                "purolator": "L22500"
             ]
         ]
     }
@@ -925,27 +941,27 @@ final class AppModel {
 
     func updateServiceProfile(_ profile: VehicleServiceProfile, for vehicle: VehicleSpec) {
         serviceProfiles[vehicle.id] = profile
-        AppModel.persistCodable(serviceProfiles, "service_profiles_v1")
+        persistCodable(serviceProfiles, "service_profiles_v1")
     }
 
     // MARK: Codable persistence helpers
 
-    static func loadCodable<T: Decodable>(_ key: String) -> T where T: ExpressibleByDictionaryLiteral {
-        guard let data = UserDefaults.standard.data(forKey: key),
+    static func loadCodable<T: Decodable>(_ key: String, from defaults: UserDefaults) -> T where T: ExpressibleByDictionaryLiteral {
+        guard let data = defaults.data(forKey: key),
               let decoded = try? JSONDecoder().decode(T.self, from: data) else {
             return [:]
         }
         return decoded
     }
 
-    static func persistCodable<T: Encodable>(_ value: T, _ key: String) {
+    private func persistCodable<T: Encodable>(_ value: T, _ key: String) {
         if let data = try? JSONEncoder().encode(value) {
-            UserDefaults.standard.set(data, forKey: key)
+            defaults.set(data, forKey: key)
         }
     }
 
     func persistServiceLog() {
-        AppModel.persistCodable(serviceLog, "service_log_v1")
+        persistCodable(serviceLog, "service_log_v1")
     }
 
     func applyMileagePreference(over75k: Bool, for vehicle: VehicleSpec) {

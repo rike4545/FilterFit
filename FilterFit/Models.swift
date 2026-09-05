@@ -148,6 +148,29 @@ struct FilterRecommendation: Identifiable, Hashable {
     let confidence: FitConfidence
     let note: String
     let merchants: [MerchantOffer]
+    /// Other brands' numbers for the same application, as "Brand Number"
+    /// strings, never including this card's own brand.
+    let crossReferences: [String]
+
+    init(
+        id: String,
+        brand: String,
+        filterModel: String?,
+        oemReference: String?,
+        confidence: FitConfidence,
+        note: String,
+        merchants: [MerchantOffer],
+        crossReferences: [String] = []
+    ) {
+        self.id = id
+        self.brand = brand
+        self.filterModel = filterModel
+        self.oemReference = oemReference
+        self.confidence = confidence
+        self.note = note
+        self.merchants = merchants
+        self.crossReferences = crossReferences
+    }
 }
 
 enum DrivingPattern: String, CaseIterable, Codable, Identifiable {

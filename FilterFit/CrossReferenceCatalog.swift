@@ -43,17 +43,17 @@ enum CrossReferenceCatalog {
             category: .oilFilter,
             parts: [
                 CrossRefPart(brand: "OEM (Toyota)", partNumber: "90915-YZZF2"),
-                CrossRefPart(brand: "FRAM", partNumber: "PH7317"),
-                CrossRefPart(brand: "WIX", partNumber: "51348"),
-                CrossRefPart(brand: "Purolator", partNumber: "L14459"),
-                CrossRefPart(brand: "Bosch", partNumber: "3300"),
-                CrossRefPart(brand: "Mobil 1", partNumber: "M1-110A"),
+                CrossRefPart(brand: "FRAM", partNumber: "PH4967"),
+                CrossRefPart(brand: "WIX", partNumber: "51394"),
+                CrossRefPart(brand: "Purolator", partNumber: "L14476"),
+                CrossRefPart(brand: "Bosch", partNumber: "72167"),
+                CrossRefPart(brand: "Mobil 1", partNumber: "M1-103"),
                 CrossRefPart(brand: "K&N", partNumber: "HP-1003"),
-                CrossRefPart(brand: "STP", partNumber: "S7317"),
-                CrossRefPart(brand: "STP Extended Life", partNumber: "S7317XL"),
-                CrossRefPart(brand: "WIX XP", partNumber: "51348XP"),
-                CrossRefPart(brand: "NAPA Gold", partNumber: "1348"),
-                CrossRefPart(brand: "NAPA Platinum", partNumber: "41348")
+                CrossRefPart(brand: "STP", partNumber: "S4967"),
+                CrossRefPart(brand: "STP Extended Life", partNumber: "S4967XL"),
+                CrossRefPart(brand: "WIX XP", partNumber: "51394XP"),
+                CrossRefPart(brand: "NAPA Gold", partNumber: "1394"),
+                CrossRefPart(brand: "NAPA Platinum", partNumber: "41394")
             ]
         ),
         PartCrossReference(
@@ -93,17 +93,17 @@ enum CrossReferenceCatalog {
             category: .oilFilter,
             parts: [
                 CrossRefPart(brand: "OEM (Motorcraft)", partNumber: "FL-500S"),
-                CrossRefPart(brand: "FRAM", partNumber: "XG10575"),
-                CrossRefPart(brand: "WIX", partNumber: "51372"),
-                CrossRefPart(brand: "Purolator", partNumber: "PL14610"),
-                CrossRefPart(brand: "STP", partNumber: "S10575"),
-                CrossRefPart(brand: "STP Extended Life", partNumber: "S10575XL"),
+                CrossRefPart(brand: "FRAM", partNumber: "PH10575"),
+                CrossRefPart(brand: "WIX", partNumber: "57502"),
+                CrossRefPart(brand: "Purolator", partNumber: "L22500"),
+                CrossRefPart(brand: "STP", partNumber: "S10590"),
+                CrossRefPart(brand: "STP Extended Life", partNumber: "S10590XL"),
                 CrossRefPart(brand: "Premium Guard", partNumber: "PG2500"),
                 CrossRefPart(brand: "Premium Guard Extended", partNumber: "PG2500EX"),
                 CrossRefPart(brand: "ECOGARD", partNumber: "X2500"),
-                CrossRefPart(brand: "WIX XP", partNumber: "51372XP"),
-                CrossRefPart(brand: "NAPA Gold", partNumber: "1372"),
-                CrossRefPart(brand: "NAPA Platinum", partNumber: "41372")
+                CrossRefPart(brand: "WIX XP", partNumber: "57502XP"),
+                CrossRefPart(brand: "NAPA Gold", partNumber: "7502"),
+                CrossRefPart(brand: "NAPA Platinum", partNumber: "47502")
             ]
         ),
         PartCrossReference(
