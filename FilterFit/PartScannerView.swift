@@ -7,6 +7,8 @@ struct PartScannerView: View {
     @State private var recognizedPart = ""
     @State private var isShowingPicker = false
     @State private var errorText: String?
+    @State private var isScanning = false
+    @State private var scanResult: ScannedPartResult?
 
     var body: some View {
         Form {
@@ -22,15 +24,42 @@ struct PartScannerView: View {
                     Label("Scan Package Photo", systemImage: "barcode.viewfinder")
                 }
 
+                if isScanning {
+                    HStack(spacing: 8) {
+                        ProgressView()
+                        Text("Reading package…")
+                            .foregroundStyle(.secondary)
+                    }
+                }
+
                 if let errorText {
                     Text(errorText)
                         .foregroundStyle(.red)
                 }
             }
 
+            if let scanResult {
+                Section("Reading") {
+                    if let brand = scanResult.brand {
+                        LabeledContent("Brand", value: brand)
+                    }
+                    Label(
+                        scanResult.confidenceNote,
+                        systemImage: scanResult.isRecognized ? "checkmark.seal.fill" : "exclamationmark.triangle.fill"
+                    )
+                    .foregroundStyle(scanResult.isRecognized ? .green : .orange)
+                    .font(.footnote)
+                }
+            }
+
             Section("Use") {
                 Text("Scan a shelf tag, box label, or receipt, then compare the detected number with your saved parts or retailer fitment page.")
                     .foregroundStyle(.secondary)
+                if PartScanIntelligence.isModelAvailable {
+                    Text("On-device reading is available, so the barcode is used when the package has one.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
             }
         }
         .navigationTitle("Part Scanner")
@@ -51,24 +80,46 @@ struct PartScannerView: View {
             return
         }
 
-        let request = VNRecognizeTextRequest { request, _ in
-            let strings = (request.results as? [VNRecognizedTextObservation])?
-                .compactMap { $0.topCandidates(1).first?.string } ?? []
-            let allText = strings.joined(separator: " ").uppercased()
-            DispatchQueue.main.async {
-                if let part = model.extractPartNumber(from: allText) {
-                    recognizedPart = part
-                    errorText = nil
-                } else {
-                    errorText = "No part number found. Try a sharper package photo."
+        isScanning = true
+        // The view and `read` are both main-actor isolated, so this stays on the
+        // main actor throughout — no hop needed to touch the state below.
+        Task {
+            let result = await PartScanIntelligence.read(image: cgImage) {
+                await visionPartNumber(from: cgImage)
+            }
+
+            isScanning = false
+            guard let result else {
+                scanResult = nil
+                errorText = "No part number found. Try a sharper package photo."
+                return
+            }
+            recognizedPart = result.partNumber
+            scanResult = result
+            errorText = nil
+        }
+    }
+
+    /// The original Vision path, kept as the fallback for devices where the
+    /// on-device model is unavailable.
+    private func visionPartNumber(from cgImage: CGImage) async -> String? {
+        await withCheckedContinuation { continuation in
+            let request = VNRecognizeTextRequest { request, _ in
+                let strings = (request.results as? [VNRecognizedTextObservation])?
+                    .compactMap { $0.topCandidates(1).first?.string } ?? []
+                let allText = strings.joined(separator: " ").uppercased()
+                continuation.resume(returning: model.extractPartNumber(from: allText))
+            }
+            request.recognitionLevel = .accurate
+            request.usesLanguageCorrection = false
+
+            DispatchQueue.global(qos: .userInitiated).async {
+                do {
+                    try VNImageRequestHandler(cgImage: cgImage, options: [:]).perform([request])
+                } catch {
+                    continuation.resume(returning: nil)
                 }
             }
-        }
-        request.recognitionLevel = .accurate
-        request.usesLanguageCorrection = false
-
-        DispatchQueue.global(qos: .userInitiated).async {
-            try? VNImageRequestHandler(cgImage: cgImage, options: [:]).perform([request])
         }
     }
 }

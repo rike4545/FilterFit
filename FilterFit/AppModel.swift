@@ -1,3 +1,5 @@
+import AppIntents
+import CoreSpotlight
 import SwiftUI
 import Observation
 
@@ -1362,6 +1364,7 @@ final class AppModel {
     func saveToGarage(_ vehicle: VehicleSpec) {
         garage.add(vehicle)
         garage.persist()
+        reindexGarageForSpotlight()
     }
 
     func removeFromGarage(_ vehicle: VehicleSpec) {
@@ -1370,6 +1373,7 @@ final class AppModel {
         if selectedVehicle?.id == vehicle.id {
             selectedVehicle = nil
         }
+        reindexGarageForSpotlight()
     }
 
     func removeFromGarage(at offsets: IndexSet) {
@@ -1379,6 +1383,7 @@ final class AppModel {
         if let selected = selectedVehicle, removed.contains(where: { $0.id == selected.id }) {
             selectedVehicle = nil
         }
+        reindexGarageForSpotlight()
     }
 
     func updateGarageVehicle(_ original: VehicleSpec, with updated: VehicleSpec) {
@@ -1386,6 +1391,18 @@ final class AppModel {
         garage.persist()
         if selectedVehicle?.id == original.id {
             selectedVehicle = updated
+        }
+        reindexGarageForSpotlight()
+    }
+
+    /// Publishes the garage to Spotlight so a vehicle is findable from system
+    /// search, and so `LookupFilterIntent` can be offered against it there.
+    /// Fire-and-forget: a failed index is a missing search result, not a failed
+    /// save, so it must never surface as an error over the garage edit.
+    func reindexGarageForSpotlight() {
+        let entities = garage.vehicles.map(VehicleEntity.init)
+        Task {
+            try? await CSSearchableIndex.default().indexAppEntities(entities)
         }
     }
 
