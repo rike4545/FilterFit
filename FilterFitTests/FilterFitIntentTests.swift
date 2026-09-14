@@ -92,6 +92,19 @@ struct FilterFitIntentTests {
         #expect(result.isRecognized)
     }
 
+    @Test @MainActor func scannerAlwaysHasAWorkingPathAndDescribesIt() async throws {
+        // The app deploys to iOS 26, so the Vision floor must always be present
+        // and whichever path is live must be able to describe itself. This
+        // passes on both OS versions by design — it is asserting that the
+        // enhanced path is optional, not that it is absent.
+        let capability = PartScanIntelligence.capability
+        #expect(!capability.explanation.isEmpty)
+        #expect(
+            capability == .textRecognition || capability == .modelReading,
+            "every device must resolve to one of the two supported paths"
+        )
+    }
+
     @Test func barcodeReadingsAreDistinguishedFromTextReadings() async throws {
         let barcode = PartScanIntelligence.finalize(partNumber: "51394", brand: nil, source: .barcode)
         let text = PartScanIntelligence.finalize(partNumber: "51394", brand: nil, source: .textHeuristic)

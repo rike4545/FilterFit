@@ -55,11 +55,11 @@ struct PartScannerView: View {
             Section("Use") {
                 Text("Scan a shelf tag, box label, or receipt, then compare the detected number with your saved parts or retailer fitment page.")
                     .foregroundStyle(.secondary)
-                if PartScanIntelligence.isModelAvailable {
-                    Text("On-device reading is available, so the barcode is used when the package has one.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
+                // Describe whichever path this device actually has, rather than
+                // advertising the better one only when it happens to be present.
+                Text(PartScanIntelligence.capability.explanation)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
             }
         }
         .navigationTitle("Part Scanner")

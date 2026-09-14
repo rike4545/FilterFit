@@ -78,13 +78,39 @@ struct PackageReading {
 
 enum PartScanIntelligence {
 
-    /// Whether the on-device reading path can run right now. Both halves matter:
-    /// the image and tool APIs need iOS 27, and model availability varies with
-    /// device, region and user settings even when the OS is new enough.
+    /// What this scanner can do on the device it is running on.
+    ///
+    /// The app deploys to iOS 26, so the Vision path is the floor and is always
+    /// present. The model path is an enhancement that appears only where the
+    /// runtime supports it — nothing about it is required for the scanner to
+    /// work, and no code path assumes it.
+    enum Capability {
+        /// Vision text recognition plus the part-number heuristic. iOS 26.
+        case textRecognition
+        /// On-device model reading the package with the OCR and barcode tools,
+        /// which also means a decoded UPC rather than a guessed string. iOS 27.
+        case modelReading
+
+        var explanation: String {
+            switch self {
+            case .textRecognition:
+                return "Reads the package text and picks the most likely part number."
+            case .modelReading:
+                return "Reads the package and decodes its barcode, so the number is identified rather than guessed."
+            }
+        }
+    }
+
+    /// The best path available right now. Both halves of the model case matter:
+    /// image attachments and the Vision tools need iOS 27, and model
+    /// availability varies with device, region and user settings even when the
+    /// OS is new enough — so this is asked per scan, never cached.
     @MainActor
-    static var isModelAvailable: Bool {
-        guard #available(iOS 27.0, *) else { return false }
-        return SystemLanguageModel.default.isAvailable
+    static var capability: Capability {
+        guard #available(iOS 27.0, *), SystemLanguageModel.default.isAvailable else {
+            return .textRecognition
+        }
+        return .modelReading
     }
 
     /// Reads a part number from a package photo, preferring the on-device model
@@ -101,7 +127,10 @@ enum PartScanIntelligence {
         image: CGImage,
         heuristicFallback: () async -> String?
     ) async -> ScannedPartResult? {
-        if #available(iOS 27.0, *), SystemLanguageModel.default.isAvailable {
+        // The `#available` check has to stay here as well as in `capability`:
+        // it is what lets the compiler call an iOS 27-only method at all, not
+        // just a runtime test. A model path that declines still falls through.
+        if #available(iOS 27.0, *), capability == .modelReading {
             if let reading = await modelReading(image: image) {
                 return reading
             }
