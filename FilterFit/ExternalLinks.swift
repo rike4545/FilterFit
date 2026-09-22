@@ -31,6 +31,10 @@ enum ExternalLinks {
     // Advertisement link (opens in Safari)
     static let ebayCoupon = URL(string: "https://www.ebay.com/e/p&a/p-a-coupon-021126?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339142307&toolid=20014&customid=&mkevt=1")!
 
+    // NTB affiliate destination. The native app intentionally uses the click
+    // destination only and does not embed the web ad unit's 1x1 tracking pixel.
+    static let ntbTiresAffiliate = URL(string: "https://www.kqzyfj.com/click-101570046-15764591")!
+
     // Amazon referral base (you provided). Use for outbound Amazon links.
     static let amazonReferralBase = URL(string: "https://amzn.to/4raA7hi")!
 
