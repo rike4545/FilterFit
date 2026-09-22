@@ -788,7 +788,7 @@ enum EngineCatalog {
         "saturn|aura": ["2.4L I4", "3.5L V6", "3.6L V6"],
 
         // Classic / older models (~1984-2002)
-        "pontiac|firebird": ["2.5L I4 (Iron Duke)", "2.8L V6", "3.1L V6", "3.4L V6", "3.8L V6", "5.0L V8", "5.7L V8 (LT1)"],
+        "pontiac|firebird": ["2.5L I4 (Iron Duke)", "2.8L V6", "3.1L V6", "3.4L V6", "3.8L V6", "5.0L V8", "5.7L V8 (LT1)", "5.7L V8 (LS1)"],
         "pontiac|grand am": ["2.3L I4 (Quad 4)", "2.4L I4 (Twin Cam)", "2.2L I4 (Ecotec)", "3.0L V6", "3.1L V6", "3.4L V6"],
         "pontiac|bonneville": ["3.8L V6", "3.8L Supercharged V6"],
         "pontiac|sunfire": ["2.2L I4", "2.3L I4 (Quad 4)", "2.4L I4 (Twin Cam)"],

@@ -219,3 +219,82 @@
 
 "Oil Changed" = "Olio cambiato";
 "Log Oil Change" = "Registra cambio olio";
+
+/* Vehicle profile, maintenance snapshot and issue reporting */
+"All Filters" = "Tutti i filtri";
+"Annual mileage" = "Miglia annue";
+"Cabin" = "Abitacolo";
+"Cancel" = "Annulla";
+"Clear" = "Cancella";
+"Climate" = "Clima";
+"Current mileage" = "Miglia attuali";
+"Details (optional)" = "Dettagli (facoltativo)";
+"Driving pattern" = "Stile di guida";
+"Edit Vehicle Profile" = "Modifica profilo veicolo";
+"FilterFit Results" = "Risultati FilterFit";
+"Interval" = "Intervallo";
+"Last oil change" = "Ultimo cambio olio";
+"Maintenance Snapshot" = "Riepilogo manutenzione";
+"Mileage" = "Miglia";
+"Next service" = "Prossima manutenzione";
+"Oil" = "Olio";
+"Preview" = "Anteprima";
+"Privacy Choices" = "Scelte sulla privacy";
+"Profile" = "Profilo";
+"Remaining" = "Rimanenti";
+"Report Issue" = "Segnala problema";
+"Report an Issue" = "Segnala un problema";
+"Reports help improve FilterFit's catalog for everyone. No account or personal info is attached." = "Le segnalazioni aiutano a migliorare il catalogo di FilterFit per tutti. Non viene allegato alcun account né dato personale.";
+"Save" = "Salva";
+"Share Results" = "Condividi risultati";
+"Start Lookup" = "Avvia ricerca";
+"Status" = "Stato";
+"Submit" = "Invia";
+"Thanks!" = "Grazie!";
+"This Fit" = "Corrisponde";
+"Usage" = "Utilizzo";
+"Vehicle Actions" = "Azioni veicolo";
+"Vehicle Profile" = "Profilo veicolo";
+"Verified Sources" = "Fonti verificate";
+"Verify part number" = "Verifica codice ricambio";
+"What did you find instead?" = "Cosa hai trovato invece?";
+"What's wrong?" = "Qual è il problema?";
+"recents.result_count" = "%d opzioni";
+"report.reason.does_not_fit" = "Non è adatto al mio veicolo";
+"report.reason.missing_filter" = "Nessun filtro per il mio veicolo";
+"report.reason.other" = "Altro problema";
+"report.reason.wrong_part_number" = "Codice ricambio errato";
+
+/* Results screen: collapsed brands + coverage summary */
+"Other brands" = "Altre marche";
+"No confirmed number for this vehicle yet — check the brand's official finder." = "Nessun codice confermato per questo veicolo: controlla il cercatore ufficiale della marca.";
+"results.coverage" = "%1$d marche su %2$d hanno un codice ricambio confermato.";
+"results.coverage.none" = "Nessun codice ricambio confermato per questo veicolo: usa i cercatori ufficiali qui sotto.";
+
+/* Results: engine disambiguation */
+"results.engine.needed.title" = "Quale motore?";
+"results.engine.needed.body" = "Questo veicolo monta un filtro dell'olio diverso a seconda del motore. Imposta il motore del veicolo per ottenere il codice esatto:";
+
+/* Cross-Reference screen */
+"Part Number" = "Codice ricambio";
+"e.g. 90915-YZZF2, PH7317, COR9972ACC" = "es. 90915-YZZF2, PH7317, COR9972ACC";
+"Find Cross-References" = "Trova equivalenze";
+"No interchange match in our catalog for \"%@\". Use the official finders below to confirm an equivalent." = "Nessuna equivalenza nel nostro catalogo per «%@». Usa i cercatori ufficiali qui sotto per confermare un equivalente.";
+"FRAM CORE Substitution" = "Sostituzione FRAM CORE";
+"Source: a Walmart in-store notice listing out-of-stock FRAM CORE filters and their suggested replacements — not a manufacturer catalog. Confirm fitment before buying." = "Fonte: un avviso in negozio Walmart che elenca i filtri FRAM CORE esauriti e i ricambi suggeriti, non un catalogo del produttore. Verifica la compatibilità prima di acquistare.";
+"Search Amazon for %@" = "Cerca %@ su Amazon";
+"Verify & Buy" = "Verifica e acquisto";
+"Cross-references are a starting point — always confirm fitment with the official finder before buying." = "Le equivalenze sono un punto di partenza: verifica sempre la compatibilità con il cercatore ufficiale prima di acquistare.";
+"Full cross-reference database" = "Database completo delle equivalenze";
+"WIX Filter Finder" = "Cercatore filtri WIX";
+"FRAM Parts Search" = "Ricerca ricambi FRAM";
+"Purolator Part Finder" = "Cercatore ricambi Purolator";
+"K&N Filter Finder" = "Cercatore filtri K&N";
+"AMSOIL Master Cross-Reference" = "Riferimenti incrociati AMSOIL";
+"NAPA Filter Lookup" = "Ricerca filtri NAPA";
+"Baldwin Filter Finder" = "Cercatore filtri Baldwin";
+"Luber-finer Catalog" = "Catalogo Luber-finer";
+"Champion Labs Part Search" = "Ricerca ricambi Champion Labs";
+"Search RockAuto for \"%@\"" = "Cerca «%@» su RockAuto";
+"Search Amazon for \"%@\"" = "Cerca «%@» su Amazon";
+"Cross-Reference" = "Equivalenze";

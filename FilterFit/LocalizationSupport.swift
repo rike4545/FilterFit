@@ -13,6 +13,7 @@ enum AppLanguage: String, CaseIterable, Identifiable {
     case italian
     case japanese
     case simplifiedChinese
+    case russian
 
     var id: String { rawValue }
 
@@ -24,6 +25,7 @@ enum AppLanguage: String, CaseIterable, Identifiable {
         case .italian: return "Italiano"
         case .japanese: return "日本語"
         case .simplifiedChinese: return "简体中文"
+        case .russian: return "Русский"
         }
     }
 
@@ -35,6 +37,7 @@ enum AppLanguage: String, CaseIterable, Identifiable {
         case .italian: return "it"
         case .japanese: return "ja"
         case .simplifiedChinese: return "zh-Hans"
+        case .russian: return "ru"
         }
     }
 

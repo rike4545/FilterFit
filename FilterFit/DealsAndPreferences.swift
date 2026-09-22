@@ -1,4 +1,5 @@
 import Foundation
+import FirebaseAnalytics
 
 // MARK: - Models
 
@@ -97,6 +98,25 @@ struct FitmentRecord: Identifiable, Hashable {
         self.vehicle = vehicle
         self.category = category
         self.note = note
+    }
+}
+
+/// Why a user is flagging a filter recommendation as wrong or incomplete.
+enum FilterIssueReason: String, CaseIterable, Identifiable, Hashable {
+    case wrongPartNumber
+    case doesNotFit
+    case missingFilter
+    case other
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .wrongPartNumber: return String.localized("report.reason.wrong_part_number", defaultValue: "Wrong part number")
+        case .doesNotFit: return String.localized("report.reason.does_not_fit", defaultValue: "Doesn't fit my vehicle")
+        case .missingFilter: return String.localized("report.reason.missing_filter", defaultValue: "No filter listed for my vehicle")
+        case .other: return String.localized("report.reason.other", defaultValue: "Other issue")
+        }
     }
 }
 
@@ -256,6 +276,62 @@ extension AppModel {
     /// Promotional lookup sources for a category. No curated sources yet.
     func categoryLookupSources(for vehicle: VehicleSpec, category: FilterCategory) -> [LiveLookupSource] {
         []
+    }
+
+    // MARK: Fitment feedback & reporting
+
+    /// Quick thumbs-up: the user confirms a recommended part actually fit.
+    /// Kept locally so it shows up under Settings > Confirmed Fitment.
+    func confirmFitment(brand: String, partNumber: String?, vehicle: VehicleSpec, category: FilterCategory) {
+        fitmentFeedback.insert(
+            FitmentRecord(verdict: .confirmed, brand: brand, partNumber: partNumber, vehicle: vehicle, category: category, note: nil),
+            at: 0
+        )
+    }
+
+    /// Reports a wrong, non-fitting, or missing filter recommendation. This is
+    /// the app's "self-healing" feedback loop: the report is kept locally (so
+    /// the user can see what they've flagged under Settings > Confirmed
+    /// Fitment) and also sent as an anonymous, structured analytics event so
+    /// catalog data can be corrected as real usage surfaces bad entries —
+    /// there's no live backend behind this yet, so a human still reviews the
+    /// events and pushes the fix, but every report makes the next catalog
+    /// update more targeted instead of guesswork.
+    func reportFilterIssue(
+        reason: FilterIssueReason,
+        brand: String,
+        partNumber: String?,
+        vehicle: VehicleSpec,
+        category: FilterCategory,
+        confidence: FitConfidence?,
+        note: String?
+    ) {
+        let trimmedNote = note?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let noteParts = [reason.label, (trimmedNote?.isEmpty == false ? trimmedNote : nil)].compactMap { $0 }
+        fitmentFeedback.insert(
+            FitmentRecord(
+                verdict: .rejected,
+                brand: brand,
+                partNumber: partNumber,
+                vehicle: vehicle,
+                category: category,
+                note: noteParts.joined(separator: " — ")
+            ),
+            at: 0
+        )
+
+        Analytics.logEvent("filter_issue_reported", parameters: [
+            "reason": reason.rawValue,
+            "category": category.rawValue,
+            "brand": brand,
+            "part_number": partNumber ?? "none",
+            "confidence": confidence?.rawValue ?? "none",
+            "make": vehicle.make,
+            "model": vehicle.model,
+            "year": vehicle.year,
+            "engine": vehicle.engine,
+            "note": String((trimmedNote ?? "").prefix(90))
+        ])
     }
 
     // MARK: Service log

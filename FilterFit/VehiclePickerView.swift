@@ -120,6 +120,9 @@ struct VehiclePickerView: View {
             }
         }
         .navigationTitle("Select Vehicle")
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            AdBannerView(adUnitID: AdsManager.AdUnit.banner)
+        }
         .navigationDestination(item: $destinationVehicle) { vehicle in
             CategoryPickerView(vehicle: vehicle)
         }

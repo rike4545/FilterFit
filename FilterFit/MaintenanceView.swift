@@ -80,6 +80,9 @@ struct MaintenanceView: View {
                 }
             }
             .navigationTitle("Service")
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                AdBannerView(adUnitID: AdsManager.AdUnit.banner)
+            }
             .confirmationDialog(
                 logDialogTitle,
                 isPresented: Binding(

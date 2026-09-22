@@ -166,6 +166,10 @@ struct FilterRecommendation: Identifiable, Hashable {
     let confidence: FitConfidence
     let note: String
     let merchants: [MerchantOffer]
+    /// A guidance card rather than a part result — e.g. "which engine is this?".
+    /// It carries no part number but must stay at the top of the results and out
+    /// of the collapsed "other brands" section.
+    var isAdvisory: Bool = false
 }
 
 enum DrivingPattern: String, CaseIterable, Codable, Identifiable {

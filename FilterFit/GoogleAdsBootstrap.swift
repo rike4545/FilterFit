@@ -1,0 +1,82 @@
+import AppTrackingTransparency
+import GoogleMobileAds
+import SwiftUI
+import UIKit
+import UserMessagingPlatform
+
+/// Central point for Google Mobile Ads: gathers user consent through the
+/// User Messaging Platform (GDPR / privacy messages configured in AdMob),
+/// asks for App Tracking Transparency permission, then starts the SDK. Ads are
+/// only requested once consent allows it.
+@MainActor
+@Observable
+final class AdsManager {
+    static let shared = AdsManager()
+
+    enum AdUnit {
+        /// Anchored adaptive banner (Select Vehicle, Garage, and Service screens).
+        static var banner: String {
+            #if DEBUG
+            // Google's dedicated test unit — never request live ads in development.
+            "ca-app-pub-3940256099942544/2435281174"
+            #else
+            "ca-app-pub-9917450718827221/3190212333"
+            #endif
+        }
+    }
+
+    /// True once the consent flow has finished and the SDK is started.
+    private(set) var canRequestAds = false
+    private var isConfiguring = false
+
+    private init() {}
+
+    /// Runs the UMP consent flow (presenting the consent form if required),
+    /// then the ATT prompt, then starts the Mobile Ads SDK. Safe to call
+    /// repeatedly.
+    func configureIfNeeded() {
+        guard !canRequestAds, !isConfiguring else { return }
+        isConfiguring = true
+
+        Task {
+            do {
+                try await ConsentInformation.shared.requestConsentInfoUpdate(with: RequestParameters())
+                try await ConsentForm.loadAndPresentIfRequired(from: nil)
+            } catch {
+                print("Ads consent flow error: \(error.localizedDescription)")
+            }
+
+            // ATT runs after the UMP form so the two permission prompts never
+            // stack, and before the SDK starts so it picks up the IDFA on the
+            // first ad request rather than the next launch.
+            await requestTrackingAuthorizationIfNeeded()
+
+            if ConsentInformation.shared.canRequestAds {
+                _ = await MobileAds.shared.start()
+                canRequestAds = true
+            }
+            isConfiguring = false
+        }
+    }
+
+    /// Presents Apple's App Tracking Transparency prompt once. Without it the
+    /// IDFA is never available, so every request is non-personalized (and paid
+    /// at the lowest rate) no matter what the user agreed to in the UMP form.
+    private func requestTrackingAuthorizationIfNeeded() async {
+        guard ATTrackingManager.trackingAuthorizationStatus == .notDetermined else { return }
+        // iOS silently drops the prompt unless the app is foreground-active,
+        // and the status stays `.notDetermined` — so wait rather than burn it.
+        guard await waitUntilAppIsActive() else { return }
+        _ = await ATTrackingManager.requestTrackingAuthorization()
+    }
+
+    /// Waits briefly for the app to reach `.active`. Returns `false` if it
+    /// never does, leaving the prompt for a later launch.
+    private func waitUntilAppIsActive() async -> Bool {
+        for _ in 0..<25 {
+            if UIApplication.shared.applicationState == .active { return true }
+            try? await Task.sleep(for: .milliseconds(200))
+        }
+        return UIApplication.shared.applicationState == .active
+    }
+}

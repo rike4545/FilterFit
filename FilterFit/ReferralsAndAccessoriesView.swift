@@ -21,10 +21,17 @@ struct ReferralsAndAccessoriesView: View {
         ExternalLinkItem(title: "Amazon: Up to 27% OFF Portable Generator | Bluetti", url: ExternalLinks.bluettiAmazon, icon: "bolt.fill")
     ]
 
+    private let diyLinks = [
+        ExternalLinkItem(title: "TOPDON OBD2 Scanner Bluetooth", url: ExternalLinks.topdonObd2Scanner, icon: "wrench.and.screwdriver"),
+        ExternalLinkItem(title: "TOPDON BT200 Battery Tester", url: ExternalLinks.topdonBatteryTester, icon: "wrench.and.screwdriver"),
+        ExternalLinkItem(title: "JS3000 3000A Jump Starter", url: ExternalLinks.js3000JumpStarter, icon: "wrench.and.screwdriver")
+    ]
+
     var body: some View {
         List {
             linkSection("Referrals", items: referralLinks)
             linkSection("Accessories", items: accessoryLinks)
+            linkSection("DIY", items: diyLinks)
         }
         .navigationTitle("Referrals & Accessories")
         .navigationBarTitleDisplayMode(.inline)

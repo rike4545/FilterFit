@@ -7,6 +7,7 @@ struct CrossReferenceView: View {
 
     @State private var query: String = ""
     @State private var results: [PartCrossReference] = []
+    @State private var framMatches: [FramCoreEquivalent] = []
     @State private var hasSearched = false
 
     private var trimmedQuery: String {
@@ -16,7 +17,7 @@ struct CrossReferenceView: View {
     var body: some View {
         Form {
             Section("Part Number") {
-                TextField("e.g. 90915-YZZF2, PH7317, 51348", text: $query)
+                TextField("e.g. 90915-YZZF2, PH7317, COR9972ACC", text: $query)
                     .textInputAutocapitalization(.characters)
                     .autocorrectionDisabled()
                     .font(.system(.body, design: .monospaced))
@@ -31,7 +32,7 @@ struct CrossReferenceView: View {
             }
 
             if hasSearched {
-                if results.isEmpty {
+                if results.isEmpty && framMatches.isEmpty {
                     Section {
                         Text("No interchange match in our catalog for \"\(trimmedQuery)\". Use the official finders below to confirm an equivalent.")
                             .font(.dyslexic(.subheadline))
@@ -41,16 +42,39 @@ struct CrossReferenceView: View {
                     ForEach(results) { group in
                         Section(group.application) {
                             ForEach(group.parts) { part in
-                                HStack {
-                                    Text(part.brand)
-                                        .foregroundStyle(.secondary)
-                                    Spacer()
-                                    Text(part.partNumber)
-                                        .font(.body.monospaced())
-                                        .textSelection(.enabled)
-                                }
+                                partRow(part.brand, part.partNumber)
                             }
                         }
+                    }
+                }
+
+                // Listed after the verified interchange groups: this chart is a
+                // store notice, not a manufacturer catalog, so it ranks lower.
+                ForEach(framMatches) { row in
+                    Section("FRAM CORE Substitution") {
+                        partRow("FRAM CORE", row.framCore)
+                        partRow("Purolator ServiceTech", row.purolatorServiceTech)
+                        partRow("Service Champ (Walmart)", row.serviceChamp)
+
+                        if let note = row.note {
+                            Text(note)
+                                .font(.dyslexic(.caption))
+                                .foregroundStyle(.secondary)
+                        }
+
+                        Button {
+                            openURL(ExternalLinks.amazonSearch("Purolator \(row.purolatorServiceTech) oil filter"))
+                        } label: {
+                            Label("Search Amazon for \(row.purolatorServiceTech)", systemImage: "magnifyingglass")
+                        }
+                    }
+                }
+
+                if !framMatches.isEmpty {
+                    Section {
+                        Text("Source: a Walmart in-store notice listing out-of-stock FRAM CORE filters and their suggested replacements — not a manufacturer catalog. Confirm fitment before buying.")
+                            .font(.dyslexic(.caption))
+                            .foregroundStyle(.secondary)
                     }
                 }
 
@@ -81,7 +105,7 @@ struct CrossReferenceView: View {
                         Label("Search RockAuto for \"\(trimmedQuery)\"", systemImage: "magnifyingglass")
                     }
                     Button {
-                        openURL(ExternalLinks.sourceSearch(domain: "amazon.com", query: "\(trimmedQuery) oil filter"))
+                        openURL(ExternalLinks.amazonSearch("\(trimmedQuery) oil filter"))
                     } label: {
                         Label("Search Amazon for \"\(trimmedQuery)\"", systemImage: "magnifyingglass")
                     }
@@ -94,10 +118,25 @@ struct CrossReferenceView: View {
 
     private func search() {
         results = CrossReferenceCatalog.lookup(trimmedQuery)
+        framMatches = FramCoreCrossReference.matches(trimmedQuery)
         hasSearched = !trimmedQuery.isEmpty
     }
 
-    private func finderButton(_ title: String, _ url: URL) -> some View {
+    private func partRow(_ label: String, _ number: String) -> some View {
+        HStack {
+            Text(label)
+                .foregroundStyle(.secondary)
+            Spacer()
+            Text(number)
+                .font(.body.monospaced())
+                .textSelection(.enabled)
+        }
+    }
+
+    /// Takes a `LocalizedStringKey`, not a `String` — the `String` overload of
+    /// `Label` is verbatim, so these titles were never going through the strings
+    /// table no matter what was in it.
+    private func finderButton(_ title: LocalizedStringKey, _ url: URL) -> some View {
         Button {
             openURL(url)
         } label: {

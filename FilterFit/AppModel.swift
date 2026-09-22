@@ -56,6 +56,16 @@ final class AppModel {
             return mapped
         }
 
+        // Curated real-world engines for the make/model, with "Unspecified" kept
+        // as a final option for buyers who aren't sure which engine they have.
+        // Checked before the seeded demo rows below: `PartsCatalog.sample()` holds
+        // four placeholder vehicles with a single engine each, and letting those
+        // win meant a 2018 F-150 offered only "3.5 EcoBoost" instead of its five
+        // real engines — which also blocked any engine-aware filter match.
+        if let curated = EngineCatalog.engines(make: make, model: model, year: year), !curated.isEmpty {
+            return curated + ["Unspecified"]
+        }
+
         let seeded = Array(Set(catalog.vehicles.filter {
             $0.year == year && $0.make.caseInsensitiveCompare(make) == .orderedSame &&
             $0.model.caseInsensitiveCompare(model) == .orderedSame
@@ -63,12 +73,6 @@ final class AppModel {
         .sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
 
         if !seeded.isEmpty { return seeded }
-
-        // Curated real-world engines for the make/model, with "Unspecified" kept
-        // as a final option for buyers who aren't sure which engine they have.
-        if let curated = EngineCatalog.engines(make: make, model: model, year: year), !curated.isEmpty {
-            return curated + ["Unspecified"]
-        }
 
         return ["Unspecified"]
     }
@@ -111,19 +115,37 @@ final class AppModel {
     /// siblings of their base model. This groups them so the picker can present
     /// a base Model and then its Submodels. A base whose name is a space-delimited
     /// prefix of another entry "adopts" that entry as a submodel.
+    /// Memoized because `VehiclePickerView` reaches for this three times per body
+    /// evaluation (`baseModels`, then `submodels` twice) and re-evaluates on every
+    /// selection change, while the underlying model list only changes when the
+    /// year or make does.
+    @ObservationIgnored
+    private var groupedModelsCache: (key: [String], value: [(base: String, submodels: [String])])?
+
     func groupedModels(_ models: [String]) -> [(base: String, submodels: [String])] {
-        let sorted = Array(Set(models))
+        if let cache = groupedModelsCache, cache.key == models { return cache.value }
+        let grouped = Self.computeGroupedModels(models)
+        groupedModelsCache = (models, grouped)
+        return grouped
+    }
+
+    private static func computeGroupedModels(_ models: [String]) -> [(base: String, submodels: [String])] {
+        let unique = Set(models)
+        let sorted = unique
             .sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
 
-        // For a name, find the longest other entry that is a space-delimited prefix.
+        // The longest other entry that is a space-delimited prefix of `name`.
+        // Walking this name's own prefixes (longest first) against a set is
+        // O(words); comparing against every other entry was O(models), which on a
+        // 200-model make cost milliseconds on every keystroke.
         func parentBase(of name: String) -> String? {
-            var best: String?
-            for other in sorted where other != name {
-                if name.hasPrefix(other + " "), best == nil || other.count > best!.count {
-                    best = other
-                }
+            let words = name.split(separator: " ")
+            guard words.count > 1 else { return nil }
+            for cut in stride(from: words.count - 1, through: 1, by: -1) {
+                let candidate = words[0..<cut].joined(separator: " ")
+                if candidate != name, unique.contains(candidate) { return candidate }
             }
-            return best
+            return nil
         }
 
         var groups: [String: [String]] = [:]
@@ -174,6 +196,11 @@ final class AppModel {
         let isHighMileage = profile.currentMileage > 75_000
 
         var results: [FilterRecommendation] = []
+        // When the right filter depends on an engine we weren't told, ask for it
+        // instead of silently picking one of the candidates.
+        if let advisory = engineDisambiguation(for: vehicle, category: category) {
+            results.append(advisory)
+        }
         for brand in brands {
             // Purolator is resolved through the tiered catalog (Classic / ONE / BOSS / 20K),
             // which returns its own FilterRecommendation entries with cross-references.
@@ -211,7 +238,34 @@ final class AppModel {
                 merchants: merchants
             ))
         }
-        return results
+        return rankedResults(results)
+    }
+
+    /// Orders results so the screen answers the question immediately: brands the
+    /// catalog could actually resolve come first (OEM leads, since every other
+    /// number is cross-referenced from it, then by descending confidence), and
+    /// brands with no number sink to the bottom where the UI collapses them into
+    /// a single "other brands" section instead of a wall of dead cards.
+    private func rankedResults(_ results: [FilterRecommendation]) -> [FilterRecommendation] {
+        func rank(_ recommendation: FilterRecommendation) -> Int {
+            if recommendation.isAdvisory { return -1 }
+            guard recommendation.filterModel != nil else { return 100 }
+            if recommendation.brand == "OEM" { return 0 }
+            switch recommendation.confidence {
+            case .exact: return 1
+            case .likely: return 2
+            case .verify: return 3
+            }
+        }
+        // Sort on (rank, original index) so brands within a tier keep the
+        // curated order from `recommendedBrands` — Swift's sort isn't stable.
+        return results.enumerated()
+            .sorted { lhs, rhs in
+                let lhsRank = rank(lhs.element)
+                let rhsRank = rank(rhs.element)
+                return lhsRank == rhsRank ? lhs.offset < rhs.offset : lhsRank < rhsRank
+            }
+            .map(\.element)
     }
 
     private struct ResolvedModel {
@@ -256,6 +310,21 @@ final class AppModel {
             )
         }
 
+        // 1a-bis. The engine wasn't specified, but every engine this year/make/
+        //         model is known to offer takes the same filter — a 2019 Camry's
+        //         2.5L and 3.5L V6 share one cartridge. That is not a guess, so
+        //         answer it instead of deferring to the brand finder.
+        if category == .oilFilter,
+           let unambiguous = unambiguousOilGroup(for: vehicle),
+           let part = CrossReferenceCatalog.part(in: unambiguous.group, brand: brand) {
+            return ResolvedModel(
+                model: part,
+                oemReference: CrossReferenceCatalog.part(in: unambiguous.group, brand: "OEM") ?? oemNumber,
+                confidence: .likely,
+                note: "Covers these engines for this model: \(unambiguous.engines.joined(separator: ", ")). Confirm your engine and gasket diameter before installing."
+            )
+        }
+
         // 1b. Year-aware curated catalog (cabin air, engine air, wipers, …).
         if let entry = VehiclePartCatalog.entry(
             make: vehicle.make, model: vehicle.model, year: vehicle.year, category: category
@@ -284,20 +353,6 @@ final class AppModel {
                     note: entry.note ?? "Catalog cross-reference for this generation. Verify before buying."
                 )
             }
-        }
-
-        let make = vehicle.make.lowercased()
-        let model = vehicle.model.lowercased()
-        let brandKey = brand.lowercased()
-
-        // 2. Direct brand entry in the curated map.
-        if let direct = knownModelMap["\(make)|\(model)|\(category.rawValue)|\(brandKey)"] {
-            return ResolvedModel(
-                model: direct,
-                oemReference: oemNumber,
-                confidence: .exact,
-                note: "Catalog-confirmed for this make/model. Verify the year/engine variant."
-            )
         }
 
         // 3. OEM brand request.
@@ -338,14 +393,106 @@ final class AppModel {
     }
 
     private func knownOEMNumber(for vehicle: VehicleSpec, category: FilterCategory) -> String? {
+        if category == .oilFilter,
+           let unambiguous = unambiguousOilGroup(for: vehicle),
+           let oem = CrossReferenceCatalog.part(in: unambiguous.group, brand: "OEM") {
+            return oem
+        }
         if let oem = VehiclePartCatalog.entry(
             make: vehicle.make, model: vehicle.model, year: vehicle.year, category: category
         )?.oem {
             return oem
         }
-        let make = vehicle.make.lowercased()
-        let model = vehicle.model.lowercased()
-        return knownModelMap["\(make)|\(model)|\(category.rawValue)|oem"]
+        return nil
+    }
+
+    /// True when the engine field was left at the picker's default, so any
+    /// engine-keyed interchange match would be a guess.
+    private func isEngineUnknown(_ engine: String) -> Bool {
+        let normalized = engine.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        return normalized.isEmpty || normalized == "unspecified"
+    }
+
+    private func isEngineUnknown(_ vehicle: VehicleSpec) -> Bool {
+        isEngineUnknown(vehicle.engine)
+    }
+
+    /// When the engine is unknown, the engines this year/make/model is known to
+    /// offer may nonetheless all take the same filter. Returns that group plus
+    /// the engines it covers, or nil when they disagree (genuinely ambiguous) or
+    /// when there is nothing to go on.
+    private func unambiguousOilGroup(for vehicle: VehicleSpec) -> (group: PartCrossReference, engines: [String])? {
+        guard isEngineUnknown(vehicle) else { return nil }
+        let engines = engineOptions(year: vehicle.year, make: vehicle.make, model: vehicle.model)
+            .filter { !isEngineUnknown($0) }
+        guard engines.count > 1 else { return nil }
+
+        var matched: PartCrossReference?
+        var covered: [String] = []
+        for engine in engines {
+            guard let group = CrossReferenceCatalog.oilFitment(
+                make: vehicle.make, model: vehicle.model, engine: engine, year: vehicle.year
+            ) else { continue }
+            // Any disagreement means the engine genuinely decides the part.
+            if let matched, matched.id != group.id { return nil }
+            matched = group
+            covered.append(engine)
+        }
+        guard let matched, covered.count > 1 else { return nil }
+        return (matched, covered)
+    }
+
+    /// A 2019 Camry takes a cartridge or a spin-on depending on which engine it
+    /// has — physically different filters. When the engine is unknown, naming the
+    /// choice is far more useful (and honest) than picking one and calling it
+    /// exact.
+    ///
+    /// Candidates come from this exact year/make/model's own engine list rather
+    /// than from the interchange groups directly: groups are keyed by engine
+    /// family and ignore the model, so a Camry would otherwise be offered the
+    /// BMW B58/B48 groups (which legitimately include Toyota, for the GR Supra).
+    private func engineDisambiguation(for vehicle: VehicleSpec, category: FilterCategory) -> FilterRecommendation? {
+        guard category == .oilFilter, isEngineUnknown(vehicle) else { return nil }
+
+        let engines = engineOptions(year: vehicle.year, make: vehicle.make, model: vehicle.model)
+            .filter { !isEngineUnknown($0) }
+        guard engines.count > 1 else { return nil }
+
+        // Group the engines by the filter they resolve to. If they all take the
+        // same part there is nothing to disambiguate — answer normally instead.
+        var enginesByPart: [String: [String]] = [:]
+        var partOrder: [String] = []
+        var applicationForPart: [String: String] = [:]
+        for engine in engines {
+            guard let group = CrossReferenceCatalog.oilFitment(
+                make: vehicle.make, model: vehicle.model, engine: engine, year: vehicle.year
+            ) else { continue }
+            let part = CrossReferenceCatalog.part(in: group, brand: "OEM") ?? group.application
+            if enginesByPart[part] == nil {
+                partOrder.append(part)
+                applicationForPart[part] = group.application
+            }
+            enginesByPart[part, default: []].append(engine)
+        }
+        guard partOrder.count > 1 else { return nil }
+
+        let options = partOrder.map { part -> String in
+            "• \(enginesByPart[part, default: []].joined(separator: ", ")) — OEM \(part)"
+        }
+        let intro = String.localized(
+            "results.engine.needed.body",
+            defaultValue: "This vehicle takes a different oil filter depending on its engine. Set the engine on the vehicle to get the exact part:"
+        )
+        return FilterRecommendation(
+            id: "\(vehicle.id)|\(category.rawValue)|engine-needed",
+            brand: String.localized("results.engine.needed.title", defaultValue: "Which engine?"),
+            filterModel: nil,
+            oemReference: nil,
+            confidence: .verify,
+            note: intro + "\n\n" + options.joined(separator: "\n"),
+            merchants: [],
+            isAdvisory: true
+        )
     }
 
     private func electricNotApplicable(for vehicle: VehicleSpec, category: FilterCategory) -> FilterRecommendation {
@@ -363,7 +510,7 @@ final class AppModel {
     private func recommendedBrands(for category: FilterCategory) -> [String] {
         switch category {
         case .oilFilter:
-            return ["OEM", "Mobil 1", "Purolator", "FRAM", "WIX", "K&N", "AMSOIL", "NAPA", "Pennzoil", "STP"]
+            return ["OEM", "Mobil 1", "Purolator", "FRAM", "WIX", "K&N", "ACDelco", "AMSOIL", "NAPA", "Pennzoil", "STP"]
         case .engineAirFilter:
             return ["OEM", "FRAM", "WIX", "Purolator", "K&N", "Baldwin", "Luber-finer"]
         case .cabinAirFilter:
@@ -380,7 +527,7 @@ final class AppModel {
     private func oemCrossReferenceModel(forBrand brand: String, oemModel: String) -> String? {
         let brandKey = brand.lowercased()
         let oemKey = oemModel.uppercased()
-        let map = oemCrossReferenceMap[oemKey] ?? [:]
+        let map = Self.oemCrossReferenceMap[oemKey] ?? [:]
         if brandKey.contains("mobil") { return map["mobil"] }
         if brandKey.contains("purolator") { return map["purolator"] }
         if brandKey.contains("fram") { return map["fram"] }
@@ -417,18 +564,7 @@ final class AppModel {
         return nil
     }
 
-    private var knownModelMap: [String: String] {
-        [
-            "toyota|camry|oilFilter|oem": "90915-YZZF2",
-            "toyota|camry|oilFilter|wix": "51348",
-            "toyota|camry|oilFilter|mobil 1": "M1-110A",
-            "honda|accord|oilFilter|oem": "15400-PLM-A02",
-            "ford|f-150|oilFilter|oem": "FL-500S"
-        ]
-    }
-
-    private var oemCrossReferenceMap: [String: [String: String]] {
-        [
+    private static let oemCrossReferenceMap: [String: [String: String]] = [
             // Toyota / Honda small spin-on (1.8–2.5L four-cylinder)
             "90915-YZZF2": [
                 "mobil": "M1-110A",
@@ -446,8 +582,47 @@ final class AppModel {
             "FL-500S": [
                 "mobil": "M1-212A",
                 "wix": "51372"
-            ]
         ]
+    ]
+
+    /// The phrase a retailer search should actually run for one result card: the
+    /// exact part number plus the filter type when the catalog resolved one,
+    /// otherwise the vehicle plus the filter type. Returns nil only when there is
+    /// neither — the caller then falls back to a generic destination.
+    private func partSearchQuery(partNumber: String?, category: FilterCategory, vehicle: VehicleSpec?) -> String? {
+        // Wiper "part numbers" are blade lengths (26" / 18"), not SKUs, so they
+        // search terribly on their own — fall through to the vehicle query.
+        if category != .wiperBlades,
+           let raw = partNumber?.trimmingCharacters(in: .whitespacesAndNewlines), !raw.isEmpty {
+            let sku = ExternalLinks.primaryPartNumber(raw)
+            if !sku.isEmpty { return "\(sku) \(category.searchTerm)" }
+        }
+        guard let vehicle else { return nil }
+        return "\(vehicle.year) \(vehicle.make) \(vehicle.model) \(category.searchTerm)"
+    }
+
+    /// The Amazon destination for one result card, in descending order of
+    /// usefulness: the curated product page for that exact part, a tagged search
+    /// for the part number, then a tagged search for the vehicle and filter type.
+    /// The generic referral page is no longer reachable from a result — a button
+    /// that reads "Buy PH6607" has to land on PH6607.
+    private func amazonBuyURL(partNumber: String?, category: FilterCategory, vehicle: VehicleSpec?) -> URL {
+        if let direct = ExternalLinks.amazonProductLink(forPartNumber: partNumber) {
+            return direct
+        }
+        guard let query = partSearchQuery(partNumber: partNumber, category: category, vehicle: vehicle) else {
+            return ExternalLinks.amazonReferralBase
+        }
+        return ExternalLinks.amazonSearch(query)
+    }
+
+    /// The eBay equivalent: a campaign-tagged eBay search for the same phrase.
+    /// There are no curated eBay product pages, so this is the only rung.
+    private func ebayBuyURL(partNumber: String?, category: FilterCategory, vehicle: VehicleSpec?) -> URL {
+        guard let query = partSearchQuery(partNumber: partNumber, category: category, vehicle: vehicle) else {
+            return ExternalLinks.ebayCoupon
+        }
+        return ExternalLinks.ebaySearch(query)
     }
 
     private func merchantLinksForRecommendation(query: String, category: FilterCategory, brand: String, vehicle: VehicleSpec? = nil, partNumber: String? = nil, oemReference: String? = nil) -> [MerchantOffer] {
@@ -475,8 +650,9 @@ final class AppModel {
             links.append(finder)
         }
 
-        // Direct product link for exact known part numbers, else the referral base.
-        let amazonURL = ExternalLinks.amazonProductLink(forPartNumber: partNumber) ?? ExternalLinks.amazonReferralBase
+        // Curated product page when we have one, else a tagged search for the
+        // exact part — never the generic landing page.
+        let amazonURL = amazonBuyURL(partNumber: partNumber, category: category, vehicle: vehicle)
 
         links += [
             MerchantOffer(
@@ -490,7 +666,7 @@ final class AppModel {
                 id: "ebay",
                 merchant: "eBay",
                 subtitle: "Affiliate",
-                url: ExternalLinks.sourceSearch(domain: "ebay.com", query: query),
+                url: ebayBuyURL(partNumber: partNumber, category: category, vehicle: vehicle),
                 isAffiliate: true
             ),
             MerchantOffer(
@@ -608,6 +784,9 @@ final class AppModel {
         if b.contains("luber") {
             return MerchantOffer(id: "luberfiner-finder", merchant: "Luber-finer", subtitle: "Heavy-duty filter catalog", url: ExternalLinks.luberFinerFilters, isAffiliate: false)
         }
+        if b.contains("acdelco") || b.contains("ac delco") {
+            return MerchantOffer(id: "acdelco-finder", merchant: "GM / ACDelco Parts", subtitle: "Genuine ACDelco filters", url: ExternalLinks.gmGenuineParts, isAffiliate: false)
+        }
         return nil
     }
 
@@ -633,14 +812,14 @@ final class AppModel {
                 id: "amazon-affiliate",
                 merchant: "Amazon",
                 subtitle: "Affiliate link",
-                url: ExternalLinks.amazonReferralBase,
+                url: ExternalLinks.amazonSearch(query),
                 isAffiliate: true
             ),
             MerchantOffer(
                 id: "ebay",
                 merchant: "eBay",
                 subtitle: "Deals and listings for this vehicle",
-                url: ExternalLinks.sourceSearch(domain: "ebay.com", query: query),
+                url: ExternalLinks.ebaySearch(query),
                 isAffiliate: true
             ),
             MerchantOffer(
@@ -852,7 +1031,9 @@ final class AppModel {
                 id: "amazon-affiliate-cabin",
                 title: "Amazon (Affiliate)",
                 subtitle: "Primary shopping path via your affiliate link",
-                url: ExternalLinks.amazonReferralBase
+                url: ExternalLinks.amazonSearch(
+                    "\(vehicle.year) \(vehicle.make) \(vehicle.model) \(FilterCategory.cabinAirFilter.searchTerm)"
+                )
             ),
             LiveLookupSource(
                 id: "ecogard-cabin",

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- This manifest covers FilterFit's own code only; each bundled SDK ships
+	     its own. FilterFit never reads the IDFA or any other tracking
+	     identifier itself — it presents the ATT prompt and hands the result to
+	     the Google Mobile Ads SDK, whose manifest declares the DeviceID
+	     collection and tracking that follows from it.
+
+	     The tracking-domains key is deliberately absent rather than empty:
+	     Apple rejects a true tracking flag with no domains listed
+	     (ITMS-91064), and listing AdMob's ad-serving hosts would have iOS
+	     block them outright whenever ATT is denied — killing the
+	     non-personalized ads that are still served to those users. The Google
+	     Mobile Ads SDK declares no tracking domains for the same reason. -->
+	<key>NSPrivacyTracking</key>
+	<false/>
+
+	<key>NSPrivacyCollectedDataTypes</key>
+	<array>
+		<!-- Firebase Analytics events (screen/lookup usage). -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeProductInteraction</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAnalytics</string>
+			</array>
+		</dict>
+
+		<!-- Free-text note the user can attach to a "Report an Issue" report,
+		     sent with the filter_issue_reported event so catalog errors can be
+		     corrected. -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeOtherUserContent</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+	</array>
+
+	<key>NSPrivacyAccessedAPITypes</key>
+	<array>
+		<!-- Garage, recents, service log and appearance preferences are stored
+		     in UserDefaults and read back only by this app. -->
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>CA92.1</string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

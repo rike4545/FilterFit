@@ -248,3 +248,52 @@
 
 "Oil Changed" = "Oil Changed";
 "Log Oil Change" = "Log Oil Change";
+
+"Cancel" = "Cancel";
+"Submit" = "Submit";
+"Report an Issue" = "Report an Issue";
+"What's wrong?" = "What's wrong?";
+"Details (optional)" = "Details (optional)";
+"This Fit" = "This Fit";
+"Thanks!" = "Thanks!";
+"Report Issue" = "Report Issue";
+"What did you find instead?" = "What did you find instead?";
+"Reports help improve FilterFit's catalog for everyone. No account or personal info is attached." = "Reports help improve FilterFit's catalog for everyone. No account or personal info is attached.";
+"report.reason.wrong_part_number" = "Wrong part number";
+"report.reason.does_not_fit" = "Doesn't fit my vehicle";
+"report.reason.missing_filter" = "No filter listed for my vehicle";
+"report.reason.other" = "Other issue";
+
+/* Results screen: collapsed brands + coverage summary */
+"Other brands" = "Other brands";
+"No confirmed number for this vehicle yet — check the brand's official finder." = "No confirmed number for this vehicle yet — check the brand's official finder.";
+"results.coverage" = "%1$d of %2$d brands have a confirmed part number.";
+"results.coverage.none" = "No confirmed part numbers for this vehicle yet — use the official finders below.";
+
+/* Results: engine disambiguation */
+"results.engine.needed.title" = "Which engine?";
+"results.engine.needed.body" = "This vehicle takes a different oil filter depending on its engine. Set the engine on the vehicle to get the exact part:";
+
+/* Cross-Reference screen */
+"Part Number" = "Part Number";
+"e.g. 90915-YZZF2, PH7317, COR9972ACC" = "e.g. 90915-YZZF2, PH7317, COR9972ACC";
+"Find Cross-References" = "Find Cross-References";
+"No interchange match in our catalog for \"%@\". Use the official finders below to confirm an equivalent." = "No interchange match in our catalog for \"%@\". Use the official finders below to confirm an equivalent.";
+"FRAM CORE Substitution" = "FRAM CORE Substitution";
+"Source: a Walmart in-store notice listing out-of-stock FRAM CORE filters and their suggested replacements — not a manufacturer catalog. Confirm fitment before buying." = "Source: a Walmart in-store notice listing out-of-stock FRAM CORE filters and their suggested replacements — not a manufacturer catalog. Confirm fitment before buying.";
+"Search Amazon for %@" = "Search Amazon for %@";
+"Verify & Buy" = "Verify & Buy";
+"Cross-references are a starting point — always confirm fitment with the official finder before buying." = "Cross-references are a starting point — always confirm fitment with the official finder before buying.";
+"Full cross-reference database" = "Full cross-reference database";
+"WIX Filter Finder" = "WIX Filter Finder";
+"FRAM Parts Search" = "FRAM Parts Search";
+"Purolator Part Finder" = "Purolator Part Finder";
+"K&N Filter Finder" = "K&N Filter Finder";
+"AMSOIL Master Cross-Reference" = "AMSOIL Master Cross-Reference";
+"NAPA Filter Lookup" = "NAPA Filter Lookup";
+"Baldwin Filter Finder" = "Baldwin Filter Finder";
+"Luber-finer Catalog" = "Luber-finer Catalog";
+"Champion Labs Part Search" = "Champion Labs Part Search";
+"Search RockAuto for \"%@\"" = "Search RockAuto for \"%@\"";
+"Search Amazon for \"%@\"" = "Search Amazon for \"%@\"";
+"Cross-Reference" = "Cross-Reference";

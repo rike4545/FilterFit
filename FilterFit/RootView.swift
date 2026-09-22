@@ -45,5 +45,17 @@ struct RootView: View {
                 hasCompletedOnboarding = true
             }
         }
+        .onChange(of: dyslexiaFriendly) {
+            // The font cache holds the previous preference; drop it so the whole
+            // tree re-renders with the other typeface.
+            DyslexicFontPreference.refresh()
+        }
+        .task(id: hasCompletedOnboarding) {
+            // Gather ad consent and start the SDK only once onboarding is out
+            // of the way, so the consent form never fights the cover sheet.
+            if hasCompletedOnboarding {
+                AdsManager.shared.configureIfNeeded()
+            }
+        }
     }
 }

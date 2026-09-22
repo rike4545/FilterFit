@@ -93,13 +93,18 @@ enum CrossReferenceCatalog {
             years: 2001...2031
         ),
         PartCrossReference(
+            // WIX 57502 (57502XP synthetic tier) is confirmed for FL-500S — dedicated
+            // f150ecoboost.net/BobIsTheOilGuy comparison threads name it specifically
+            // for the EcoBoost application. The previous "51372" here was wrong: that
+            // number crosses to FL-820-S (the older Triton/Ti-VCT filter below), per
+            // matching finditparts and engineoiljournal.com Motorcraft cross-ref charts.
             application: "Ford / Lincoln 2.7L–3.5L EcoBoost & 5.0L Coyote (F-150, Mustang GT, Expedition, Navigator)",
             category: .oilFilter,
             parts: [
                 CrossRefPart(brand: "OEM (Motorcraft)", partNumber: "FL-500S"),
                 CrossRefPart(brand: "Mobil 1", partNumber: "M1-212A"),
                 CrossRefPart(brand: "FRAM", partNumber: "XG10575"),
-                CrossRefPart(brand: "WIX", partNumber: "51372")
+                CrossRefPart(brand: "WIX", partNumber: "57502")
                 // Purolator omitted: prior PL14610 was the Honda number (incorrect for
                 // FL-500S). Defer to the Purolator finder until verified.
             ],
@@ -107,6 +112,36 @@ enum CrossReferenceCatalog {
             engineIncludes: ["2.7l", "3.5l", "5.0l", "coyote", "powerboost"],
             engineExcludes: ["1.0l", "1.5l", "2.0l", "2.3l", "3.0l"],
             years: 2011...2031
+        ),
+        PartCrossReference(
+            // Naturally-aspirated Ford V6/V8s that predate or sit alongside EcoBoost:
+            // 3.3L Ti-VCT (2018+ base F-150), 3.7L Cyclone (2011-2014 F-150/Mustang),
+            // the long-running 4.6L/5.4L Triton modular V8s, and the older (pre-2010)
+            // "3.0L V6 (Duratec)" base engine on the 2001-2012 Escape. All share the
+            // FL-820-S filter — confirmed via finditparts.com and engineoiljournal.com
+            // Motorcraft cross-ref charts, plus matching Ford-Trucks/Ranger-Forums/
+            // BobIsTheOilGuy threads on the Mobil 1 equivalent; the Escape 3.0L is
+            // confirmed separately via Mobil's own fitment tool (2005 Escape 3.0L V6
+            // -> M1-210A, distinct from the newer 2010+ Fusion 3.0L V6, which uses
+            // the FL-500S group instead — same displacement, different-generation
+            // engine/filter, so matched here only via the exact "(Duratec)"-suffixed
+            // engine string to avoid conflating the two). Supercharged/DOHC
+            // performance variants (Cobra, GT500, Voodoo) are excluded — not
+            // confirmed to share this filter.
+            application: "Ford / Lincoln 3.3L Ti-VCT & 3.7L Cyclone V6, 4.6L/5.4L Triton V8, 3.0L Duratec V6 (F-150, Mustang, Expedition, Explorer, Escape — non-turbo)",
+            category: .oilFilter,
+            parts: [
+                CrossRefPart(brand: "OEM (Motorcraft)", partNumber: "FL-820-S"),
+                CrossRefPart(brand: "Mobil 1", partNumber: "M1-210A"),
+                CrossRefPart(brand: "FRAM", partNumber: "PH2"),
+                CrossRefPart(brand: "WIX", partNumber: "51372")
+                // Purolator omitted: engineoiljournal.com lists L10241 but it wasn't
+                // cross-checked against a second source. Defer to the Purolator finder.
+            ],
+            makes: ["ford", "lincoln"],
+            engineIncludes: ["3.3l", "3.7l", "4.6l", "5.4l", "3.0l v6 (duratec)"],
+            engineExcludes: ["ecoboost", "coyote", "powerboost", "power stroke", "supercharged", "gt500", "cobra", "voodoo", "dohc"],
+            years: 1994...2031
         ),
         PartCrossReference(
             application: "Chrysler / Jeep / Dodge / Ram 3.2L–3.6L Pentastar V6 cartridge",
@@ -137,6 +172,25 @@ enum CrossReferenceCatalog {
             // Exclude the Gen IV 6.2 Camaro SS (PF48, not PF63); the 2016+ LT1 stays.
             engineExcludes: ["diesel", "duramax", "(ss)"],
             years: 2014...2031
+        ),
+        PartCrossReference(
+            // GM Gen III LS1 5.7L V8 (Camaro Z28/SS, Firebird Formula/Trans Am,
+            // 1998-2002 F-body). Short PF44 filter — confirmed across ls1.com,
+            // firebirdnation.com, mifbody.com forum threads and matching
+            // finditparts.com / oilfilter-crossreference.com cross-ref charts.
+            // ACDelco later superseded PF44 with PF46 (same filter, new part number).
+            application: "GM Gen III LS1 5.7L V8 (Camaro Z28/SS, Firebird Formula/Trans Am)",
+            category: .oilFilter,
+            parts: [
+                CrossRefPart(brand: "OEM (ACDelco)", partNumber: "PF44"),
+                CrossRefPart(brand: "Mobil 1", partNumber: "M1-107"),
+                CrossRefPart(brand: "FRAM", partNumber: "PH3506"),
+                CrossRefPart(brand: "WIX", partNumber: "51042"),
+                CrossRefPart(brand: "Purolator", partNumber: "L14006")
+            ],
+            makes: ["chevrolet", "pontiac"],
+            engineIncludes: ["ls1"],
+            years: 1998...2002
         ),
         PartCrossReference(
             // FB/FA boxer spin-on. WIX/NAPA Gold is the only aftermarket filter
@@ -239,6 +293,78 @@ enum CrossReferenceCatalog {
             engineIncludes: ["ecoboost"],
             engineExcludes: ["2.7l", "3.5l", "coyote", "powerboost", "v6", "v8"],
             years: 2013...2031
+        ),
+        PartCrossReference(
+            // Ford 2.5L Duratec I4 (non-turbo) — the base/naturally-aspirated engine
+            // on 2010-2019 Escape/Fusion (and the engine the vehicle picker
+            // auto-selects first for any Escape trim, since it's the first entry in
+            // that era's engine list). OEM/FRAM/WIX confirmed via matching
+            // finditparts.com and oilfilter-crossreference.com Motorcraft cross-ref
+            // pages. Mobil 1 confirmed directly from Mobil's own vehicle-fitment
+            // tool (mobil.com), and it's remarkably stable: 2010 Escape 2.5L (base,
+            // engine code "(7)"), 2017 Escape 2.5L (base), and 2022 Escape 2.5L
+            // Hybrid (redesigned platform, engine code "(Z)") all return the
+            // identical M1-102A — so hybrid/plug-in variants are included here too
+            // rather than deferred. Third-party cross-ref sites gave three
+            // conflicting numbers (M1-102, M1-209, M1-211) that Mobil's own tool
+            // supersedes. `oilFitment` doesn't filter by model, so this also covers
+            // Fusion's shared 2.5L/2.5L Hybrid (2010-2012).
+            application: "Ford 2.5L Duratec I4, incl. Hybrid/Plug-in Hybrid (Escape/Fusion 2008–2031)",
+            category: .oilFilter,
+            parts: [
+                CrossRefPart(brand: "OEM (Motorcraft)", partNumber: "FL-400-S"),
+                CrossRefPart(brand: "Mobil 1", partNumber: "M1-102A"),
+                CrossRefPart(brand: "FRAM", partNumber: "PH3600"),
+                CrossRefPart(brand: "WIX", partNumber: "51516")
+            ],
+            makes: ["ford"],
+            engineIncludes: ["2.5l"],
+            engineExcludes: ["ecoboost", "turbo"],
+            years: 2008...2031
+        ),
+        PartCrossReference(
+            // Ford 2.0L Duratec/Ti-VCT I4 (non-turbo), including the Fusion Hybrid/
+            // Plug-in Hybrid — the base engine on the 2008-2018 Focus. Same physical
+            // filter family as the small-EcoBoost group below (OEM/FRAM/WIX numbers
+            // match exactly) — confirmed separately via Ford's own OEM parts listing
+            // (ford.oempartsonline.com FL-910S fits Focus) and Mobil's fitment tool
+            // (2015 Focus 2.0L -> M1-102A, matching the user-supplied oilfilter-
+            // crossreference.com M1-102A fitment chart which lists Focus L4 2.0
+            // 2012-2018). The Fusion Hybrid's "2.0L Hybrid" (same engine code "(U)"
+            // for both FHEV and PHEV per Mobil's tool) returns the same M1-102A as
+            // the Escape 2.5L Hybrid above, so it's included rather than excluded.
+            application: "Ford 2.0L Duratec/Ti-VCT I4 non-turbo, incl. Fusion Hybrid (Focus 2008–2018, Fusion Hybrid 2013–2020)",
+            category: .oilFilter,
+            parts: [
+                CrossRefPart(brand: "OEM (Motorcraft)", partNumber: "FL-910S"),
+                CrossRefPart(brand: "Mobil 1", partNumber: "M1-102A"),
+                CrossRefPart(brand: "FRAM", partNumber: "PH3614"),
+                CrossRefPart(brand: "WIX", partNumber: "51348")
+            ],
+            makes: ["ford"],
+            engineIncludes: ["2.0l"],
+            engineExcludes: ["ecoboost", "turbo"],
+            years: 2008...2020
+        ),
+        PartCrossReference(
+            // Ford 3.0L Duratec V6 (non-turbo, plain "3.0L V6" — not the older
+            // "(Duratec)"-labeled 2001-2012 Escape 3.0L, which uses the FL-820-S
+            // group below instead) — the base engine on 2010-2012 Fusion. Confirmed
+            // directly from Mobil's own vehicle-fitment tool (2011 Fusion 3.0L V6
+            // -> M1-212A), the same Mobil number as the FL-500S EcoBoost/Coyote
+            // group, so this reuses that group's already-verified OEM/FRAM/WIX.
+            application: "Ford 3.0L Duratec V6 non-turbo (Fusion 2010–2012 base)",
+            category: .oilFilter,
+            parts: [
+                CrossRefPart(brand: "OEM (Motorcraft)", partNumber: "FL-500S"),
+                CrossRefPart(brand: "Mobil 1", partNumber: "M1-212A"),
+                CrossRefPart(brand: "FRAM", partNumber: "XG10575"),
+                CrossRefPart(brand: "WIX", partNumber: "57502")
+            ],
+            makes: ["ford"],
+            engineIncludes: ["3.0l"],
+            engineExcludes: ["duratec", "hybrid", "ecoboost", "diesel"],
+            years: 2010...2012
         ),
         PartCrossReference(
             // GM Ecotec turbo (1.4/1.5/2.0L). OEM only. The 1.2/1.3L turbo I3 uses a

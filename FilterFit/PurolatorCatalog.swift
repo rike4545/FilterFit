@@ -361,8 +361,11 @@ struct PurolatorPartResolver {
 
         // 3. Amazon (affiliate) — skip for 20K since it's Walmart-exclusive
         if tier != .twentyK {
+            // Previously a DuckDuckGo `site:amazon.com` search: it dropped the
+            // user on a search engine rather than Amazon, and carried no
+            // associate tag, so these taps earned nothing.
             let amazonURL = partNumber.map {
-                ExternalLinks.sourceSearch(domain: "amazon.com", query: "Purolator \($0)")
+                ExternalLinks.amazonSearch("Purolator \(ExternalLinks.primaryPartNumber($0))")
             } ?? ExternalLinks.amazonReferralBase
             offers.append(MerchantOffer(
                 id: "amazon-purolator-\(tier.rawValue)",
