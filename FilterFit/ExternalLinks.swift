@@ -25,8 +25,16 @@ enum ExternalLinks {
         case .engineAirFilter:  return premiumGuardEngineAirFilters
         case .cabinAirFilter:   return premiumGuardCabinAirFilters
         case .wiperBlades:      return premiumGuardCatalog
+        case .tires:            return premiumGuardCatalog
         }
     }
+
+    // Tires. NTB is a CJ Affiliate partner, so the click URL carries the
+    // publisher and offer ids and must be used verbatim — rewriting or adding
+    // query parameters breaks attribution. The 1x1 impression pixel that ships
+    // alongside it is a web-page mechanism with nothing to do in a native app,
+    // so it is deliberately not reproduced here.
+    static let ntbTires = URL(string: "https://www.kqzyfj.com/click-101570046-15764591")!
 
     // Advertisement link (opens in Safari)
     static let ebayCoupon = URL(string: "https://www.ebay.com/e/p&a/p-a-coupon-021126?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339142307&toolid=20014&customid=&mkevt=1")!

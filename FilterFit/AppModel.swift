@@ -293,6 +293,19 @@ final class AppModel {
                     note: entry.note ?? "Standard blade lengths for this generation. Confirm the rear wiper and clip/arm type before buying."
                 )
             }
+            if category == .tires, let tire = entry.tire {
+                var lines = ["Factory sizes for this generation."]
+                if let note = entry.note { lines.append(note) }
+                lines.append(placardAdvice)
+                return ResolvedModel(
+                    model: tire.display,
+                    oemReference: nil,
+                    // Never better than "likely": the size follows the wheel,
+                    // and only the car itself says which wheel it has.
+                    confidence: .likely,
+                    note: lines.joined(separator: "\n")
+                )
+            }
             if brand == "OEM", let oem = entry.oem {
                 return ResolvedModel(
                     model: oem,
@@ -355,6 +368,14 @@ final class AppModel {
         }
 
         // 5. No confident number — defer to the official finder instead of guessing.
+        if category == .tires {
+            return ResolvedModel(
+                model: nil,
+                oemReference: nil,
+                confidence: .verify,
+                note: "No factory size on file for this vehicle yet. \(placardAdvice)"
+            )
+        }
         return ResolvedModel(
             model: nil,
             oemReference: oemNumber,
@@ -363,6 +384,12 @@ final class AppModel {
                 ? "No confirmed \(brand) number yet. Use the official finder below to confirm fitment."
                 : "Cross-reference \(brand) against OEM \(oemNumber ?? "") on the official finder below."
         )
+    }
+
+    /// The only authority for tire size and pressure, and the answer the app
+    /// can always give even with no data on file.
+    private var placardAdvice: String {
+        "Check the placard on the driver's door jamb — it lists the exact size your car left the factory with, and the pressures those sizes are rated at."
     }
 
     private func knownOEMNumber(for vehicle: VehicleSpec, category: FilterCategory) -> String? {
@@ -421,6 +448,11 @@ final class AppModel {
             return ["OEM", "EcoGard", "FRAM", "Bosch", "Purolator", "WIX", "STP", "Premium Guard"]
         case .wiperBlades:
             return ["Bosch", "Rain-X", "Trico", "PIAA", "Michelin"]
+        case .tires:
+            // Sizes come from the vehicle, not the brand, so every card shows
+            // the same fitment and differs only in where it sends you. Ordered
+            // by how widely each brand is stocked for mainstream fitments.
+            return ["Michelin", "Goodyear", "Bridgestone", "Continental", "Cooper"]
         }
     }
 
@@ -509,6 +541,12 @@ final class AppModel {
 
     private func merchantLinksForRecommendation(query: String, category: FilterCategory, brand: String, vehicle: VehicleSpec? = nil) -> [MerchantOffer] {
         var links: [MerchantOffer] = []
+
+        // Tires are bought fitted, so the useful links are installers rather
+        // than the parts retailers the filter categories use.
+        if category == .tires {
+            return tireMerchantLinks(query: query, brand: brand, vehicle: vehicle)
+        }
 
         if category == .oilFilter {
             let loweredBrand = brand.lowercased()
@@ -608,6 +646,51 @@ final class AppModel {
         }
 
         return links
+    }
+
+    /// Where to buy tires, installers first. NTB leads because it is the
+    /// affiliate partner and it fits what it sells; the rest are there so the
+    /// reader can price the same size elsewhere.
+    private func tireMerchantLinks(query: String, brand: String, vehicle: VehicleSpec?) -> [MerchantOffer] {
+        let vehicleQuery = vehicle.map { "\($0.year) \($0.make) \($0.model) tires \(brand)" } ?? query
+
+        return [
+            MerchantOffer(
+                id: "ntb-tires",
+                merchant: "NTB",
+                subtitle: "Brand-name tires at the guaranteed lowest price, fitted",
+                url: ExternalLinks.ntbTires,
+                isAffiliate: true
+            ),
+            MerchantOffer(
+                id: "tire-rack",
+                merchant: "Tire Rack",
+                subtitle: "Specs, test data and reviews by size",
+                url: ExternalLinks.sourceSearch(domain: "tirerack.com", query: vehicleQuery),
+                isAffiliate: false
+            ),
+            MerchantOffer(
+                id: "discount-tire",
+                merchant: "Discount Tire",
+                subtitle: "Fitting and rotation included",
+                url: ExternalLinks.sourceSearch(domain: "discounttire.com", query: vehicleQuery),
+                isAffiliate: false
+            ),
+            MerchantOffer(
+                id: "costco-tires",
+                merchant: "Costco",
+                subtitle: "Members — install and lifetime balance",
+                url: ExternalLinks.sourceSearch(domain: "costco.com", query: vehicleQuery),
+                isAffiliate: false
+            ),
+            MerchantOffer(
+                id: "walmart-tires",
+                merchant: "Walmart",
+                subtitle: "Budget fitting",
+                url: ExternalLinks.sourceSearch(domain: "walmart.com", query: vehicleQuery),
+                isAffiliate: false
+            )
+        ]
     }
 
     private func mobilRecommendationURL(for vehicle: VehicleSpec) -> URL? {
@@ -1113,15 +1196,19 @@ final class AppModel {
         return ClimateRecommendation(summary: summary, actionItems: actions)
     }
 
+    /// Picks the most part-number-shaped token out of recognised package text.
+    ///
+    /// This is a heuristic and is named honestly as one: it takes the first
+    /// token with letters and digits in a plausible shape, which on a real box
+    /// also describes lot codes and thread sizes. `PartScanIntelligence` prefers
+    /// the on-device reader precisely because this cannot tell them apart.
     func extractPartNumber(from recognizedText: String) -> String? {
         let upper = recognizedText.uppercased()
-        let pattern = #"\b[A-Z]{1,4}[- ]?[A-Z0-9]{2,8}\b"#
-        guard let regex = try? NSRegularExpression(pattern: pattern) else { return nil }
-        let nsText = upper as NSString
-        let matches = regex.matches(in: upper, range: NSRange(location: 0, length: nsText.length))
-        for match in matches {
-            let token = nsText.substring(with: match.range).replacingOccurrences(of: " ", with: "-")
-            if token.count >= 4 && token.rangeOfCharacter(from: .decimalDigits) != nil {
+        let tokenPattern = /\b[A-Z]{1,4}[- ]?[A-Z0-9]{2,8}\b/
+
+        for match in upper.matches(of: tokenPattern) {
+            let token = String(match.output).replacingOccurrences(of: " ", with: "-")
+            if token.count >= 4, token.contains(where: \.isNumber) {
                 return token
             }
         }

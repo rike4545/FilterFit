@@ -5,6 +5,7 @@ enum FilterCategory: String, CaseIterable, Identifiable, Codable {
     case engineAirFilter
     case cabinAirFilter
     case wiperBlades
+    case tires
 
     var id: String { rawValue }
 
@@ -14,6 +15,7 @@ enum FilterCategory: String, CaseIterable, Identifiable, Codable {
         case .engineAirFilter: return "Engine Air Filter"
         case .cabinAirFilter: return "Cabin Air Filter"
         case .wiperBlades: return "Wiper Blades"
+        case .tires: return "Tires"
         }
     }
 
@@ -23,6 +25,10 @@ enum FilterCategory: String, CaseIterable, Identifiable, Codable {
         case .engineAirFilter: return "wind"
         case .cabinAirFilter: return "aqi.low"
         case .wiperBlades: return "windshield.front.and.wiper"
+        // SF Symbols 4 (iOS 16) onwards. If this ever renders blank, check the
+        // name in the SF Symbols app — a missing symbol draws nothing rather
+        // than failing loudly.
+        case .tires: return "tirepressure"
         }
     }
 
@@ -32,6 +38,28 @@ enum FilterCategory: String, CaseIterable, Identifiable, Codable {
         case .engineAirFilter: return "engine air filter"
         case .cabinAirFilter: return "cabin air filter"
         case .wiperBlades: return "wiper blades"
+        case .tires: return "tires"
+        }
+    }
+
+    /// True for the categories identified by a manufacturer part number.
+    ///
+    /// Wipers and tires are sized rather than part-numbered, so the filter
+    /// brand catalogs — which exist to resolve and cross-reference numbers —
+    /// have nothing to contribute and sit these out.
+    var isPartNumbered: Bool {
+        switch self {
+        case .oilFilter, .engineAirFilter, .cabinAirFilter: return true
+        case .wiperBlades, .tires: return false
+        }
+    }
+
+    /// What the result card calls the value it shows.
+    var measurementLabel: String {
+        switch self {
+        case .wiperBlades: return "Blade Size"
+        case .tires: return "Tire Size"
+        default: return "Filter Model"
         }
     }
 }
@@ -110,10 +138,6 @@ extension PartFitment {
     var isPriorityBrand: Bool {
         let b = brand.lowercased()
         return b.contains("mobil") || b.contains("purolator") || b.contains("fram")
-    }
-
-    var isWix: Bool {
-        brand.lowercased().contains("wix")
     }
 }
 

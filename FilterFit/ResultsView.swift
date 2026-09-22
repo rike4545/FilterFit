@@ -102,11 +102,15 @@ struct ResultsView: View {
     }
 
     private var partLabel: String {
-        category == .wiperBlades ? "Blade Size" : "Filter Model"
+        category.measurementLabel
     }
 
     private var partNoun: String {
-        category == .wiperBlades ? "wiper blades" : "filter"
+        switch category {
+        case .wiperBlades: return "wiper blades"
+        case .tires: return "tire size"
+        default: return "filter"
+        }
     }
 
     @ViewBuilder

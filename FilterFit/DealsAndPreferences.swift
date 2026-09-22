@@ -211,9 +211,25 @@ extension AppModel {
         }
     }
 
-    /// Promotional lookup sources for a category. No curated sources yet.
+    /// Promotional lookup sources for a category.
     func categoryLookupSources(for vehicle: VehicleSpec, category: FilterCategory) -> [LiveLookupSource] {
-        []
+        guard category == .tires else { return [] }
+
+        let query = "\(vehicle.year) \(vehicle.make) \(vehicle.model) tires"
+        return [
+            LiveLookupSource(
+                id: "ntb-tires",
+                title: "NTB (Affiliate)",
+                subtitle: "Brand-name tires at the guaranteed lowest price, fitted",
+                url: ExternalLinks.ntbTires
+            ),
+            LiveLookupSource(
+                id: "tire-rack-specs",
+                title: "Tire Rack",
+                subtitle: "Independent test data and reviews for this size",
+                url: ExternalLinks.sourceSearch(domain: "tirerack.com", query: query)
+            )
+        ]
     }
 
     // MARK: Service log

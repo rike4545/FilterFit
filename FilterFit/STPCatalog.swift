@@ -83,8 +83,8 @@ struct STPPartResolver {
         isHighMileage: Bool = false,
         drivingPattern: DrivingPattern? = nil
     ) -> [FilterRecommendation] {
-        // STP does not make wiper blades.
-        guard category != .wiperBlades else { return [] }
+        // Wipers and tires are sized, not part-numbered — nothing here applies.
+        guard category.isPartNumbered else { return [] }
 
         let base = FilterInterchange.partNumber(brand: "stp", oem: oemNumber, category: category)
 

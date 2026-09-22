@@ -23,6 +23,7 @@ enum FilterCategoryAppEnum: String, AppEnum, CaseIterable {
     case engineAirFilter
     case cabinAirFilter
     case wiperBlades
+    case tires
 
     static let typeDisplayRepresentation: TypeDisplayRepresentation = "Filter Type"
 
@@ -30,7 +31,8 @@ enum FilterCategoryAppEnum: String, AppEnum, CaseIterable {
         .oilFilter: "Oil Filter",
         .engineAirFilter: "Engine Air Filter",
         .cabinAirFilter: "Cabin Air Filter",
-        .wiperBlades: "Wiper Blades"
+        .wiperBlades: "Wiper Blades",
+        .tires: "Tires"
     ]
 
     var category: FilterCategory {

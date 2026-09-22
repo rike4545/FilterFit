@@ -1,6 +1,5 @@
 import SwiftUI
 import UIKit
-@preconcurrency import Vision
 
 struct PartScannerView: View {
     @Environment(AppModel.self) private var model
@@ -100,27 +99,11 @@ struct PartScannerView: View {
         }
     }
 
-    /// The original Vision path, kept as the fallback for devices where the
-    /// on-device model is unavailable.
+    /// The Vision path, which is the floor on every supported OS and the
+    /// fallback wherever the on-device model is unavailable.
     private func visionPartNumber(from cgImage: CGImage) async -> String? {
-        await withCheckedContinuation { continuation in
-            let request = VNRecognizeTextRequest { request, _ in
-                let strings = (request.results as? [VNRecognizedTextObservation])?
-                    .compactMap { $0.topCandidates(1).first?.string } ?? []
-                let allText = strings.joined(separator: " ").uppercased()
-                continuation.resume(returning: model.extractPartNumber(from: allText))
-            }
-            request.recognitionLevel = .accurate
-            request.usesLanguageCorrection = false
-
-            DispatchQueue.global(qos: .userInitiated).async {
-                do {
-                    try VNImageRequestHandler(cgImage: cgImage, options: [:]).perform([request])
-                } catch {
-                    continuation.resume(returning: nil)
-                }
-            }
-        }
+        guard let text = await TextRecognition.readAllText(in: cgImage) else { return nil }
+        return model.extractPartNumber(from: text)
     }
 }
 

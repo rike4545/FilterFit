@@ -93,8 +93,8 @@ struct WIXPartResolver {
         isHighMileage: Bool = false,
         drivingPattern: DrivingPattern? = nil
     ) -> [FilterRecommendation] {
-        // WIX does not make wiper blades.
-        guard category != .wiperBlades else { return [] }
+        // Wipers and tires are sized, not part-numbered — nothing here applies.
+        guard category.isPartNumbered else { return [] }
 
         let base = baseNumber(for: category, oemNumber: oemNumber, knownWIXNumber: knownWIXNumber)
         let lines: [WIXLine] = category == .oilFilter ? WIXLine.allCases : [.standard]

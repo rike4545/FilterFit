@@ -178,6 +178,8 @@ struct PurolatorPartResolver {
         isHighMileage: Bool = false,
         drivingPattern: DrivingPattern? = nil
     ) -> [FilterRecommendation] {
+        guard category.isPartNumbered else { return [] }
+
         // 20K is oil-only; skip it for other categories
         let tiers: [PurolatorTier] = category == .oilFilter
             ? PurolatorTier.allCases
@@ -245,8 +247,8 @@ struct PurolatorPartResolver {
         case .engineAirFilter:
             if tier == .twentyK { return nil }
             return "\(tier.engineAirPrefix)\(base)"
-        case .wiperBlades:
-            return nil   // Purolator does not make wiper blades
+        case .wiperBlades, .tires:
+            return nil   // Purolator makes neither
         }
     }
 
@@ -304,8 +306,8 @@ struct PurolatorPartResolver {
             lines += tier.cabinFilterFeatures.prefix(2)
         case .engineAirFilter:
             lines.append("Verify exact filter dimensions in Purolator's online catalog.")
-        case .wiperBlades:
-            break   // Purolator does not make wiper blades
+        case .wiperBlades, .tires:
+            break   // Purolator makes neither
         }
 
         if tier.recommendedFor(isHighMileage: isHighMileage, drivingPattern: drivingPattern) {

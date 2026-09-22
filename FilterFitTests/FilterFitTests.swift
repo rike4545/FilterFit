@@ -152,6 +152,67 @@ struct FilterFitTests {
         #expect(ids.contains("napa-gold"))
     }
 
+    // MARK: Tires
+
+    @Test func tireResultsReportFactorySizesAndPointAtThePlacard() async throws {
+        let model = try makeModel("tires")
+        let results = model.filterRecommendations(for: camry(year: 2020, engine: "2.5L I4"), category: .tires)
+
+        #expect(!results.isEmpty)
+        let first = try #require(results.first)
+        #expect(first.filterModel == "205/65R16 or 235/45R18")
+        // The placard is the only authority for size and pressure, so every
+        // tire result has to say so.
+        #expect(results.allSatisfy { $0.note.contains("door jamb") })
+        // A size that follows the wheel can never be claimed as exact.
+        #expect(results.allSatisfy { $0.confidence != .exact })
+    }
+
+    @Test func tireResultsLeadWithTheFittingPartner() async throws {
+        let model = try makeModel("tireMerchants")
+        let results = model.filterRecommendations(for: camry(year: 2020, engine: "2.5L I4"), category: .tires)
+        let merchants = try #require(results.first).merchants
+
+        #expect(merchants.first?.id == "ntb-tires")
+        #expect(merchants.first?.isAffiliate == true)
+        // Filter-parts retailers have no business on a tire card.
+        #expect(!merchants.contains { $0.id == "rockauto" })
+    }
+
+    @Test func vehiclesWithNoTireDataStillGetTheAnswerThatAlwaysWorks() async throws {
+        let model = try makeModel("tiresUnknown")
+        let obscure = VehicleSpec.make(
+            year: 1998, make: "Saab", model: "900", trim: "S", engine: "2.3L I4"
+        )
+        let results = model.filterRecommendations(for: obscure, category: .tires)
+
+        #expect(!results.isEmpty)
+        #expect(results.allSatisfy { $0.filterModel == nil })
+        #expect(results.allSatisfy { $0.note.contains("door jamb") })
+    }
+
+    @Test func filterBrandCatalogsSitOutTheSizedCategories() async throws {
+        let model = try makeModel("sizedCategories")
+        let vehicle = camry(year: 2020, engine: "2.5L I4")
+
+        for category in [FilterCategory.tires, .wiperBlades] {
+            let brands = model.filterRecommendations(for: vehicle, category: category).map(\.brand)
+            #expect(!brands.contains { $0.contains("Purolator") }, "\(category) should not offer filter lines")
+            #expect(!brands.contains("STP"))
+            #expect(!brands.contains("WIX"))
+        }
+    }
+
+    @Test func electricVehiclesStillGetTireResults() async throws {
+        // The powertrain check must not swallow a category every car has.
+        let model = try makeModel("evTires")
+        let tesla = VehicleSpec.make(year: 2022, make: "Tesla", model: "Model 3", trim: "Base", engine: "Electric")
+
+        let results = model.filterRecommendations(for: tesla, category: .tires)
+        #expect(!results.contains { $0.brand == "Not Applicable" })
+        #expect(results.first?.filterModel == "235/45R18 or 235/40R19")
+    }
+
     // MARK: Powertrain applicability
 
     @Test func electricVehiclesReportNoOilFilterInsteadOfGuessingOne() async throws {
