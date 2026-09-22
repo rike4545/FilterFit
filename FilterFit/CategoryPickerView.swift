@@ -9,8 +9,10 @@ struct CategoryPickerView: View {
         Form {
             Section("Vehicle") {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(vehicle.displayName).font(.dyslexic(.headline))
-                    Text(vehicle.detailLine).foregroundStyle(.secondary)
+                    Text(vehicle.displayName)
+                        .font(.dyslexic(.headline))
+                    Text(vehicle.detailLine)
+                        .foregroundStyle(.secondary)
                 }
 
                 Button {
@@ -20,10 +22,11 @@ struct CategoryPickerView: View {
                 }
             }
 
-            Section("Filter Category") {
+            Section("Filters & Wipers") {
                 Picker("Category", selection: $selectedCategory) {
                     ForEach(FilterCategory.allCases) { cat in
-                        Label(cat.title, systemImage: cat.systemImage).tag(cat)
+                        Label(cat.title, systemImage: cat.systemImage)
+                            .tag(cat)
                     }
                 }
                 .pickerStyle(.menu)
@@ -35,7 +38,22 @@ struct CategoryPickerView: View {
                         .font(.dyslexic(.headline))
                 }
             }
+
+            Section("Tires") {
+                NavigationLink {
+                    TireResultsView(vehicle: vehicle)
+                } label: {
+                    Label("Shop Tires for This Vehicle", systemImage: "tire")
+                        .font(.dyslexic(.headline))
+                }
+
+                Text("Tire size can vary by trim, wheel package, and installed wheels. FilterFit will send you to NTB's vehicle-fitment flow so you can confirm the exact size before purchase.")
+                    .font(.dyslexic(.caption))
+                    .foregroundStyle(.secondary)
+            }
         }
-        .navigationTitle("Pick Filter Category")
+        .formStyle(.grouped)
+        .navigationTitle("Choose Parts")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
