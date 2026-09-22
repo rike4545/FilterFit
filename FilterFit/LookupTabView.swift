@@ -44,8 +44,9 @@ struct LookupTabView: View {
                     .padding(.top, 24)
                     .padding(.bottom, 24)
                 }
+                .scrollIndicators(.hidden)
             }
-            .navigationBarHidden(true)
+            .toolbar(.hidden, for: .navigationBar)
         }
     }
 
@@ -61,7 +62,7 @@ struct LookupTabView: View {
                 .font(.dyslexic(.largeTitle).bold())
                 .foregroundStyle(.white)
 
-            Text("Find exact filter matches in seconds")
+            Text("Find filters, wipers & tires in seconds")
                 .font(.dyslexic(.subheadline))
                 .foregroundStyle(AppColors.mutedWhite)
         }
@@ -89,12 +90,12 @@ struct LookupTabView: View {
                     NavigationLink {
                         CategoryPickerView(vehicle: v)
                     } label: {
-                        Label("Choose Filter Category", systemImage: "slider.horizontal.3")
+                        Label("Choose Part Category", systemImage: "slider.horizontal.3")
                             .font(.dyslexic(.headline))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 12)
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.glassProminent)
                     .tint(.white)
                     .foregroundStyle(AppColors.mainBlue)
                 }
@@ -113,7 +114,7 @@ struct LookupTabView: View {
                             .font(.dyslexic(.headline))
                             .foregroundStyle(.white)
 
-                        Text("Choose your vehicle to start filter lookup.")
+                        Text("Choose your vehicle to start a parts lookup.")
                             .font(.dyslexic(.subheadline))
                             .foregroundStyle(AppColors.mutedWhite)
                             .fixedSize(horizontal: false, vertical: true)
@@ -137,7 +138,7 @@ struct LookupTabView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.glassProminent)
             .tint(.white)
             .foregroundStyle(AppColors.mainBlue)
 
@@ -149,7 +150,7 @@ struct LookupTabView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.glass)
             .tint(.white)
             .foregroundStyle(.white)
 
@@ -161,7 +162,7 @@ struct LookupTabView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 10)
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.glass)
             .tint(.white.opacity(0.85))
             .foregroundStyle(.white)
         }
