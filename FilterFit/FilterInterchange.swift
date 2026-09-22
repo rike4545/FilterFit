@@ -169,6 +169,26 @@ enum FilterInterchange {
             ]
         ),
 
+        FilterInterchangeGroup(
+            oem: "68191349AC",
+            category: .oilFilter,
+            application: "Stellantis 3.6L Pentastar V6 cartridge (Ram 1500, Wrangler, Grand Cherokee, Charger, Durango)",
+            parts: [
+                "fram": "CH11665",
+                "wix": "WL10010",
+                "purolator": "L36296"
+            ]
+        ),
+        FilterInterchangeGroup(
+            oem: "MO-899",
+            category: .oilFilter,
+            application: "Stellantis 5.7L HEMI V8 spin-on (Ram 1500, Charger R/T, Durango R/T, Grand Cherokee)",
+            parts: [
+                "wix": "57899",
+                "purolator": "L24651"
+            ]
+        ),
+
         // MARK: Cabin air filters
 
         FilterInterchangeGroup(

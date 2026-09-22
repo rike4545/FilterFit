@@ -180,6 +180,7 @@ final class AppModel {
                 results.append(contentsOf: PurolatorPartResolver.recommendations(
                     for: vehicle,
                     category: category,
+                    oemNumber: oemNumber,
                     isHighMileage: isHighMileage,
                     drivingPattern: profile.drivingPattern
                 ))
@@ -422,6 +423,16 @@ final class AppModel {
         let isToyotaFamily = (make == "toyota" || make == "lexus")
         let isV6 = engine.contains("3.5") || engine.contains("v6") || engine.contains("2gr")
         if isToyotaFamily && isV6 { return "04152-YZZA1" }
+
+        // Stellantis has the same split across a dozen shared model names: the
+        // 3.6L Pentastar takes a cartridge and the 5.7L HEMI a spin-on. The SRT
+        // 6.2L and 6.4L engines take their own filters, which are not on file —
+        // they fall through and defer rather than borrow one of these.
+        let isStellantis = ["ram", "dodge", "jeep", "chrysler"].contains(make)
+        if isStellantis {
+            if engine.contains("3.6") || engine.contains("pentastar") { return "68191349AC" }
+            if engine.contains("5.7") { return "MO-899" }
+        }
 
         return nil
     }

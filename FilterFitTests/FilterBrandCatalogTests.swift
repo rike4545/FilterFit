@@ -152,6 +152,54 @@ struct FilterBrandCatalogTests {
         #expect(results.allSatisfy { $0.note.contains("X2500") })
     }
 
+    // MARK: Purolator
+
+    @Test func purolatorBaseIsRecoveredFromAnyLinesPartNumber() async throws {
+        #expect(PurolatorPartResolver.base(fromPurolatorNumber: "L14476") == "14476")
+        #expect(PurolatorPartResolver.base(fromPurolatorNumber: "PL25608") == "25608")
+        // PBL must not be read as an L.
+        #expect(PurolatorPartResolver.base(fromPurolatorNumber: "PBL25608") == "25608")
+        #expect(PurolatorPartResolver.base(fromPurolatorNumber: "LX10295") == "10295")
+        #expect(PurolatorPartResolver.base(fromPurolatorNumber: "TL14610") == "14610")
+        // Another brand's number must never be mistaken for a Purolator base.
+        #expect(PurolatorPartResolver.base(fromPurolatorNumber: "WL10010") == nil)
+        #expect(PurolatorPartResolver.base(fromPurolatorNumber: "51394") == nil)
+    }
+
+    @Test func purolatorResolvesFromTheOEMNumberRatherThanMakeAndModel() async throws {
+        // The make/model table gives one base per model, so on a platform where
+        // the engine decides the filter it can only ever be right for one of
+        // them. These two Camrys take different filter families.
+        let spinOn = PurolatorPartResolver.baseNumber(
+            for: vehicle(), category: .oilFilter, oemNumber: "90915-YZZF2"
+        )
+        let cartridge = PurolatorPartResolver.baseNumber(
+            for: vehicle(year: 2011, engine: "3.5L V6"), category: .oilFilter, oemNumber: "04152-YZZA1"
+        )
+
+        #expect(spinOn == "14476")
+        #expect(cartridge == "25608")
+        #expect(spinOn != cartridge)
+    }
+
+    @Test func stellantisEnginesResolveToTheirOwnFilterFamilies() async throws {
+        // These rows used to map every Stellantis model to 10575 — FRAM's Ford
+        // number, belonging to neither engine.
+        let ram = vehicle(make: "Ram", model: "1500", engine: "3.6L Pentastar V6")
+        let hemi = vehicle(make: "Ram", model: "1500", engine: "5.7L HEMI V8")
+
+        #expect(PurolatorPartResolver.baseNumber(for: ram, category: .oilFilter, oemNumber: "68191349AC") == "36296")
+        #expect(PurolatorPartResolver.baseNumber(for: hemi, category: .oilFilter, oemNumber: "MO-899") == "24651")
+        // With no OEM number and no make/model row, it declines rather than
+        // borrowing one of the two.
+        #expect(PurolatorPartResolver.baseNumber(for: ram, category: .oilFilter, oemNumber: nil) == nil)
+    }
+
+    @Test func purolatorSitsOutTheSizedCategories() async throws {
+        #expect(PurolatorPartResolver.recommendations(for: vehicle(), category: .tires).isEmpty)
+        #expect(PurolatorPartResolver.recommendations(for: vehicle(), category: .wiperBlades).isEmpty)
+    }
+
     // MARK: Interchange
 
     @Test func interchangeResolvesBrandsFromAnOEMNumber() async throws {

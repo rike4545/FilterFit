@@ -13,6 +13,7 @@
 
 /* Begin PBXFileReference section */
 		0B8FE8C58B23D2288819C897 /* FilterFit.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FilterFit.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A11CE5700000000000000003 /* FilterFitTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FilterFitTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		934C7E002FE4A1E400D2FFB0 /* FilterFit.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = FilterFit.xcodeproj; sourceTree = "<group>"; };
 		9386DCB92FE4A45500A0B0F9 /* FilterFit.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = FilterFit.xcodeproj; sourceTree = "<group>"; };
 		9386DDE62FE4EC4D00A0B0F9 /* FilterFit.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = FilterFit.xcodeproj; sourceTree = "<group>"; };
@@ -32,6 +33,7 @@
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		D55B21EAC2E412E73CAC6154 /* FilterFit */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (CB91BCF5F27B21E3F591630E /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); name = FilterFit; sourceTree = "<group>"; };
+		A11CE5700000000000000001 /* FilterFitTests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); name = FilterFitTests; path = ../FilterFitTests; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -44,6 +46,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A11CE5700000000000000005 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -51,6 +60,7 @@
 			isa = PBXGroup;
 			children = (
 				0B8FE8C58B23D2288819C897 /* FilterFit.app */,
+				A11CE5700000000000000003 /* FilterFitTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -84,6 +94,7 @@
 			isa = PBXGroup;
 			children = (
 				D55B21EAC2E412E73CAC6154 /* FilterFit */,
+				A11CE5700000000000000001 /* FilterFitTests */,
 				4FA33076EAECEB132DE7726D /* Products */,
 			);
 			sourceTree = "<group>";
@@ -115,7 +126,48 @@
 			productReference = 0B8FE8C58B23D2288819C897 /* FilterFit.app */;
 			productType = "com.apple.product-type.application";
 		};
+		A11CE5700000000000000002 /* FilterFitTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A11CE5700000000000000009 /* Build configuration list for PBXNativeTarget "FilterFitTests" */;
+			buildPhases = (
+				A11CE5700000000000000004 /* Sources */,
+				A11CE5700000000000000005 /* Frameworks */,
+				A11CE5700000000000000006 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A11CE5700000000000000008 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				A11CE5700000000000000001 /* FilterFitTests */,
+			);
+			name = FilterFitTests;
+			packageProductDependencies = (
+			);
+			productName = FilterFitTests;
+			productReference = A11CE5700000000000000003 /* FilterFitTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
+
+/* Begin PBXContainerItemProxy section */
+		A11CE5700000000000000007 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 46F86FAA6BBF9AC94A7E4595 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 99889D60A11D60E2AA54819D;
+			remoteInfo = FilterFit;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXTargetDependency section */
+		A11CE5700000000000000008 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 99889D60A11D60E2AA54819D /* FilterFit */;
+			targetProxy = A11CE5700000000000000007 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin PBXProject section */
 		46F86FAA6BBF9AC94A7E4595 /* Project object */ = {
@@ -127,6 +179,9 @@
 				TargetAttributes = {
 					99889D60A11D60E2AA54819D = {
 						CreatedOnToolsVersion = 16.0;
+					};
+					A11CE5700000000000000002 = {
+						TestTargetID = 99889D60A11D60E2AA54819D;
 					};
 				};
 			};
@@ -174,6 +229,7 @@
 			projectRoot = "";
 			targets = (
 				99889D60A11D60E2AA54819D /* FilterFit */,
+				A11CE5700000000000000002 /* FilterFitTests */,
 			);
 		};
 /* End PBXProject section */
@@ -186,10 +242,24 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A11CE5700000000000000006 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		0F78FE532035D122ED352DBA /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A11CE5700000000000000004 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -378,6 +448,42 @@
 			};
 			name = Debug;
 		};
+		A11CE570000000000000000A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.FilterFitTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FilterFit.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/FilterFit";
+			};
+			name = Debug;
+		};
+		A11CE570000000000000000B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.FilterFitTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FilterFit.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/FilterFit";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -395,6 +501,15 @@
 			buildConfigurations = (
 				8CBC338D09B9279147FBD852 /* Debug */,
 				C286FC8B91125F435CB47F15 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A11CE5700000000000000009 /* Build configuration list for PBXNativeTarget "FilterFitTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A11CE570000000000000000A /* Debug */,
+				A11CE570000000000000000B /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
