@@ -2,11 +2,10 @@
 //  FilterBrandCatalogTests.swift
 //  FilterFitTests
 //
-//  Covers the part-number derivations behind the STP, WIX and Premium Guard
-//  results. These rules are the only places the app turns one brand's number
-//  into another's, so they are also the only places it can invent a part
-//  number — each test below pins down both what the rule produces and what it
-//  refuses to produce.
+//  Covers the part-number rules behind the STP, WIX and Premium Guard results.
+//  These are the only places the app turns one brand's number into another's,
+//  so they are also the only places it can invent a part number — each test
+//  below pins down both what a rule produces and what it refuses to produce.
 //
 
 import Foundation
@@ -26,42 +25,38 @@ struct FilterBrandCatalogTests {
 
     // MARK: STP
 
-    @Test func stpMirrorsFRAMSpinOnNumbersWithAnSPrefix() async throws {
-        #expect(STPPartResolver.derivedOilNumber(fromFRAM: "PH7317") == "S7317")
-        #expect(STPPartResolver.derivedOilNumber(fromFRAM: "XG10575") == "S10575")
-        #expect(STPPartResolver.derivedOilNumber(fromFRAM: "TG7317") == "S7317")
-        #expect(STPPartResolver.derivedOilNumber(fromFRAM: "ph7317") == "S7317")
-    }
-
-    @Test func stpRefusesToDeriveNumbersOutsideTheSpinOnSeries() async throws {
-        // Cartridge elements and air filters use unrelated numbering — guessing
-        // here would put a wrong part number in front of a buyer.
-        #expect(STPPartResolver.derivedOilNumber(fromFRAM: "CH10358") == nil)
-        #expect(STPPartResolver.derivedOilNumber(fromFRAM: "CA12051") == nil)
-        #expect(STPPartResolver.derivedOilNumber(fromFRAM: "CF10134") == nil)
-        #expect(STPPartResolver.derivedOilNumber(fromFRAM: "PH") == nil)
-    }
-
     @Test func stpOilResultsCoverBothLinesAndShareABaseNumber() async throws {
         let results = STPPartResolver.recommendations(
             for: vehicle(),
             category: .oilFilter,
-            oemNumber: "90915-YZZF2",
-            framNumber: "PH7317"
+            oemNumber: "90915-YZZF2"
         )
 
         #expect(results.count == 2)
-        #expect(results.map(\.filterModel) == ["S7317", "S7317XL"])
+        #expect(results.map(\.filterModel) == ["S4967", "S4967XL"])
         #expect(results.allSatisfy { $0.confidence == .likely })
         #expect(results.allSatisfy { $0.oemReference == "90915-YZZF2" })
+    }
+
+    @Test func stpNumbersComeOnlyFromPublishedCrossReferences() async throws {
+        // STP's numbers do not track FRAM's: FRAM PH7317 is STP S7317, but FRAM
+        // PH10575 is STP S10590. There is no digit rule to fall back on, so an
+        // application with no published STP entry must produce no number.
+        let unknownApplication = STPPartResolver.recommendations(
+            for: vehicle(make: "Subaru", model: "Outback", engine: "2.5L H4"),
+            category: .oilFilter,
+            oemNumber: "15208AA160"
+        )
+
+        #expect(unknownApplication.allSatisfy { $0.filterModel == nil })
+        #expect(unknownApplication.allSatisfy { $0.confidence == .verify })
     }
 
     @Test func stpCartridgeApplicationsDeferToTheFinderInsteadOfGuessing() async throws {
         let results = STPPartResolver.recommendations(
             for: vehicle(year: 2011, engine: "3.5L V6"),
             category: .oilFilter,
-            oemNumber: "04152-YZZA1",
-            framNumber: "CH10358"
+            oemNumber: "04152-YZZA1"
         )
 
         #expect(results.allSatisfy { $0.filterModel == nil })
@@ -75,10 +70,10 @@ struct FilterBrandCatalogTests {
     // MARK: WIX
 
     @Test func wixNumbersConvertToNAPAGoldAndPlatinum() async throws {
-        let gold = try #require(WIXPartResolver.napaGoldNumber(fromWIX: "51348", category: .oilFilter))
-        #expect(gold == "1348")
-        #expect(WIXPartResolver.napaPlatinumNumber(fromGold: gold) == "41348")
-        #expect(WIXPartResolver.napaGoldNumber(fromWIX: "57047", category: .oilFilter) == "7047")
+        let gold = try #require(WIXPartResolver.napaGoldNumber(fromWIX: "51394", category: .oilFilter))
+        #expect(gold == "1394")
+        #expect(WIXPartResolver.napaPlatinumNumber(fromGold: gold) == "41394")
+        #expect(WIXPartResolver.napaGoldNumber(fromWIX: "57502", category: .oilFilter) == "7502")
     }
 
     @Test func napaConversionIsLimitedToOilFilterNumbers() async throws {
@@ -86,7 +81,7 @@ struct FilterBrandCatalogTests {
         // or air number would send someone to a NAPA counter with a bad number.
         #expect(WIXPartResolver.napaGoldNumber(fromWIX: "24484", category: .cabinAirFilter) == nil)
         #expect(WIXPartResolver.napaGoldNumber(fromWIX: "49137", category: .engineAirFilter) == nil)
-        #expect(WIXPartResolver.napaGoldNumber(fromWIX: "51348XP", category: .oilFilter) == nil)
+        #expect(WIXPartResolver.napaGoldNumber(fromWIX: "51394XP", category: .oilFilter) == nil)
         #expect(WIXPartResolver.napaGoldNumber(fromWIX: "WL7531", category: .oilFilter) == nil)
     }
 
@@ -97,12 +92,12 @@ struct FilterBrandCatalogTests {
             oemNumber: "90915-YZZF2"
         )
 
-        #expect(results.map(\.filterModel) == ["51348", "51348XP"])
+        #expect(results.map(\.filterModel) == ["51394", "51394XP"])
         #expect(results.map(\.brand) == ["WIX", "WIX XP"])
 
         let standard = try #require(results.first)
-        #expect(standard.note.contains("NAPA Gold 1348"))
-        #expect(try #require(results.last).note.contains("NAPA Platinum 41348"))
+        #expect(standard.note.contains("NAPA Gold 1394"))
+        #expect(try #require(results.last).note.contains("NAPA Platinum 41394"))
     }
 
     @Test func wixNonOilCategoriesReturnOnlyTheStandardLine() async throws {
@@ -125,7 +120,7 @@ struct FilterBrandCatalogTests {
         #expect(PremiumGuardPartResolver.ecogardNumber(fromPremiumGuard: "PG2500") == "X2500")
         #expect(PremiumGuardPartResolver.ecogardNumber(fromPremiumGuard: "PA5107") == "XA5107")
         #expect(PremiumGuardPartResolver.ecogardNumber(fromPremiumGuard: "PC9954") == "XC9954")
-        #expect(PremiumGuardPartResolver.ecogardNumber(fromPremiumGuard: "51348") == nil)
+        #expect(PremiumGuardPartResolver.ecogardNumber(fromPremiumGuard: "51394") == nil)
         #expect(PremiumGuardPartResolver.ecogardNumber(fromPremiumGuard: "PG") == nil)
     }
 
@@ -160,13 +155,21 @@ struct FilterBrandCatalogTests {
     // MARK: Interchange
 
     @Test func interchangeResolvesBrandsFromAnOEMNumber() async throws {
-        #expect(FilterInterchange.partNumber(brand: "STP", oem: "90915-YZZF2", category: .oilFilter) == "S7317")
+        #expect(FilterInterchange.partNumber(brand: "STP", oem: "90915-YZZF2", category: .oilFilter) == "S4967")
         #expect(FilterInterchange.partNumber(brand: "Premium Guard", oem: "FL-500S", category: .oilFilter) == "PG2500")
         #expect(FilterInterchange.partNumber(brand: "WIX", oem: "15400-PLM-A02", category: .oilFilter) == "51365")
         // Punctuation and case in the OEM number must not change the answer.
-        #expect(FilterInterchange.partNumber(brand: "WIX", oem: "90915YZZF2", category: .oilFilter) == "51348")
+        #expect(FilterInterchange.partNumber(brand: "WIX", oem: "90915YZZF2", category: .oilFilter) == "51394")
         // A number from a different category must not leak across.
         #expect(FilterInterchange.partNumber(brand: "WIX", oem: "90915-YZZF2", category: .cabinAirFilter) == nil)
+    }
+
+    @Test func interchangeKeepsToyotaAndHondaSpinOnFamiliesApart() async throws {
+        // These two were conflated in an earlier revision: PH7317/S7317 is the
+        // Honda family, PH4967/S4967 the Toyota one.
+        #expect(FilterInterchange.partNumber(brand: "FRAM", oem: "90915-YZZF2", category: .oilFilter) == "PH4967")
+        #expect(FilterInterchange.partNumber(brand: "FRAM", oem: "15400-PLM-A02", category: .oilFilter) == "PH7317")
+        #expect(FilterInterchange.partNumber(brand: "STP", oem: "15400-PLM-A02", category: .oilFilter) == "S7317")
     }
 
     @Test func interchangeSiblingsExcludeTheRequestingBrand() async throws {
@@ -176,12 +179,28 @@ struct FilterBrandCatalogTests {
 
         #expect(!siblings.isEmpty)
         #expect(!siblings.contains { $0.brand == "STP" })
-        #expect(siblings.contains { $0.brand == "WIX" && $0.partNumber == "51348" })
+        #expect(siblings.contains { $0.brand == "WIX" && $0.partNumber == "51394" })
 
         let summary = try #require(FilterInterchange.siblingSummary(
             excludingBrand: "stp", oem: "90915-YZZF2", category: .oilFilter
         ))
         #expect(summary.hasPrefix("Also fits this application:"))
         #expect(!summary.contains("STP"))
+    }
+
+    @Test func crossReferenceListLeadsWithTheOEMNumberForAftermarketBrands() async throws {
+        let forWIX = FilterInterchange.crossReferenceList(
+            excludingBrand: "wix", oem: "90915-YZZF2", category: .oilFilter
+        )
+        #expect(forWIX.first == "OEM 90915-YZZF2")
+        #expect(forWIX.contains("FRAM PH4967"))
+        #expect(!forWIX.contains { $0.hasPrefix("WIX ") })
+
+        // The OEM card should not list itself.
+        let forOEM = FilterInterchange.crossReferenceList(
+            excludingBrand: "OEM", oem: "90915-YZZF2", category: .oilFilter
+        )
+        #expect(!forOEM.contains { $0.hasPrefix("OEM ") })
+        #expect(forOEM.contains("WIX 51394"))
     }
 }

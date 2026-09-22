@@ -178,6 +178,8 @@ struct PurolatorPartResolver {
         isHighMileage: Bool = false,
         drivingPattern: DrivingPattern? = nil
     ) -> [FilterRecommendation] {
+        guard category.isPartNumbered else { return [] }
+
         // 20K is oil-only; skip it for other categories
         let tiers: [PurolatorTier] = category == .oilFilter
             ? PurolatorTier.allCases
@@ -245,8 +247,8 @@ struct PurolatorPartResolver {
         case .engineAirFilter:
             if tier == .twentyK { return nil }
             return "\(tier.engineAirPrefix)\(base)"
-        case .wiperBlades:
-            return nil   // Purolator does not make wiper blades
+        case .wiperBlades, .tires:
+            return nil   // Purolator makes neither
         }
     }
 
@@ -262,8 +264,10 @@ struct PurolatorPartResolver {
             "45718": "LX7317",
             // Honda 3.5L V6 (Pilot, Odyssey, Ridgeline)
             "14670": "LX7317",
-            // Ford EcoBoost / 5.0L (F-150, Escape, Explorer, Mustang, Edge, Bronco)
-            "10575": "LX9688",
+            // Ford EcoBoost / 5.0L: this line was keyed to base 10575, which is
+            // FRAM's number for the application, not Purolator's (that is
+            // 22500). No LX number is confirmed for 22500, so Ford falls
+            // through to the part finder rather than carrying LX9688 over.
             // Chevrolet/GMC EcoTec3 5.3L/6.2L (Silverado, Equinox, Traverse, Colorado, Sierra, Terrain)
             "22045": "LX9100",
             // Ram/Dodge/Jeep Pentastar 3.6L / HEMI 5.7L: 20K part not confirmed for this
@@ -302,8 +306,8 @@ struct PurolatorPartResolver {
             lines += tier.cabinFilterFeatures.prefix(2)
         case .engineAirFilter:
             lines.append("Verify exact filter dimensions in Purolator's online catalog.")
-        case .wiperBlades:
-            break   // Purolator does not make wiper blades
+        case .wiperBlades, .tires:
+            break   // Purolator makes neither
         }
 
         if tier.recommendedFor(isHighMileage: isHighMileage, drivingPattern: drivingPattern) {
@@ -476,15 +480,15 @@ struct PurolatorPartResolver {
         "acura|mdx|oilFilter":              "14670",  // 3.5L V6
 
         // Ford
-        "ford|f-150|oilFilter":             "10575",  // 2.7L/3.5L EcoBoost, 5.0L Coyote — LX9688
-        "ford|escape|oilFilter":            "10575",
-        "ford|explorer|oilFilter":          "10575",
-        "ford|mustang|oilFilter":           "10575",
-        "ford|edge|oilFilter":              "10575",
-        "ford|bronco|oilFilter":            "10575",
-        "ford|bronco sport|oilFilter":      "10575",
-        "ford|maverick|oilFilter":          "10575",
-        "ford|ranger|oilFilter":            "10575",
+        "ford|f-150|oilFilter":             "22500",  // FL-500S — L22500 / PL22500 / TL22500
+        "ford|escape|oilFilter":            "22500",
+        "ford|explorer|oilFilter":          "22500",
+        "ford|mustang|oilFilter":           "22500",
+        "ford|edge|oilFilter":              "22500",
+        "ford|bronco|oilFilter":            "22500",
+        "ford|bronco sport|oilFilter":      "22500",
+        "ford|maverick|oilFilter":          "22500",
+        "ford|ranger|oilFilter":            "22500",
 
         // Chevrolet / GMC
         "chevrolet|silverado 1500|oilFilter": "22045", // 5.3L/6.2L EcoTec3 — LX9100
@@ -502,7 +506,12 @@ struct PurolatorPartResolver {
         "gmc|canyon|oilFilter":             "22045",
 
         // Dodge / Ram / Jeep / Chrysler
-        "ram|1500|oilFilter":               "10575",  // 3.6L Pentastar / 5.7L HEMI — LX2
+        // UNVERIFIED: these were keyed to 10575, which is FRAM's Ford number.
+        // The Pentastar/HEMI Purolator base has not been confirmed, so they are
+        // left as-is only so the rows are not silently dropped — treat every
+        // number they produce as needing the part finder. See the note in
+        // FilterInterchange about which groups are source-verified.
+        "ram|1500|oilFilter":               "10575",  // 3.6L Pentastar / 5.7L HEMI
         "ram|2500|oilFilter":               "10575",
         "dodge|charger|oilFilter":          "10575",
         "dodge|challenger|oilFilter":       "10575",

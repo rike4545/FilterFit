@@ -13,7 +13,11 @@ struct ResultsView: View {
             AppColors.resultsGreen.ignoresSafeArea()
 
             ScrollView {
-                VStack(spacing: 14) {
+                // An oil lookup now renders a card per brand line — thirteen or
+                // more, each with its own horizontal merchant scroller. Lazy
+                // stacks build them as they approach the viewport instead of all
+                // at once.
+                LazyVStack(spacing: 14) {
                     header
                     disclaimerCard
 
@@ -98,11 +102,15 @@ struct ResultsView: View {
     }
 
     private var partLabel: String {
-        category == .wiperBlades ? "Blade Size" : "Filter Model"
+        category.measurementLabel
     }
 
     private var partNoun: String {
-        category == .wiperBlades ? "wiper blades" : "filter"
+        switch category {
+        case .wiperBlades: return "wiper blades"
+        case .tires: return "tire size"
+        default: return "filter"
+        }
     }
 
     @ViewBuilder

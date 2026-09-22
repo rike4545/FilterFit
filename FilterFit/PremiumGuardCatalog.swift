@@ -102,8 +102,8 @@ struct PremiumGuardPartResolver {
         isHighMileage: Bool = false,
         drivingPattern: DrivingPattern? = nil
     ) -> [FilterRecommendation] {
-        // PG's wiper blades are not part-numbered in a way this app can resolve.
-        guard category != .wiperBlades else { return [] }
+        // Wipers and tires are sized, not part-numbered — nothing here applies.
+        guard category.isPartNumbered else { return [] }
 
         let base = FilterInterchange.partNumber(brand: "premium guard", oem: oemNumber, category: category)
         let lines: [PremiumGuardLine] = category == .oilFilter
@@ -188,6 +188,9 @@ struct PremiumGuardPartResolver {
                 category: category,
                 partNumber: partNumber,
                 ecogardBaseNumber: ecogard
+            ),
+            crossReferences: FilterInterchange.crossReferenceList(
+                excludingBrand: "premium guard", oem: oemNumber, category: category
             )
         )
     }

@@ -13,6 +13,22 @@ struct WiperSizes: Hashable {
     }
 }
 
+/// Factory tire sizes for a vehicle generation.
+///
+/// Unlike a filter, a tire is not identified by a part number — it is a size,
+/// and which size a given car has depends on the wheels its trim shipped with.
+/// So a generation usually has several correct answers, and the authority is
+/// never a catalog: it is the placard on the driver's door jamb, which also
+/// carries the inflation pressures the sizes are rated at. The UI says so.
+struct TireFitment: Hashable {
+    /// Sizes fitted from the factory across this generation, most common first.
+    let sizes: [String]
+
+    var display: String {
+        sizes.joined(separator: " or ")
+    }
+}
+
 /// A curated, year-aware parts entry for a vehicle generation.
 struct VehiclePartEntry {
     let makes: [String]                    // lowercased
@@ -22,6 +38,7 @@ struct VehiclePartEntry {
     let oem: String?
     let crossReferences: [String: String]  // lowercased brand key -> part number
     let wiper: WiperSizes?
+    let tire: TireFitment?
     let note: String?
 
     init(
@@ -32,6 +49,7 @@ struct VehiclePartEntry {
         oem: String? = nil,
         crossReferences: [String: String] = [:],
         wiper: WiperSizes? = nil,
+        tire: TireFitment? = nil,
         note: String? = nil
     ) {
         self.makes = makes
@@ -41,6 +59,7 @@ struct VehiclePartEntry {
         self.oem = oem
         self.crossReferences = crossReferences
         self.wiper = wiper
+        self.tire = tire
         self.note = note
     }
 }
@@ -67,7 +86,7 @@ enum VehiclePartCatalog {
         return entry.crossReferences.first { key.contains($0.key) || $0.key.contains(key) }?.value
     }
 
-    static let entries: [VehiclePartEntry] = cabinAir + engineAir + wipers
+    static let entries: [VehiclePartEntry] = cabinAir + engineAir + wipers + tires
 
     // MARK: Cabin air filters
 
@@ -126,5 +145,43 @@ enum VehiclePartCatalog {
                          wiper: WiperSizes(driver: "26\"", passenger: "19\"", rear: nil)),
         VehiclePartEntry(makes: ["tesla"], models: ["model y"], years: 2020...2024, category: .wiperBlades,
                          wiper: WiperSizes(driver: "26\"", passenger: "19\"", rear: nil))
+    ]
+
+    // MARK: Tires
+    //
+    // Factory sizes per generation, most common first. Several are correct for
+    // one generation because the size follows the wheel, and the wheel follows
+    // the trim — so these narrow the choice rather than settle it. Every tire
+    // result tells the reader to read the door-jamb placard, which is the only
+    // authority for both size and pressure.
+
+    private static let tires: [VehiclePartEntry] = [
+        VehiclePartEntry(makes: ["honda"], models: ["civic"], years: 2016...2021, category: .tires,
+                         tire: TireFitment(sizes: ["215/55R16", "215/50R17", "235/40R18"]),
+                         note: "16\" on LX, 17\" on EX, 18\" on Sport and Touring."),
+        VehiclePartEntry(makes: ["honda"], models: ["cr-v", "crv"], years: 2017...2022, category: .tires,
+                         tire: TireFitment(sizes: ["235/65R17", "235/60R18"]),
+                         note: "17\" on LX, 18\" on EX and above."),
+        VehiclePartEntry(makes: ["honda"], models: ["accord"], years: 2018...2022, category: .tires,
+                         tire: TireFitment(sizes: ["225/50R17", "235/40R19"]),
+                         note: "17\" on LX and EX, 19\" on Sport and Touring."),
+        VehiclePartEntry(makes: ["toyota"], models: ["camry"], years: 2018...2024, category: .tires,
+                         tire: TireFitment(sizes: ["205/65R16", "235/45R18"]),
+                         note: "16\" on L and LE, 18\" on SE and XSE."),
+        VehiclePartEntry(makes: ["toyota"], models: ["corolla"], years: 2014...2019, category: .tires,
+                         tire: TireFitment(sizes: ["205/55R16", "225/40R18"]),
+                         note: "16\" on L and LE, 18\" on SE."),
+        VehiclePartEntry(makes: ["toyota"], models: ["rav4"], years: 2019...2024, category: .tires,
+                         tire: TireFitment(sizes: ["225/65R17", "235/55R19"]),
+                         note: "17\" on LE and XLE, 19\" on Limited."),
+        VehiclePartEntry(makes: ["ford"], models: ["f-150", "f150"], years: 2015...2020, category: .tires,
+                         tire: TireFitment(sizes: ["245/70R17", "275/65R18", "275/55R20"]),
+                         note: "Varies widely by trim, bed and package — the placard is the only reliable answer on this truck."),
+        VehiclePartEntry(makes: ["tesla"], models: ["model 3"], years: 2017...2023, category: .tires,
+                         tire: TireFitment(sizes: ["235/45R18", "235/40R19"]),
+                         note: "18\" Aero or 19\" Sport wheels."),
+        VehiclePartEntry(makes: ["tesla"], models: ["model y"], years: 2020...2024, category: .tires,
+                         tire: TireFitment(sizes: ["255/45R19", "255/40R20"]),
+                         note: "19\" Gemini or 20\" Induction wheels.")
     ]
 }

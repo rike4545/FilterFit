@@ -16,7 +16,7 @@ struct CrossReferenceView: View {
     var body: some View {
         Form {
             Section("Part Number") {
-                TextField("e.g. 90915-YZZF2, PH7317, 51348", text: $query)
+                TextField("e.g. 90915-YZZF2, PH4967, 51394", text: $query)
                     .textInputAutocapitalization(.characters)
                     .autocorrectionDisabled()
                     .font(.system(.body, design: .monospaced))

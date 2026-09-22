@@ -9,11 +9,17 @@ import Foundation
 // already established for a vehicle rather than re-deriving fitment from
 // make/model, which keeps engine precision intact.
 //
-// Every number below is a published interchange, cross-checked against the
-// entries already asserted in CrossReferenceCatalog and VehiclePartCatalog.
-// Nothing here is derived or inferred — brand-internal derivations (WIX XP,
-// NAPA Gold, STP Extended Life, PG Extended Performance) live in the brand
-// catalogs, which mark them as such.
+// Every number below is a published interchange, verified against
+// oilfilter-crossreference.com plus at least one independent listing
+// (FinditParts, AutoZone, or a manufacturer catalogue). Nothing here is derived
+// or inferred — brand-internal derivations (WIX XP, NAPA Gold, STP Extended
+// Life, PG Extended Performance) live in the brand catalogs, which mark them
+// as such.
+//
+// This file is the source-verified core. Numbers elsewhere in the app are not
+// all held to the same bar: PurolatorCatalog.knownBases in particular carries
+// rows that were never confirmed, and its Dodge/Ram/Jeep bases are known to be
+// wrong (they hold FRAM's Ford number). Prefer resolving through here.
 
 /// The aftermarket equivalents of one OEM filter part number.
 struct FilterInterchangeGroup: Identifiable, Hashable {
@@ -56,6 +62,21 @@ enum FilterInterchange {
             .filter { !brandKey.contains($0.key) }
             .map { (brand: displayName(forKey: $0.key), partNumber: $0.value) }
             .sorted { $0.brand.localizedCaseInsensitiveCompare($1.brand) == .orderedAscending }
+    }
+
+    /// Every other brand's number for an application, formatted "Brand Number"
+    /// for display on a result card. The OEM number leads the list when known,
+    /// since it is the one a dealer counter will recognise.
+    static func crossReferenceList(excludingBrand brand: String, oem: String?, category: FilterCategory) -> [String] {
+        guard let group = group(forOEM: oem, category: category) else { return [] }
+        let brandKey = brand.lowercased()
+        var entries: [String] = []
+        if !brandKey.contains("oem") {
+            entries.append("OEM \(group.oem)")
+        }
+        entries += siblingParts(excludingBrand: brand, oem: oem, category: category)
+            .map { "\($0.brand) \($0.partNumber)" }
+        return entries
     }
 
     /// A one-line "what else fits this" summary for a brand's result card,
@@ -101,13 +122,13 @@ enum FilterInterchange {
             category: .oilFilter,
             application: "Toyota / Lexus 1.8–2.5L spin-on (Camry 2AR-FE, Corolla, RAV4, Prius, ES)",
             parts: [
-                "fram": "PH7317",
-                "wix": "51348",
-                "purolator": "L14459",
-                "mobil": "M1-110A",
-                "bosch": "3300",
+                "fram": "PH4967",
+                "wix": "51394",
+                "purolator": "L14476",
+                "mobil": "M1-103",
+                "bosch": "72167",
                 "k&n": "HP-1003",
-                "stp": "S7317"
+                "stp": "S4967"
             ]
         ),
         FilterInterchangeGroup(
@@ -140,9 +161,10 @@ enum FilterInterchange {
             category: .oilFilter,
             application: "Ford 2.7L/3.5L EcoBoost, 3.3L Ti-VCT, 5.0L Coyote (F-150, Mustang, Explorer, Edge)",
             parts: [
-                "fram": "XG10575",
-                "wix": "51372",
-                "stp": "S10575",
+                "fram": "PH10575",
+                "wix": "57502",
+                "purolator": "L22500",
+                "stp": "S10590",
                 "premium guard": "PG2500"
             ]
         ),
