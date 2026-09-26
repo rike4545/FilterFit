@@ -61,6 +61,34 @@ enum ExternalLinks {
 
     // In-app feedback survey
     static let feedbackSurvey = URL(string: "https://forms.gle/x8MxnGUhsFeUzJb59")!
+    // STP — filters built by Champion Laboratories (First Brands Group).
+    static let stpProducts = URL(string: "https://www.stp.com/en-us/products")!
+
+    // Premium Guard / PG Filters, and its sibling brand ECOGARD.
+    static let premiumGuardCatalog = URL(string: "https://www.pgfilters.com/product-catalog/")!
+    static let premiumGuardOilFilters = URL(string: "https://www.pgfilters.com/products/filters/oil-filters/")!
+    static let premiumGuardEngineAirFilters = URL(string: "https://www.pgfilters.com/products/filters/engine-air-filters/")!
+    static let premiumGuardCabinAirFilters = URL(string: "https://www.pgfilters.com/products/filters/cabin-air-filters/")!
+    static let ecogardFilters = URL(string: "https://ecogard.com/automotive-filters/")!
+
+    /// The Premium Guard product page for a filter category, falling back to the
+    /// part look-up for categories PG does not publish a line page for.
+    static func premiumGuardLine(for category: FilterCategory) -> URL {
+        switch category {
+        case .oilFilter:        return premiumGuardOilFilters
+        case .engineAirFilter:  return premiumGuardEngineAirFilters
+        case .cabinAirFilter:   return premiumGuardCabinAirFilters
+        case .wiperBlades:      return premiumGuardCatalog
+        case .tires:            return premiumGuardCatalog
+        }
+    }
+
+    // Tires. NTB is a CJ Affiliate partner, so the click URL carries the
+    // publisher and offer ids and must be used verbatim — rewriting or adding
+    // query parameters breaks attribution. The 1x1 impression pixel that ships
+    // alongside it is a web-page mechanism with nothing to do in a native app,
+    // so it is deliberately not reproduced here.
+    static let ntbTires = URL(string: "https://www.kqzyfj.com/click-101570046-15764591")!
 
     // Advertisement link (opens in Safari)
     static let ebayCoupon = URL(string: "https://www.ebay.com/e/p&a/p-a-coupon-021126?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339142307&toolid=20014&customid=&mkevt=1")!

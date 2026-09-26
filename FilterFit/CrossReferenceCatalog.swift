@@ -52,13 +52,17 @@ enum CrossReferenceCatalog {
             category: .oilFilter,
             parts: [
                 CrossRefPart(brand: "OEM (Toyota)", partNumber: "90915-YZZF2"),
-                CrossRefPart(brand: "FRAM", partNumber: "PH7317"),
-                CrossRefPart(brand: "WIX", partNumber: "51348"),
-                CrossRefPart(brand: "Purolator", partNumber: "L14459"),
-                CrossRefPart(brand: "Bosch", partNumber: "3300"),
-                CrossRefPart(brand: "Mobil 1", partNumber: "M1-110A"),
-                CrossRefPart(brand: "K&N", partNumber: "HP-1003")
-            ],
+                CrossRefPart(brand: "FRAM", partNumber: "PH4967"),
+                CrossRefPart(brand: "WIX", partNumber: "51394"),
+                CrossRefPart(brand: "Purolator", partNumber: "L14476"),
+                CrossRefPart(brand: "Bosch", partNumber: "72167"),
+                CrossRefPart(brand: "Mobil 1", partNumber: "M1-103"),
+                CrossRefPart(brand: "K&N", partNumber: "HP-1003"),
+                CrossRefPart(brand: "STP", partNumber: "S4967"),
+                CrossRefPart(brand: "STP Extended Life", partNumber: "S4967XL"),
+                CrossRefPart(brand: "WIX XP", partNumber: "51394XP"),
+                CrossRefPart(brand: "NAPA Gold", partNumber: "1394"),
+                CrossRefPart(brand: "NAPA Platinum", partNumber: "41394"),
             makes: ["toyota", "lexus"],
             engineIncludes: ["2ar", "2az", "2zr", "1zz", "1.8l"],
             engineExcludes: ["a25a", "m20a", "2gr-fks", "2gr-fse"],
@@ -71,8 +75,11 @@ enum CrossReferenceCatalog {
                 CrossRefPart(brand: "OEM (Toyota)", partNumber: "04152-YZZA1"),
                 CrossRefPart(brand: "FRAM", partNumber: "CH9972"),
                 CrossRefPart(brand: "WIX", partNumber: "57047"),
-                CrossRefPart(brand: "Mobil 1", partNumber: "M1C-251A")
-            ],
+                CrossRefPart(brand: "Mobil 1", partNumber: "M1C-251A"),
+                CrossRefPart(brand: "Purolator", partNumber: "PL25608"),
+                CrossRefPart(brand: "WIX XP", partNumber: "57047XP"),
+                CrossRefPart(brand: "NAPA Gold", partNumber: "7047"),
+                CrossRefPart(brand: "NAPA Platinum", partNumber: "47047"),
             makes: ["toyota", "lexus"],
             engineIncludes: ["a25a", "m20a", "2gr-fks", "2gr-fse"],
             years: 2015...2031
@@ -86,8 +93,13 @@ enum CrossReferenceCatalog {
                 CrossRefPart(brand: "WIX", partNumber: "51365"),
                 CrossRefPart(brand: "Purolator", partNumber: "L14610"),
                 CrossRefPart(brand: "Bosch", partNumber: "3330"),
-                CrossRefPart(brand: "Mobil 1", partNumber: "M1-110A")
-            ],
+                CrossRefPart(brand: "Mobil 1", partNumber: "M1-110A"),
+                CrossRefPart(brand: "STP", partNumber: "S7317"),
+                CrossRefPart(brand: "Premium Guard", partNumber: "PG4612"),
+                CrossRefPart(brand: "ECOGARD", partNumber: "X4612"),
+                CrossRefPart(brand: "WIX XP", partNumber: "51365XP"),
+                CrossRefPart(brand: "NAPA Gold", partNumber: "1365"),
+                CrossRefPart(brand: "NAPA Platinum", partNumber: "41365"),
             makes: ["honda", "acura"],
             engineExcludes: ["hybrid", "electric"],
             years: 2001...2031
@@ -103,10 +115,17 @@ enum CrossReferenceCatalog {
             parts: [
                 CrossRefPart(brand: "OEM (Motorcraft)", partNumber: "FL-500S"),
                 CrossRefPart(brand: "Mobil 1", partNumber: "M1-212A"),
-                CrossRefPart(brand: "FRAM", partNumber: "XG10575"),
-                CrossRefPart(brand: "WIX", partNumber: "57502")
-                // Purolator omitted: prior PL14610 was the Honda number (incorrect for
-                // FL-500S). Defer to the Purolator finder until verified.
+                CrossRefPart(brand: "FRAM", partNumber: "PH10575"),
+                CrossRefPart(brand: "WIX", partNumber: "57502"),
+                CrossRefPart(brand: "Purolator", partNumber: "L22500"),
+                CrossRefPart(brand: "STP", partNumber: "S10590"),
+                CrossRefPart(brand: "STP Extended Life", partNumber: "S10590XL"),
+                CrossRefPart(brand: "Premium Guard", partNumber: "PG2500"),
+                CrossRefPart(brand: "Premium Guard Extended", partNumber: "PG2500EX"),
+                CrossRefPart(brand: "ECOGARD", partNumber: "X2500"),
+                CrossRefPart(brand: "WIX XP", partNumber: "57502XP"),
+                CrossRefPart(brand: "NAPA Gold", partNumber: "7502"),
+                CrossRefPart(brand: "NAPA Platinum", partNumber: "47502")
             ],
             makes: ["ford", "lincoln"],
             engineIncludes: ["2.7l", "3.5l", "5.0l", "coyote", "powerboost"],
@@ -477,7 +496,33 @@ enum CrossReferenceCatalog {
             makes: ["mazda"],
             engineIncludes: ["turbo"],
             engineExcludes: ["diesel", "hybrid", "plug-in"],
-            years: 2016...2031
+            years: 2016...2031,
+        PartCrossReference(
+            application: "Honda Civic / CR-V cabin air (2016+ platform)",
+            category: .cabinAirFilter,
+            parts: [
+                CrossRefPart(brand: "OEM (Honda)", partNumber: "80292-TBA-A11"),
+                CrossRefPart(brand: "FRAM", partNumber: "CF11966"),
+                CrossRefPart(brand: "WIX", partNumber: "24513")
+            ]
+        ),
+        PartCrossReference(
+            application: "Toyota Camry / RAV4 cabin air (2018+ platform)",
+            category: .cabinAirFilter,
+            parts: [
+                CrossRefPart(brand: "OEM (Toyota)", partNumber: "87139-06030"),
+                CrossRefPart(brand: "FRAM", partNumber: "CF10134"),
+                CrossRefPart(brand: "WIX", partNumber: "24484")
+            ]
+        ),
+        PartCrossReference(
+            application: "Toyota Camry 2.5L engine air (2018+ A25A)",
+            category: .engineAirFilter,
+            parts: [
+                CrossRefPart(brand: "OEM (Toyota)", partNumber: "17801-0H080"),
+                CrossRefPart(brand: "FRAM", partNumber: "CA12051"),
+                CrossRefPart(brand: "WIX", partNumber: "49137")
+            ]
         )
     ]
 

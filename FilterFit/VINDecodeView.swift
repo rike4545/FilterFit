@@ -1,6 +1,5 @@
 import SwiftUI
 import UIKit
-@preconcurrency import Vision
 import AVFoundation
 
 struct VINDecodeView: View {
@@ -151,47 +150,26 @@ struct VINDecodeView: View {
             return
         }
 
-        let request = VNRecognizeTextRequest { request, _ in
-            let strings = (request.results as? [VNRecognizedTextObservation])?
-                .compactMap { $0.topCandidates(1).first?.string } ?? []
-            let allText = strings.joined(separator: " ").uppercased()
-
-            DispatchQueue.main.async {
-                if let extracted = extractVIN(from: allText) {
-                    vin = extracted
-                    errorText = nil
-                } else {
-                    errorText = "VIN not detected. Try a sharper photo with better lighting."
-                }
+        Task {
+            guard let allText = await TextRecognition.readAllText(in: cgImage) else {
+                errorText = "Text recognition failed."
+                return
             }
-        }
-        request.recognitionLevel = .accurate
-        request.usesLanguageCorrection = false
-
-        let handler = VNImageRequestHandler(cgImage: cgImage, options: [:])
-        DispatchQueue.global(qos: .userInitiated).async {
-            do {
-                try handler.perform([request])
-            } catch {
-                DispatchQueue.main.async {
-                    errorText = "Text recognition failed."
-                }
+            if let extracted = extractVIN(from: allText) {
+                vin = extracted
+                errorText = nil
+            } else {
+                errorText = "VIN not detected. Try a sharper photo with better lighting."
             }
         }
     }
 
     private func extractVIN(from text: String) -> String? {
-        let normalized = text
-            .replacingOccurrences(of: "\n", with: " ")
-            .replacingOccurrences(of: " ", with: "")
-        let pattern = #"[A-HJ-NPR-Z0-9]{17}"#
-        guard let regex = try? NSRegularExpression(pattern: pattern) else { return nil }
-        let nsText = normalized as NSString
-        let fullRange = NSRange(location: 0, length: nsText.length)
-        if let match = regex.firstMatch(in: normalized, range: fullRange) {
-            return nsText.substring(with: match.range)
-        }
-        return nil
+        // A VIN is 17 characters and never contains I, O or Q, which is what
+        // makes it findable in a wall of OCR noise.
+        let normalized = text.filter { !$0.isWhitespace }
+        let vinPattern = /[A-HJ-NPR-Z0-9]{17}/
+        return normalized.firstMatch(of: vinPattern).map { String($0.output) }
     }
 }
 

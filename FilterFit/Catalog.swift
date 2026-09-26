@@ -141,7 +141,7 @@ struct PartsCatalog: Codable {
                 category: .oilFilter,
                 rank: 11,
                 brand: "WIX",
-                partNumber: "51372",
+                partNumber: "57502",
                 oemNumber: nil,
                 notes: demoNote("Verify on WIX."),
                 confidence: .verify
@@ -205,7 +205,7 @@ struct PartsCatalog: Codable {
                 category: .oilFilter,
                 rank: 11,
                 brand: "WIX",
-                partNumber: "51348",
+                partNumber: "51394",
                 oemNumber: nil,
                 notes: demoNote("Verify on WIX."),
                 confidence: .verify

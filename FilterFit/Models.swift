@@ -7,6 +7,7 @@ enum FilterCategory: String, CaseIterable, Identifiable, Codable {
     case fuelFilter
     case transmissionFilter
     case wiperBlades
+    case tires
 
     var id: String { rawValue }
 
@@ -18,6 +19,7 @@ enum FilterCategory: String, CaseIterable, Identifiable, Codable {
         case .fuelFilter: return "Fuel Filter"
         case .transmissionFilter: return "Transmission Filter"
         case .wiperBlades: return "Wiper Blades"
+        case .tires: return "Tires"
         }
     }
 
@@ -29,6 +31,10 @@ enum FilterCategory: String, CaseIterable, Identifiable, Codable {
         case .fuelFilter: return "fuelpump.fill"
         case .transmissionFilter: return "gearshape.2.fill"
         case .wiperBlades: return "windshield.front.and.wiper"
+        // SF Symbols 4 (iOS 16) onwards. If this ever renders blank, check the
+        // name in the SF Symbols app — a missing symbol draws nothing rather
+        // than failing loudly.
+        case .tires: return "tirepressure"
         }
     }
 
@@ -40,6 +46,28 @@ enum FilterCategory: String, CaseIterable, Identifiable, Codable {
         case .fuelFilter: return "fuel filter"
         case .transmissionFilter: return "transmission filter kit"
         case .wiperBlades: return "wiper blades"
+        case .tires: return "tires"
+        }
+    }
+
+    /// True for the categories identified by a manufacturer part number.
+    ///
+    /// Wipers and tires are sized rather than part-numbered, so the filter
+    /// brand catalogs — which exist to resolve and cross-reference numbers —
+    /// have nothing to contribute and sit these out.
+    var isPartNumbered: Bool {
+        switch self {
+        case .oilFilter, .engineAirFilter, .cabinAirFilter, .fuelFilter, .transmissionFilter: return true
+        case .wiperBlades, .tires: return false
+        }
+    }
+
+    /// What the result card calls the value it shows.
+    var measurementLabel: String {
+        switch self {
+        case .wiperBlades: return "Blade Size"
+        case .tires: return "Tire Size"
+        default: return "Filter Model"
         }
     }
 
@@ -48,7 +76,7 @@ enum FilterCategory: String, CaseIterable, Identifiable, Codable {
         switch self {
         case .oilFilter, .engineAirFilter, .fuelFilter, .transmissionFilter:
             return true
-        case .cabinAirFilter, .wiperBlades:
+        case .cabinAirFilter, .wiperBlades, .tires:
             return false
         }
     }
@@ -129,10 +157,6 @@ extension PartFitment {
         let b = brand.lowercased()
         return b.contains("mobil") || b.contains("purolator") || b.contains("fram")
     }
-
-    var isWix: Bool {
-        brand.lowercased().contains("wix")
-    }
 }
 
 struct LookupRecord: Identifiable, Hashable {
@@ -166,10 +190,35 @@ struct FilterRecommendation: Identifiable, Hashable {
     let confidence: FitConfidence
     let note: String
     let merchants: [MerchantOffer]
+    /// Other brands' numbers for the same application, as "Brand Number"
+    /// strings, never including this card's own brand.
+    let crossReferences: [String]
     /// A guidance card rather than a part result — e.g. "which engine is this?".
     /// It carries no part number but must stay at the top of the results and out
     /// of the collapsed "other brands" section.
-    var isAdvisory: Bool = false
+    var isAdvisory: Bool
+
+    init(
+        id: String,
+        brand: String,
+        filterModel: String?,
+        oemReference: String?,
+        confidence: FitConfidence,
+        note: String,
+        merchants: [MerchantOffer],
+        crossReferences: [String] = [],
+        isAdvisory: Bool = false
+    ) {
+        self.id = id
+        self.brand = brand
+        self.filterModel = filterModel
+        self.oemReference = oemReference
+        self.confidence = confidence
+        self.note = note
+        self.merchants = merchants
+        self.crossReferences = crossReferences
+        self.isAdvisory = isAdvisory
+    }
 }
 
 enum DrivingPattern: String, CaseIterable, Codable, Identifiable {

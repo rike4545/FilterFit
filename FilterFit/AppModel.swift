@@ -1,3 +1,5 @@
+import AppIntents
+import CoreSpotlight
 import SwiftUI
 import Observation
 
@@ -20,7 +22,10 @@ final class AppModel {
     var isLoadingLiveMakes = false
     var isLoadingLiveModels = false
     var liveMakeModelError: String?
-    private var serviceProfiles: [String: VehicleServiceProfile] = AppModel.loadCodable("service_profiles_v1")
+    /// Injectable so tests can run against a throwaway suite instead of the
+    /// shared standard defaults, where they would leak state into each other.
+    private let defaults: UserDefaults
+    private var serviceProfiles: [String: VehicleServiceProfile]
     private var cachedLiveMakes: [String] = []
     private var cachedLiveModelsByKey: [String: [String]] = [:]
     private var cachedVehicleVariableNames: [Int: String] = [:]
@@ -32,7 +37,13 @@ final class AppModel {
     var savedParts: [SavedPart] = []
     var fitmentFeedback: [FitmentRecord] = []
     var savedDeals: [DealRecord] = []
-    var serviceLog: [String: [ServiceLogRecord]] = AppModel.loadCodable("service_log_v1")
+    var serviceLog: [String: [ServiceLogRecord]]
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        self.serviceProfiles = AppModel.loadCodable("service_profiles_v1", from: defaults)
+        self.serviceLog = AppModel.loadCodable("service_log_v1", from: defaults)
+    }
 
     // MARK: Vehicle pickers
 
@@ -202,12 +213,57 @@ final class AppModel {
             results.append(advisory)
         }
         for brand in brands {
-            // Purolator is resolved through the tiered catalog (Classic / ONE / BOSS / 20K),
-            // which returns its own FilterRecommendation entries with cross-references.
-            if brand.lowercased().contains("purolator") {
+            let brandKey = brand.lowercased()
+
+            // Brands with distinct consumer product lines resolve through their
+            // own catalogs, which return one entry per line along with the
+            // sibling-brand numbers that fit the same application.
+
+            // Purolator: Classic / ONE / BOSS / 20K.
+            if brandKey.contains("purolator") {
                 results.append(contentsOf: PurolatorPartResolver.recommendations(
                     for: vehicle,
                     category: category,
+                    isHighMileage: isHighMileage,
+                    drivingPattern: profile.drivingPattern
+                ))
+                continue
+            }
+
+            // WIX: standard / XP, plus the NAPA Gold and Platinum equivalents.
+            if brandKey.contains("wix") {
+                results.append(contentsOf: WIXPartResolver.recommendations(
+                    for: vehicle,
+                    category: category,
+                    oemNumber: oemNumber,
+                    knownWIXNumber: resolveModel(
+                        for: vehicle, category: category, brand: "WIX", oemNumber: oemNumber
+                    ).model,
+                    isHighMileage: isHighMileage,
+                    drivingPattern: profile.drivingPattern
+                ))
+                continue
+            }
+
+            // STP: standard / Extended Life.
+            if brandKey.contains("stp") {
+                results.append(contentsOf: STPPartResolver.recommendations(
+                    for: vehicle,
+                    category: category,
+                    oemNumber: oemNumber,
+                    isHighMileage: isHighMileage,
+                    drivingPattern: profile.drivingPattern
+                ))
+                continue
+            }
+
+            // Premium Guard: Optimal / Extended / Ultimate Synthetic, plus the
+            // matching ECOGARD number.
+            if brandKey.contains("premium guard") {
+                results.append(contentsOf: PremiumGuardPartResolver.recommendations(
+                    for: vehicle,
+                    category: category,
+                    oemNumber: oemNumber,
                     isHighMileage: isHighMileage,
                     drivingPattern: profile.drivingPattern
                 ))
@@ -235,7 +291,10 @@ final class AppModel {
                 oemReference: match.oemReference,
                 confidence: match.confidence,
                 note: match.note,
-                merchants: merchants
+                merchants: merchants,
+                crossReferences: FilterInterchange.crossReferenceList(
+                    excludingBrand: brand, oem: oemNumber, category: category
+                )
             ))
         }
         return rankedResults(results)
@@ -337,6 +396,19 @@ final class AppModel {
                     note: entry.note ?? "Standard blade lengths for this generation. Confirm the rear wiper and clip/arm type before buying."
                 )
             }
+            if category == .tires, let tire = entry.tire {
+                var lines = ["Factory sizes for this generation."]
+                if let note = entry.note { lines.append(note) }
+                lines.append(placardAdvice)
+                return ResolvedModel(
+                    model: tire.display,
+                    oemReference: nil,
+                    // Never better than "likely": the size follows the wheel,
+                    // and only the car itself says which wheel it has.
+                    confidence: .likely,
+                    note: lines.joined(separator: "\n")
+                )
+            }
             if brand == "OEM", let oem = entry.oem {
                 return ResolvedModel(
                     model: oem,
@@ -353,6 +425,23 @@ final class AppModel {
                     note: entry.note ?? "Catalog cross-reference for this generation. Verify before buying."
                 )
             }
+        }
+
+        let make = vehicle.make.lowercased()
+        let model = vehicle.model.lowercased()
+        let brandKey = brand.lowercased()
+
+        // 2. Direct brand entry in the curated map. Skipped when the engine
+        //    decides the filter family: this map is keyed by make/model only,
+        //    so on those platforms it hands back the other engine's part.
+        if engineSpecificOEMNumber(for: vehicle, category: category) == nil,
+           let direct = knownModelMap["\(make)|\(model)|\(category.rawValue)|\(brandKey)"] {
+            return ResolvedModel(
+                model: direct,
+                oemReference: oemNumber,
+                confidence: .exact,
+                note: "Catalog-confirmed for this make/model. Verify the year/engine variant."
+            )
         }
 
         // 3. OEM brand request.
@@ -372,7 +461,7 @@ final class AppModel {
         }
 
         // 4. Cross-reference from a known OEM number (high-likelihood, not guaranteed).
-        if let oemNumber, let cross = oemCrossReferenceModel(forBrand: brand, oemModel: oemNumber) {
+        if let oemNumber, let cross = oemCrossReferenceModel(forBrand: brand, oemModel: oemNumber, category: category) {
             return ResolvedModel(
                 model: cross,
                 oemReference: oemNumber,
@@ -382,6 +471,14 @@ final class AppModel {
         }
 
         // 5. No confident number — defer to the official finder instead of guessing.
+        if category == .tires {
+            return ResolvedModel(
+                model: nil,
+                oemReference: nil,
+                confidence: .verify,
+                note: "No factory size on file for this vehicle yet. \(placardAdvice)"
+            )
+        }
         return ResolvedModel(
             model: nil,
             oemReference: oemNumber,
@@ -392,11 +489,22 @@ final class AppModel {
         )
     }
 
+    /// The only authority for tire size and pressure, and the answer the app
+    /// can always give even with no data on file.
+    private var placardAdvice: String {
+        "Check the placard on the driver's door jamb — it lists the exact size your car left the factory with, and the pressures those sizes are rated at."
+    }
+
     private func knownOEMNumber(for vehicle: VehicleSpec, category: FilterCategory) -> String? {
         if category == .oilFilter,
            let unambiguous = unambiguousOilGroup(for: vehicle),
            let oem = CrossReferenceCatalog.part(in: unambiguous.group, brand: "OEM") {
             return oem
+        }
+
+        if let engineSpecific = engineSpecificOEMNumber(for: vehicle, category: category) {
+            return engineSpecific
+        }
         }
         if let oem = VehiclePartCatalog.entry(
             make: vehicle.make, model: vehicle.model, year: vehicle.year, category: category
@@ -495,6 +603,24 @@ final class AppModel {
         )
     }
 
+    /// Platforms whose filter family is decided by the engine rather than the
+    /// year, where resolving from make/model alone hands every brand the wrong
+    /// number. The Toyota/Lexus 3.5L V6 takes the 04152-YZZA1 cartridge while
+    /// the four-cylinder takes the 90915-YZZF2 spin-on — the app already knows
+    /// this for Mobil 1 and Purolator (see `authoritativeFilterModel`), so this
+    /// makes the same distinction available to every brand.
+    private func engineSpecificOEMNumber(for vehicle: VehicleSpec, category: FilterCategory) -> String? {
+        guard category == .oilFilter else { return nil }
+        let make = vehicle.make.lowercased()
+        let engine = vehicle.engine.lowercased()
+
+        let isToyotaFamily = (make == "toyota" || make == "lexus")
+        let isV6 = engine.contains("3.5") || engine.contains("v6") || engine.contains("2gr")
+        if isToyotaFamily && isV6 { return "04152-YZZA1" }
+
+        return nil
+    }
+
     private func electricNotApplicable(for vehicle: VehicleSpec, category: FilterCategory) -> FilterRecommendation {
         FilterRecommendation(
             id: "\(vehicle.id)|\(category.rawValue)|na-ev",
@@ -510,29 +636,37 @@ final class AppModel {
     private func recommendedBrands(for category: FilterCategory) -> [String] {
         switch category {
         case .oilFilter:
-            return ["OEM", "Mobil 1", "Purolator", "FRAM", "WIX", "K&N", "ACDelco", "AMSOIL", "NAPA", "Pennzoil", "STP"]
+            return ["OEM", "Mobil 1", "Purolator", "FRAM", "WIX", "STP", "Premium Guard", "K&N", "ACDelco", "AMSOIL", "NAPA", "Pennzoil"]
         case .engineAirFilter:
-            return ["OEM", "FRAM", "WIX", "Purolator", "K&N", "Baldwin", "Luber-finer"]
+            return ["OEM", "FRAM", "WIX", "Purolator", "STP", "Premium Guard", "K&N", "Baldwin", "Luber-finer"]
         case .cabinAirFilter:
-            return ["OEM", "EcoGard", "FRAM", "Bosch", "Purolator", "Interfil"]
+            return ["OEM", "EcoGard", "FRAM", "Bosch", "Purolator", "WIX", "STP", "Premium Guard", "Interfil"]
         case .fuelFilter:
             return ["OEM", "WIX", "FRAM", "Bosch", "ACDelco", "Baldwin", "NAPA", "Luber-finer"]
         case .transmissionFilter:
             return ["OEM", "WIX", "FRAM", "ACDelco", "Beck/Arnley"]
         case .wiperBlades:
             return ["Bosch", "Rain-X", "Trico", "PIAA", "Michelin"]
+        case .tires:
+            // Sizes come from the vehicle, not the brand, so every card shows
+            // the same fitment and differs only in where it sends you. Ordered
+            // by how widely each brand is stocked for mainstream fitments.
+            return ["Michelin", "Goodyear", "Bridgestone", "Continental", "Cooper"]
         }
     }
 
-    private func oemCrossReferenceModel(forBrand brand: String, oemModel: String) -> String? {
+    private func oemCrossReferenceModel(forBrand brand: String, oemModel: String, category: FilterCategory) -> String? {
         let brandKey = brand.lowercased()
         let oemKey = oemModel.uppercased()
-        let map = Self.oemCrossReferenceMap[oemKey] ?? [:]
-        if brandKey.contains("mobil") { return map["mobil"] }
-        if brandKey.contains("purolator") { return map["purolator"] }
-        if brandKey.contains("fram") { return map["fram"] }
-        if brandKey.contains("wix") { return map["wix"] }
-        return nil
+        let map = oemCrossReferenceMap[oemKey] ?? [:]
+        // This legacy map wins where it has an answer. A miss falls through to
+        // the shared interchange instead of returning nil, so the four brands
+        // named below are resolvable from OEM numbers the map never listed.
+        if brandKey.contains("mobil"), let hit = map["mobil"] { return hit }
+        if brandKey.contains("purolator"), let hit = map["purolator"] { return hit }
+        if brandKey.contains("fram"), let hit = map["fram"] { return hit }
+        if brandKey.contains("wix"), let hit = map["wix"] { return hit }
+        return FilterInterchange.partNumber(brand: brand, oem: oemModel, category: category)
     }
 
     private func authoritativeFilterModel(for vehicle: VehicleSpec, category: FilterCategory, brand: String) -> String? {
@@ -564,13 +698,24 @@ final class AppModel {
         return nil
     }
 
-    private static let oemCrossReferenceMap: [String: [String: String]] = [
-            // Toyota / Honda small spin-on (1.8–2.5L four-cylinder)
+    /// Make/model-keyed OEM numbers. Deliberately OEM-only; engine-sensitive
+    /// applications are resolved before this fallback.
+    private var knownModelMap: [String: String] {
+        [
+            "toyota|camry|oilFilter|oem": "90915-YZZF2",
+            "honda|accord|oilFilter|oem": "15400-PLM-A02",
+            "ford|f-150|oilFilter|oem": "FL-500S"
+        ]
+    }
+
+    private var oemCrossReferenceMap: [String: [String: String]] {
+        [
+            // Toyota / Lexus 1.8–2.5L spin-on.
             "90915-YZZF2": [
-                "mobil": "M1-110A",
-                "fram": "PH7317",
-                "wix": "51348",
-                "purolator": "L14459"
+                "mobil": "M1-103",
+                "fram": "PH4967",
+                "wix": "51394",
+                "purolator": "L14476"
             ],
             "15400-PLM-A02": [
                 "mobil": "M1-110A",
@@ -578,10 +723,15 @@ final class AppModel {
                 "wix": "51365",
                 "purolator": "L14610"
             ],
-            // Ford EcoBoost / 5.0L Coyote (others omitted pending verification)
+            // Ford EcoBoost / 3.3L Ti-VCT / 5.0L Coyote. WIX 57502 is the
+            // 4.09" canister that crosses to FL-500S; 51372 (carried here
+            // previously) is a different can.
             "FL-500S": [
                 "mobil": "M1-212A",
-                "wix": "51372"
+                "wix": "57502",
+                "fram": "PH10575",
+                "purolator": "L22500"
+            ]
         ]
     ]
 
@@ -628,10 +778,13 @@ final class AppModel {
     private func merchantLinksForRecommendation(query: String, category: FilterCategory, brand: String, vehicle: VehicleSpec? = nil, partNumber: String? = nil, oemReference: String? = nil) -> [MerchantOffer] {
         var links: [MerchantOffer] = []
 
-        // A precise gateway to every brand equivalent, keyed on the reliable OEM
-        // number — so even cards without a confident brand number still lead the
-        // user to the full, authoritative cross-reference list.
-        if category == .oilFilter, let oem = oemReference?.trimmingCharacters(in: .whitespaces), !oem.isEmpty {
+        if category == .tires {
+            return tireMerchantLinks(query: query, brand: brand, vehicle: vehicle)
+        }
+
+        if category == .oilFilter,
+           let oem = oemReference?.trimmingCharacters(in: .whitespaces),
+           !oem.isEmpty {
             links.append(
                 MerchantOffer(
                     id: "crossref-all",
@@ -639,6 +792,9 @@ final class AppModel {
                     subtitle: "Every brand for OEM \(oem)",
                     url: ExternalLinks.oilFilterCrossReferenceSearch(model: oem),
                     isAffiliate: false
+                )
+            )
+        }
                 )
             )
         }
@@ -788,6 +944,50 @@ final class AppModel {
             return MerchantOffer(id: "acdelco-finder", merchant: "GM / ACDelco Parts", subtitle: "Genuine ACDelco filters", url: ExternalLinks.gmGenuineParts, isAffiliate: false)
         }
         return nil
+
+/// Where to buy tires, installers first. NTB leads because it is the
+    /// affiliate partner and it fits what it sells; the rest are there so the
+    /// reader can price the same size elsewhere.
+    private func tireMerchantLinks(query: String, brand: String, vehicle: VehicleSpec?) -> [MerchantOffer] {
+        let vehicleQuery = vehicle.map { "\($0.year) \($0.make) \($0.model) tires \(brand)" } ?? query
+
+        return [
+            MerchantOffer(
+                id: "ntb-tires",
+                merchant: "NTB",
+                subtitle: "Brand-name tires at the guaranteed lowest price, fitted",
+                url: ExternalLinks.ntbTires,
+                isAffiliate: true
+            ),
+            MerchantOffer(
+                id: "tire-rack",
+                merchant: "Tire Rack",
+                subtitle: "Specs, test data and reviews by size",
+                url: ExternalLinks.sourceSearch(domain: "tirerack.com", query: vehicleQuery),
+                isAffiliate: false
+            ),
+            MerchantOffer(
+                id: "discount-tire",
+                merchant: "Discount Tire",
+                subtitle: "Fitting and rotation included",
+                url: ExternalLinks.sourceSearch(domain: "discounttire.com", query: vehicleQuery),
+                isAffiliate: false
+            ),
+            MerchantOffer(
+                id: "costco-tires",
+                merchant: "Costco",
+                subtitle: "Members — install and lifetime balance",
+                url: ExternalLinks.sourceSearch(domain: "costco.com", query: vehicleQuery),
+                isAffiliate: false
+            ),
+            MerchantOffer(
+                id: "walmart-tires",
+                merchant: "Walmart",
+                subtitle: "Budget fitting",
+                url: ExternalLinks.sourceSearch(domain: "walmart.com", query: vehicleQuery),
+                isAffiliate: false
+            )
+        ]
     }
 
     private func mobilRecommendationURL(for vehicle: VehicleSpec) -> URL? {
@@ -1003,6 +1203,24 @@ final class AppModel {
                 url: ExternalLinks.sourceSearch(domain: "wixfilters.com", query: query)
             ),
             LiveLookupSource(
+                id: "napa-gold",
+                title: "NAPA Gold",
+                subtitle: "WIX filters relabelled by NAPA — often the easier one to find in stock",
+                url: ExternalLinks.sourceSearch(domain: "napaonline.com", query: query)
+            ),
+            LiveLookupSource(
+                id: "stp",
+                title: "STP",
+                subtitle: "Champion Labs spin-ons — standard and Extended Life",
+                url: ExternalLinks.sourceSearch(domain: "stp.com", query: query)
+            ),
+            LiveLookupSource(
+                id: "premium-guard",
+                title: "Premium Guard",
+                subtitle: "PG part look-up by part number, VIN, or vehicle",
+                url: ExternalLinks.premiumGuardCatalog
+            ),
+            LiveLookupSource(
                 id: "crossref",
                 title: "Cross Reference",
                 subtitle: "Search cross-reference databases for equivalents",
@@ -1040,6 +1258,24 @@ final class AppModel {
                 title: "EcoGard Filter Lookup",
                 subtitle: "Search EcoGard catalog for this exact vehicle",
                 url: ExternalLinks.sourceSearch(domain: "ecogard.com", query: "\(query) filter lookup search catalog")
+            ),
+            LiveLookupSource(
+                id: "premium-guard-cabin",
+                title: "Premium Guard / PUREFLOW",
+                subtitle: "PG cabin filters — the same part ECOGARD sells under an XC number",
+                url: ExternalLinks.premiumGuardCabinAirFilters
+            ),
+            LiveLookupSource(
+                id: "wix-cabin",
+                title: "WIX Filter Finder",
+                subtitle: "Official cabin filter lookup for this vehicle",
+                url: ExternalLinks.wixFinder
+            ),
+            LiveLookupSource(
+                id: "stp-cabin",
+                title: "STP Cabin Filters",
+                subtitle: "STP cabin filters use the CAF number series",
+                url: ExternalLinks.stpProducts
             ),
             LiveLookupSource(
                 id: "carcarekiosk-cabin",
@@ -1089,27 +1325,27 @@ final class AppModel {
 
     func updateServiceProfile(_ profile: VehicleServiceProfile, for vehicle: VehicleSpec) {
         serviceProfiles[vehicle.id] = profile
-        AppModel.persistCodable(serviceProfiles, "service_profiles_v1")
+        persistCodable(serviceProfiles, "service_profiles_v1")
     }
 
     // MARK: Codable persistence helpers
 
-    static func loadCodable<T: Decodable>(_ key: String) -> T where T: ExpressibleByDictionaryLiteral {
-        guard let data = UserDefaults.standard.data(forKey: key),
+    static func loadCodable<T: Decodable>(_ key: String, from defaults: UserDefaults) -> T where T: ExpressibleByDictionaryLiteral {
+        guard let data = defaults.data(forKey: key),
               let decoded = try? JSONDecoder().decode(T.self, from: data) else {
             return [:]
         }
         return decoded
     }
 
-    static func persistCodable<T: Encodable>(_ value: T, _ key: String) {
+    private func persistCodable<T: Encodable>(_ value: T, _ key: String) {
         if let data = try? JSONEncoder().encode(value) {
-            UserDefaults.standard.set(data, forKey: key)
+            defaults.set(data, forKey: key)
         }
     }
 
     func persistServiceLog() {
-        AppModel.persistCodable(serviceLog, "service_log_v1")
+        persistCodable(serviceLog, "service_log_v1")
     }
 
     func applyMileagePreference(over75k: Bool, for vehicle: VehicleSpec) {
@@ -1159,7 +1395,7 @@ final class AppModel {
         var score = 45
         var rationale: [String] = []
 
-        if ["mobil1", "purolator", "fram", "wix"].contains(source.id) {
+        if ["mobil1", "purolator", "fram", "wix", "stp", "premium-guard"].contains(source.id) {
             score += 35
             rationale.append("Official manufacturer source")
         } else if source.id == "carcarekiosk" {
@@ -1259,15 +1495,19 @@ final class AppModel {
         return ClimateRecommendation(summary: summary, actionItems: actions)
     }
 
+    /// Picks the most part-number-shaped token out of recognised package text.
+    ///
+    /// This is a heuristic and is named honestly as one: it takes the first
+    /// token with letters and digits in a plausible shape, which on a real box
+    /// also describes lot codes and thread sizes. `PartScanIntelligence` prefers
+    /// the on-device reader precisely because this cannot tell them apart.
     func extractPartNumber(from recognizedText: String) -> String? {
         let upper = recognizedText.uppercased()
-        let pattern = #"\b[A-Z]{1,4}[- ]?[A-Z0-9]{2,8}\b"#
-        guard let regex = try? NSRegularExpression(pattern: pattern) else { return nil }
-        let nsText = upper as NSString
-        let matches = regex.matches(in: upper, range: NSRange(location: 0, length: nsText.length))
-        for match in matches {
-            let token = nsText.substring(with: match.range).replacingOccurrences(of: " ", with: "-")
-            if token.count >= 4 && token.rangeOfCharacter(from: .decimalDigits) != nil {
+        let tokenPattern = /\b[A-Z]{1,4}[- ]?[A-Z0-9]{2,8}\b/
+
+        for match in upper.matches(of: tokenPattern) {
+            let token = String(match.output).replacingOccurrences(of: " ", with: "-")
+            if token.count >= 4, token.contains(where: \.isNumber) {
                 return token
             }
         }
@@ -1510,6 +1750,7 @@ final class AppModel {
     func saveToGarage(_ vehicle: VehicleSpec) {
         garage.add(vehicle)
         garage.persist()
+        reindexGarageForSpotlight()
     }
 
     func removeFromGarage(_ vehicle: VehicleSpec) {
@@ -1518,6 +1759,7 @@ final class AppModel {
         if selectedVehicle?.id == vehicle.id {
             selectedVehicle = nil
         }
+        reindexGarageForSpotlight()
     }
 
     func removeFromGarage(at offsets: IndexSet) {
@@ -1527,6 +1769,7 @@ final class AppModel {
         if let selected = selectedVehicle, removed.contains(where: { $0.id == selected.id }) {
             selectedVehicle = nil
         }
+        reindexGarageForSpotlight()
     }
 
     func updateGarageVehicle(_ original: VehicleSpec, with updated: VehicleSpec) {
@@ -1534,6 +1777,18 @@ final class AppModel {
         garage.persist()
         if selectedVehicle?.id == original.id {
             selectedVehicle = updated
+        }
+        reindexGarageForSpotlight()
+    }
+
+    /// Publishes the garage to Spotlight so a vehicle is findable from system
+    /// search, and so `LookupFilterIntent` can be offered against it there.
+    /// Fire-and-forget: a failed index is a missing search result, not a failed
+    /// save, so it must never surface as an error over the garage edit.
+    func reindexGarageForSpotlight() {
+        let entities = garage.vehicles.map(VehicleEntity.init)
+        Task {
+            try? await CSSearchableIndex.default().indexAppEntities(entities)
         }
     }
 
