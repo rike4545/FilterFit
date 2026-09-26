@@ -84,7 +84,7 @@ enum PartScanIntelligence {
     /// present. The model path is an enhancement that appears only where the
     /// runtime supports it — nothing about it is required for the scanner to
     /// work, and no code path assumes it.
-    enum Capability {
+    enum Capability: Equatable {
         /// Vision text recognition plus the part-number heuristic. iOS 26.
         case textRecognition
         /// On-device Apple Intelligence model reading the package image
