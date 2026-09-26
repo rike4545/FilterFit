@@ -62,7 +62,8 @@ enum CrossReferenceCatalog {
                 CrossRefPart(brand: "STP Extended Life", partNumber: "S4967XL"),
                 CrossRefPart(brand: "WIX XP", partNumber: "51394XP"),
                 CrossRefPart(brand: "NAPA Gold", partNumber: "1394"),
-                CrossRefPart(brand: "NAPA Platinum", partNumber: "41394"),
+                CrossRefPart(brand: "NAPA Platinum", partNumber: "41394")
+            ],
             makes: ["toyota", "lexus"],
             engineIncludes: ["2ar", "2az", "2zr", "1zz", "1.8l"],
             engineExcludes: ["a25a", "m20a", "2gr-fks", "2gr-fse"],
@@ -79,7 +80,8 @@ enum CrossReferenceCatalog {
                 CrossRefPart(brand: "Purolator", partNumber: "PL25608"),
                 CrossRefPart(brand: "WIX XP", partNumber: "57047XP"),
                 CrossRefPart(brand: "NAPA Gold", partNumber: "7047"),
-                CrossRefPart(brand: "NAPA Platinum", partNumber: "47047"),
+                CrossRefPart(brand: "NAPA Platinum", partNumber: "47047")
+            ],
             makes: ["toyota", "lexus"],
             engineIncludes: ["a25a", "m20a", "2gr-fks", "2gr-fse"],
             years: 2015...2031
@@ -99,7 +101,8 @@ enum CrossReferenceCatalog {
                 CrossRefPart(brand: "ECOGARD", partNumber: "X4612"),
                 CrossRefPart(brand: "WIX XP", partNumber: "51365XP"),
                 CrossRefPart(brand: "NAPA Gold", partNumber: "1365"),
-                CrossRefPart(brand: "NAPA Platinum", partNumber: "41365"),
+                CrossRefPart(brand: "NAPA Platinum", partNumber: "41365")
+            ],
             makes: ["honda", "acura"],
             engineExcludes: ["hybrid", "electric"],
             years: 2001...2031
@@ -496,7 +499,8 @@ enum CrossReferenceCatalog {
             makes: ["mazda"],
             engineIncludes: ["turbo"],
             engineExcludes: ["diesel", "hybrid", "plug-in"],
-            years: 2016...2031,
+            years: 2016...2031
+        ),
         PartCrossReference(
             application: "Honda Civic / CR-V cabin air (2016+ platform)",
             category: .cabinAirFilter,
