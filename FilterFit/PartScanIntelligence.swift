@@ -144,8 +144,10 @@ enum PartScanIntelligence {
     @MainActor
     private static func modelReading(image: CGImage) async -> ScannedPartResult? {
         do {
-            // `instructions:` is an @InstructionsBuilder closure, not a value.
-            let session = LanguageModelSession(tools: [OCRTool(), BarcodeReaderTool()]) {
+            // Tool-backed OCR/barcode helpers are not implemented yet.
+            // Use a plain Foundation Models session until concrete Tool
+            // implementations are added.
+            let session = LanguageModelSession {
                 """
                 You identify automotive filter part numbers from photographs of \
                 product packaging, shelf tags and receipts.

@@ -77,6 +77,8 @@ enum ExternalLinks {
         switch category {
         case .oilFilter:        return premiumGuardOilFilters
         case .engineAirFilter:  return premiumGuardEngineAirFilters
+        case .fuelFilter, .transmissionFilter:
+            return premiumGuardCatalog
         case .cabinAirFilter:   return premiumGuardCabinAirFilters
         case .wiperBlades:      return premiumGuardCatalog
         case .tires:            return premiumGuardCatalog
