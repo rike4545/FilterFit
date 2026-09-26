@@ -163,14 +163,15 @@ struct PartScannerView: View {
 
     private var capabilityCard: some View {
         let capability = PartScanIntelligence.capability
+        let accent = capability == .modelReading ? AppColors.mainBlue : Color.gray
 
         return HStack(alignment: .top, spacing: 12) {
             Image(systemName: capability == .modelReading ? "apple.intelligence" : "text.viewfinder")
                 .font(.dyslexic(.title3))
-                .foregroundStyle(capability == .modelReading ? AppColors.mainBlue : .secondary)
+                .foregroundStyle(accent)
                 .frame(width: 42, height: 42)
                 .background(
-                    (capability == .modelReading ? AppColors.mainBlue : Color.secondary).opacity(0.10),
+                    accent.opacity(0.10),
                     in: RoundedRectangle(cornerRadius: 12, style: .continuous)
                 )
 
