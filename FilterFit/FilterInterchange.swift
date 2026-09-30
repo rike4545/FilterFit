@@ -46,17 +46,34 @@ enum FilterInterchange {
     /// The part number a brand publishes for an OEM application, if known.
     /// Brand matching is fuzzy in the same way the rest of the app is: a
     /// display name like "PurolatorONE™" or "Premium Guard" resolves to its key.
+    /// Falls back to the ACC table for oil filter applications the curated set
+    /// does not cover. That table declines where its listings for a brand are
+    /// different parts rather than tiers of one filter, so this can still return
+    /// nil for an application ACC covers — see ACCOilInterchange.
     static func partNumber(brand: String, oem: String?, category: FilterCategory) -> String? {
-        guard let group = group(forOEM: oem, category: category) else { return nil }
+        guard let group = group(forOEM: oem, category: category) else {
+            guard category == .oilFilter else { return nil }
+            return ACCOilInterchange.basePartNumber(brand: brand, oem: oem)
+        }
         let brandKey = brand.lowercased()
         if let exact = group.parts[brandKey] { return exact }
-        return group.parts.first { brandKey.contains($0.key) }?.value
+        if let fuzzy = group.parts.first(where: { brandKey.contains($0.key) })?.value { return fuzzy }
+        guard category == .oilFilter else { return nil }
+        return ACCOilInterchange.basePartNumber(brand: brand, oem: oem)
     }
 
     /// Every brand/part pair for an OEM application except the caller's own
     /// brand — used to show a buyer what else fits the same application.
+    ///
+    /// The curated groups win where they cover an application. Otherwise an oil
+    /// filter falls back to the ACC table, whose rows carry several numbers per
+    /// brand; those are joined with a slash rather than reduced to one.
     static func siblingParts(excludingBrand brand: String, oem: String?, category: FilterCategory) -> [(brand: String, partNumber: String)] {
-        guard let group = group(forOEM: oem, category: category) else { return [] }
+        guard let group = group(forOEM: oem, category: category) else {
+            guard category == .oilFilter else { return [] }
+            return ACCOilInterchange.siblingParts(excludingBrand: brand, oem: oem)
+                .map { (brand: $0.brand, partNumber: $0.partNumbers.joined(separator: " / ")) }
+        }
         let brandKey = brand.lowercased()
         return group.parts
             .filter { !brandKey.contains($0.key) }
@@ -68,14 +85,17 @@ enum FilterInterchange {
     /// for display on a result card. The OEM number leads the list when known,
     /// since it is the one a dealer counter will recognise.
     static func crossReferenceList(excludingBrand brand: String, oem: String?, category: FilterCategory) -> [String] {
-        guard let group = group(forOEM: oem, category: category) else { return [] }
+        let siblings = siblingParts(excludingBrand: brand, oem: oem, category: category)
+        guard !siblings.isEmpty else { return [] }
+        // The curated group's own spelling of the OEM number when it has one,
+        // otherwise the number the caller looked up.
+        guard let oemNumber = group(forOEM: oem, category: category)?.oem ?? oem else { return [] }
         let brandKey = brand.lowercased()
         var entries: [String] = []
         if !brandKey.contains("oem") {
-            entries.append("OEM \(group.oem)")
+            entries.append("OEM \(oemNumber)")
         }
-        entries += siblingParts(excludingBrand: brand, oem: oem, category: category)
-            .map { "\($0.brand) \($0.partNumber)" }
+        entries += siblings.map { "\($0.brand) \($0.partNumber)" }
         return entries
     }
 
@@ -136,10 +156,17 @@ enum FilterInterchange {
             category: .oilFilter,
             application: "Toyota / Lexus 3.5L V6 cartridge (2GR-FE/FKS — Camry V6, Highlander, RX)",
             parts: [
-                "fram": "CH10358",
+                "fram": "CH9972",
                 "wix": "57047",
-                "purolator": "PL25608",
-                "mobil": "M1C-251A"
+                "purolator": "L25608",
+                "mobil": "M1C-251",
+                "stp": "S9972",
+                "premium guard": "PG5608",
+                "k&n": "HP-7020",
+                "napa": "7047",
+                "ac delco": "PF2259",
+                "denso": "150-3020",
+                "motorcraft": "FL-2060"
             ]
         ),
         FilterInterchangeGroup(
@@ -148,12 +175,18 @@ enum FilterInterchange {
             application: "Honda / Acura 1.5–2.4L spin-on (Civic, Accord, CR-V, HR-V)",
             parts: [
                 "fram": "PH7317",
-                "wix": "51365",
+                "wix": "51356",
                 "purolator": "L14610",
-                "mobil": "M1-110A",
+                "mobil": "M1-110",
                 "bosch": "3330",
                 "stp": "S7317",
-                "premium guard": "PG4612"
+                "premium guard": "PG4610",
+                "k&n": "HP-1010",
+                "napa": "1356",
+                "ac delco": "PF2057",
+                "denso": "150-2003",
+                "motorcraft": "FL821",
+                "super tech": "ST7317"
             ]
         ),
         FilterInterchangeGroup(
