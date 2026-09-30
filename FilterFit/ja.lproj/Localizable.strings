@@ -179,3 +179,122 @@
 "Deals on eBay" = "eBayのお得情報";
 "Referrals" = "紹介";
 "Accessories" = "アクセサリー";
+
+/* オンボーディング、整備画面、お得情報、概要、天気の提案（2026-06-20 追加） */
+"Welcome to FilterFit" = "FilterFit へようこそ";
+"Exact filter matches" = "フィルターの完全一致";
+"Oil, engine air, cabin air, and wiper fitments in seconds." = "オイル・エンジンエアー・キャビンエアー・ワイパーを数秒で。";
+"Your garage, decoded" = "ガレージ情報を解析";
+"Save vehicles or scan a VIN to auto-fill the details." = "車両を保存するか、VINをスキャンして詳細を自動入力。";
+"Stay on schedule" = "メンテ時期を管理";
+"Track oil-change intervals and get reminders before you're due." = "オイル交換の間隔を記録し、時期が来る前にリマインド。";
+"Deals & savings" = "お得情報と節約";
+"Curated parts deals and accessory offers in one place." = "厳選したパーツのセールとアクセサリーを一か所に。";
+"Get Started" = "始める";
+"Service" = "整備";
+"Nothing to Service" = "整備の対象なし";
+"Your saved vehicles are electric, so there's no engine oil to track." = "保存した車両はEVのため、エンジンオイルの管理は不要です。";
+"All caught up" = "すべて最新です";
+"No oil changes are due across your garage." = "ガレージ内にオイル交換の予定はありません。";
+"Tap a vehicle below to log service or set a reminder." = "下の車両をタップして整備を記録、またはリマインダーを設定。";
+"Vehicles" = "車両";
+"No Vehicles Yet" = "車両がまだありません";
+"Add a vehicle to your Garage to start tracking oil-change intervals and reminders." = "ガレージに車両を追加すると、オイル交換の間隔やリマインダーを管理できます。";
+"Next Oil Change" = "次回のオイル交換";
+"Deals & Savings" = "お得情報と節約";
+"Pick a Vehicle" = "車両を選択";
+"Add another vehicle" = "別の車両を追加";
+"Due now" = "今すぐ";
+"Due soon" = "まもなく";
+"On track" = "順調";
+"Referrals & Accessories" = "紹介とアクセサリー";
+"Insights" = "概要";
+"Records logged" = "記録件数";
+"Avg oil interval" = "平均オイル交換間隔";
+"Total spent" = "合計費用";
+"Avg per service" = "1回あたりの平均";
+"weather.suggestion.great" = "オイル交換やフィルター交換に最適なタイミングです。";
+"weather.suggestion.okay" = "短い作業ならOK。ワックスやパネルを開ける作業は穏やかな日に。";
+"weather.suggestion.wait" = "屋内作業向き。フィルターの注文、整備の記録、次回交換の計画を。";
+
+"Oil Changed" = "オイル交換済み";
+"Log Oil Change" = "オイル交換を記録";
+
+/* Vehicle profile, maintenance snapshot and issue reporting */
+"All Filters" = "すべてのフィルター";
+"Annual mileage" = "年間走行距離";
+"Cabin" = "キャビン";
+"Cancel" = "キャンセル";
+"Clear" = "消去";
+"Climate" = "天候";
+"Current mileage" = "現在の走行距離";
+"Details (optional)" = "詳細（任意）";
+"Driving pattern" = "走行パターン";
+"Edit Vehicle Profile" = "車両プロフィールを編集";
+"FilterFit Results" = "FilterFit の検索結果";
+"Interval" = "交換間隔";
+"Last oil change" = "前回のオイル交換";
+"Maintenance Snapshot" = "整備の概要";
+"Mileage" = "走行距離";
+"Next service" = "次回の整備";
+"Oil" = "オイル";
+"Preview" = "プレビュー";
+"Privacy Choices" = "プライバシー設定";
+"Profile" = "プロフィール";
+"Remaining" = "残り";
+"Report Issue" = "問題を報告";
+"Report an Issue" = "問題を報告する";
+"Reports help improve FilterFit's catalog for everyone. No account or personal info is attached." = "報告は、すべてのユーザーのために FilterFit のカタログを改善するのに役立ちます。アカウントや個人情報は添付されません。";
+"Save" = "保存";
+"Share Results" = "結果を共有";
+"Start Lookup" = "検索を開始";
+"Status" = "ステータス";
+"Submit" = "送信";
+"Thanks!" = "ありがとうございます！";
+"This Fit" = "適合しました";
+"Usage" = "使用状況";
+"Vehicle Actions" = "車両の操作";
+"Vehicle Profile" = "車両プロフィール";
+"Verified Sources" = "確認済みの情報源";
+"Verify part number" = "品番を確認";
+"What did you find instead?" = "実際に適合した品番は？";
+"What's wrong?" = "どのような問題ですか？";
+"recents.result_count" = "%d 件";
+"report.reason.does_not_fit" = "自分の車両に適合しない";
+"report.reason.missing_filter" = "自分の車両のフィルターが表示されない";
+"report.reason.other" = "その他の問題";
+"report.reason.wrong_part_number" = "品番が間違っている";
+
+/* Results screen: collapsed brands + coverage summary */
+"Other brands" = "その他のブランド";
+"No confirmed number for this vehicle yet — check the brand's official finder." = "この車両の品番はまだ確認できていません。ブランド公式の検索でご確認ください。";
+"results.coverage" = "%2$d ブランド中 %1$d ブランドで品番を確認済みです。";
+"results.coverage.none" = "この車両の確認済み品番はまだありません。下記の公式検索でご確認ください。";
+
+/* Results: engine disambiguation */
+"results.engine.needed.title" = "エンジンはどれですか？";
+"results.engine.needed.body" = "この車両はエンジンによってオイルフィルターが異なります。正確な品番を表示するには、車両のエンジンを設定してください:";
+
+/* Cross-Reference screen */
+"Part Number" = "品番";
+"e.g. 90915-YZZF2, PH7317, COR9972ACC" = "例: 90915-YZZF2, PH7317, COR9972ACC";
+"Find Cross-References" = "互換品番を検索";
+"No interchange match in our catalog for \"%@\". Use the official finders below to confirm an equivalent." = "「%@」に一致する互換情報がカタログにありません。下記の公式検索で同等品をご確認ください。";
+"FRAM CORE Substitution" = "FRAM CORE 代替品";
+"Source: a Walmart in-store notice listing out-of-stock FRAM CORE filters and their suggested replacements — not a manufacturer catalog. Confirm fitment before buying." = "出典: 在庫切れの FRAM CORE フィルターと推奨代替品を掲載した Walmart 店頭の案内です。メーカーのカタログではありません。購入前に適合をご確認ください。";
+"Search Amazon for %@" = "Amazon で %@ を検索";
+"Verify & Buy" = "確認と購入";
+"Cross-references are a starting point — always confirm fitment with the official finder before buying." = "互換情報はあくまで出発点です。購入前に必ず公式の検索で適合をご確認ください。";
+"Full cross-reference database" = "互換データベース全体";
+"WIX Filter Finder" = "WIX フィルター検索";
+"FRAM Parts Search" = "FRAM 部品検索";
+"Purolator Part Finder" = "Purolator 部品検索";
+"K&N Filter Finder" = "K&N フィルター検索";
+"AMSOIL Master Cross-Reference" = "AMSOIL 互換表";
+"NAPA Filter Lookup" = "NAPA フィルター検索";
+"Baldwin Filter Finder" = "Baldwin フィルター検索";
+"Luber-finer Catalog" = "Luber-finer カタログ";
+"Champion Labs Part Search" = "Champion Labs 部品検索";
+"Search RockAuto for \"%@\"" = "RockAuto で「%@」を検索";
+"Search Amazon for \"%@\"" = "Amazon で「%@」を検索";
+"Cross-Reference" = "互換品番";

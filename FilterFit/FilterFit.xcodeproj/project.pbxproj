@@ -8,17 +8,27 @@
 
 /* Begin PBXBuildFile section */
 		0E1584FF8985500085C67246 /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = C288D5252B7FEDCF2B3F1A12 /* FirebaseAnalytics */; };
+		1AD0B3A2C4E5F60718293A4B /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = 2AD0B3A2C4E5F60718293A4C /* GoogleMobileAds */; };
 		2207CEBE6D5E9E14C7E2F217 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = 313FEC67088D1AC93621552A /* FirebaseCore */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		0B8FE8C58B23D2288819C897 /* FilterFit.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FilterFit.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		A11CE5700000000000000003 /* FilterFitTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FilterFitTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		9310C3072FF2D31C0037F1A6 /* FilterFit.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = FilterFit.xcodeproj; sourceTree = "<group>"; };
+		9315A44E301E448F003954B7 /* FilterFit.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = FilterFit.xcodeproj; sourceTree = "<group>"; };
+		932C820D2FF0D66B005DBFA5 /* FilterFit.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = FilterFit.xcodeproj; sourceTree = "<group>"; };
 		934C7E002FE4A1E400D2FFB0 /* FilterFit.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = FilterFit.xcodeproj; sourceTree = "<group>"; };
+		937BB16A2FF37485005D7902 /* FilterFit.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = FilterFit.xcodeproj; sourceTree = "<group>"; };
+		937BB1E42FF5C153005D7902 /* FilterFit.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = FilterFit.xcodeproj; sourceTree = "<group>"; };
 		9386DCB92FE4A45500A0B0F9 /* FilterFit.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = FilterFit.xcodeproj; sourceTree = "<group>"; };
 		9386DDE62FE4EC4D00A0B0F9 /* FilterFit.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = FilterFit.xcodeproj; sourceTree = "<group>"; };
 		9386E0002FE4FAB100A0B0F9 /* FilterFit.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = FilterFit.xcodeproj; sourceTree = "<group>"; };
 		9396978A2FE49F7A00153D0A /* FilterFit.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = FilterFit.xcodeproj; sourceTree = "<group>"; };
+		93AFFFF82FE89EA700C20BA5 /* FilterFit.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = FilterFit.xcodeproj; sourceTree = "<group>"; };
+		93D4727E30031C8E00C018AD /* FilterFit.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = FilterFit.xcodeproj; sourceTree = "<group>"; };
+		93E4057C30468C3600E7F04D /* FilterFit.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = FilterFit.xcodeproj; sourceTree = "<group>"; };
+		93E4D7513003F69D0003A43A /* FilterFit.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = FilterFit.xcodeproj; sourceTree = "<group>"; };
+		A11CE5700000000000000003 /* FilterFitTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FilterFitTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -43,6 +53,7 @@
 			files = (
 				2207CEBE6D5E9E14C7E2F217 /* FirebaseCore in Frameworks */,
 				0E1584FF8985500085C67246 /* FirebaseAnalytics in Frameworks */,
+				1AD0B3A2C4E5F60718293A4B /* GoogleMobileAds in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -65,7 +76,32 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
+		9310C3282FF2D31C0037F1A6 /* Products */ = {
+			isa = PBXGroup;
+			name = Products;
+			sourceTree = "<group>";
+		};
+		9315A472301E448F003954B7 /* Products */ = {
+			isa = PBXGroup;
+			name = Products;
+			sourceTree = "<group>";
+		};
+		932C822D2FF0D66B005DBFA5 /* Products */ = {
+			isa = PBXGroup;
+			name = Products;
+			sourceTree = "<group>";
+		};
 		934C7E1C2FE4A1E400D2FFB0 /* Products */ = {
+			isa = PBXGroup;
+			name = Products;
+			sourceTree = "<group>";
+		};
+		937BB18B2FF37485005D7902 /* Products */ = {
+			isa = PBXGroup;
+			name = Products;
+			sourceTree = "<group>";
+		};
+		937BB2062FF5C153005D7902 /* Products */ = {
 			isa = PBXGroup;
 			name = Products;
 			sourceTree = "<group>";
@@ -86,6 +122,26 @@
 			sourceTree = "<group>";
 		};
 		939697922FE49F7A00153D0A /* Products */ = {
+			isa = PBXGroup;
+			name = Products;
+			sourceTree = "<group>";
+		};
+		93AF00182FE89EA700C20BA5 /* Products */ = {
+			isa = PBXGroup;
+			name = Products;
+			sourceTree = "<group>";
+		};
+		93D472A130031C8E00C018AD /* Products */ = {
+			isa = PBXGroup;
+			name = Products;
+			sourceTree = "<group>";
+		};
+		93E405A130468C3600E7F04D /* Products */ = {
+			isa = PBXGroup;
+			name = Products;
+			sourceTree = "<group>";
+		};
+		93E4D7743003F69D0003A43A /* Products */ = {
 			isa = PBXGroup;
 			name = Products;
 			sourceTree = "<group>";
@@ -121,6 +177,7 @@
 			packageProductDependencies = (
 				313FEC67088D1AC93621552A /* FirebaseCore */,
 				C288D5252B7FEDCF2B3F1A12 /* FirebaseAnalytics */,
+				2AD0B3A2C4E5F60718293A4C /* GoogleMobileAds */,
 			);
 			productName = FilterFit;
 			productReference = 0B8FE8C58B23D2288819C897 /* FilterFit.app */;
@@ -175,7 +232,7 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 2650;
-				LastUpgradeCheck = 2650;
+				LastUpgradeCheck = 2660;
 				TargetAttributes = {
 					99889D60A11D60E2AA54819D = {
 						CreatedOnToolsVersion = 16.0;
@@ -196,22 +253,60 @@
 				"es-GT",
 				it,
 				Base,
+				ru,
 			);
 			mainGroup = FB9BB5E2726DA0998FA0B774;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				6B49FFC2396172909D2F19D7 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+				3AD0B3A2C4E5F60718293A4D /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */,
 			);
 			productRefGroup = 4FA33076EAECEB132DE7726D /* Products */;
 			projectDirPath = "";
 			projectReferences = (
 				{
-					ProductGroup = 9386DCD52FE4A45500A0B0F9 /* Products */;
-					ProjectRef = 9386DCB92FE4A45500A0B0F9 /* FilterFit.xcodeproj */;
+					ProductGroup = 9310C3282FF2D31C0037F1A6 /* Products */;
+					ProjectRef = 9310C3072FF2D31C0037F1A6 /* FilterFit.xcodeproj */;
+				},
+				{
+					ProductGroup = 9315A472301E448F003954B7 /* Products */;
+					ProjectRef = 9315A44E301E448F003954B7 /* FilterFit.xcodeproj */;
+				},
+				{
+					ProductGroup = 937BB2062FF5C153005D7902 /* Products */;
+					ProjectRef = 937BB1E42FF5C153005D7902 /* FilterFit.xcodeproj */;
 				},
 				{
 					ProductGroup = 9386DE022FE4EC4D00A0B0F9 /* Products */;
 					ProjectRef = 9386DDE62FE4EC4D00A0B0F9 /* FilterFit.xcodeproj */;
+				},
+				{
+					ProductGroup = 932C822D2FF0D66B005DBFA5 /* Products */;
+					ProjectRef = 932C820D2FF0D66B005DBFA5 /* FilterFit.xcodeproj */;
+				},
+				{
+					ProductGroup = 93E4D7743003F69D0003A43A /* Products */;
+					ProjectRef = 93E4D7513003F69D0003A43A /* FilterFit.xcodeproj */;
+				},
+				{
+					ProductGroup = 93E405A130468C3600E7F04D /* Products */;
+					ProjectRef = 93E4057C30468C3600E7F04D /* FilterFit.xcodeproj */;
+				},
+				{
+					ProductGroup = 9386DCD52FE4A45500A0B0F9 /* Products */;
+					ProjectRef = 9386DCB92FE4A45500A0B0F9 /* FilterFit.xcodeproj */;
+				},
+				{
+					ProductGroup = 93D472A130031C8E00C018AD /* Products */;
+					ProjectRef = 93D4727E30031C8E00C018AD /* FilterFit.xcodeproj */;
+				},
+				{
+					ProductGroup = 937BB18B2FF37485005D7902 /* Products */;
+					ProjectRef = 937BB16A2FF37485005D7902 /* FilterFit.xcodeproj */;
+				},
+				{
+					ProductGroup = 93AF00182FE89EA700C20BA5 /* Products */;
+					ProjectRef = 93AFFFF82FE89EA700C20BA5 /* FilterFit.xcodeproj */;
 				},
 				{
 					ProductGroup = 9386E01A2FE4FAB100A0B0F9 /* Products */;
@@ -274,6 +369,7 @@
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS = YES;
+				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_ENABLE_MODULES = YES;
@@ -291,6 +387,7 @@
 				CLANG_WARN_INFINITE_RECURSION = YES;
 				CLANG_WARN_INT_CONVERSION = YES;
 				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
 				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
 				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
 				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
@@ -302,6 +399,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = RT25WXR9M5;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
@@ -317,6 +415,7 @@
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				VALIDATE_PRODUCT = YES;
@@ -329,8 +428,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 55;
-				DEVELOPMENT_TEAM = "";
+				CURRENT_PROJECT_VERSION = 66;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Info.plist;
@@ -341,9 +439,9 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2026.06.18;
+				MARKETING_VERSION = 2026.08.31;
 				OTHER_LDFLAGS = "-ObjC";
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.FilterFit;
+				PRODUCT_BUNDLE_IDENTIFIER = Me.FilterFit;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -351,7 +449,7 @@
 				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 6.0;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
 		};
@@ -361,8 +459,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 55;
-				DEVELOPMENT_TEAM = "";
+				CURRENT_PROJECT_VERSION = 66;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Info.plist;
@@ -373,9 +470,9 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2026.06.18;
+				MARKETING_VERSION = 2026.08.31;
 				OTHER_LDFLAGS = "-ObjC";
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.FilterFit;
+				PRODUCT_BUNDLE_IDENTIFIER = Me.FilterFit;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -383,7 +480,7 @@
 				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 6.0;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
 		};
@@ -392,6 +489,7 @@
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS = YES;
+				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_ENABLE_MODULES = YES;
@@ -409,6 +507,7 @@
 				CLANG_WARN_INFINITE_RECURSION = YES;
 				CLANG_WARN_INT_CONVERSION = YES;
 				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
 				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
 				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
 				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
@@ -420,6 +519,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = RT25WXR9M5;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -443,6 +543,7 @@
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
@@ -517,6 +618,14 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		3AD0B3A2C4E5F60718293A4D /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/googleads/swift-package-manager-google-mobile-ads";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 12.0.0;
+			};
+		};
 		6B49FFC2396172909D2F19D7 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
@@ -528,6 +637,11 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		2AD0B3A2C4E5F60718293A4C /* GoogleMobileAds */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 3AD0B3A2C4E5F60718293A4D /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */;
+			productName = GoogleMobileAds;
+		};
 		313FEC67088D1AC93621552A /* FirebaseCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 6B49FFC2396172909D2F19D7 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;

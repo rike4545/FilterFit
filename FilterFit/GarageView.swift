@@ -8,7 +8,7 @@ struct GarageView: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            Group {
                 if model.garage.vehicles.isEmpty {
                     ContentUnavailableView {
                         Label("No Saved Vehicles", systemImage: "car")
@@ -23,53 +23,58 @@ struct GarageView: View {
                         .buttonStyle(.borderedProminent)
                     }
                 } else {
-                    Section("Saved Vehicles") {
-                        ForEach(model.garage.vehicles, id: \.id) { v in
-                            NavigationLink {
-                                CategoryPickerView(vehicle: v)
-                            } label: {
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(v.displayName).font(.dyslexic(.headline))
-                                    Text(v.detailLine).font(.dyslexic(.subheadline)).foregroundStyle(.secondary)
-                                }
-                            }
-                            .swipeActions(edge: .trailing) {
-                                Button(role: .destructive) {
-                                    model.removeFromGarage(v)
+                    List {
+                        Section("Saved Vehicles") {
+                            ForEach(model.garage.vehicles, id: \.id) { v in
+                                NavigationLink {
+                                    CategoryPickerView(vehicle: v)
                                 } label: {
-                                    Label("Remove", systemImage: "trash")
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Text(v.displayName).font(.dyslexic(.headline))
+                                        Text(v.detailLine).font(.dyslexic(.subheadline)).foregroundStyle(.secondary)
+                                    }
                                 }
+                                .swipeActions(edge: .trailing) {
+                                    Button(role: .destructive) {
+                                        model.removeFromGarage(v)
+                                    } label: {
+                                        Label("Remove", systemImage: "trash")
+                                    }
 
-                                Button {
-                                    vehicleToEdit = v
-                                } label: {
-                                    Label("Edit", systemImage: "pencil")
+                                    Button {
+                                        vehicleToEdit = v
+                                    } label: {
+                                        Label("Edit", systemImage: "pencil")
+                                    }
+                                    .tint(.blue)
                                 }
-                                .tint(.blue)
+                                .contextMenu {
+                                    Button {
+                                        model.selectedVehicle = v
+                                    } label: {
+                                        Label("Set as Selected", systemImage: "checkmark.circle")
+                                    }
+                                    Button {
+                                        vehicleToEdit = v
+                                    } label: {
+                                        Label("Edit", systemImage: "pencil")
+                                    }
+                                    Button(role: .destructive) {
+                                        model.removeFromGarage(v)
+                                    } label: {
+                                        Label("Remove", systemImage: "trash")
+                                    }
+                                }
                             }
-                            .contextMenu {
-                                Button {
-                                    model.selectedVehicle = v
-                                } label: {
-                                    Label("Set as Selected", systemImage: "checkmark.circle")
-                                }
-                                Button {
-                                    vehicleToEdit = v
-                                } label: {
-                                    Label("Edit", systemImage: "pencil")
-                                }
-                                Button(role: .destructive) {
-                                    model.removeFromGarage(v)
-                                } label: {
-                                    Label("Remove", systemImage: "trash")
-                                }
-                            }
+                            .onDelete { model.removeFromGarage(at: $0) }
                         }
-                        .onDelete { model.removeFromGarage(at: $0) }
                     }
                 }
             }
             .navigationTitle("Garage")
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                AdBannerView(adUnitID: AdsManager.AdUnit.banner)
+            }
             .toolbar {
                 if !model.garage.vehicles.isEmpty {
                     ToolbarItem(placement: .topBarLeading) { EditButton() }

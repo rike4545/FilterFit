@@ -9,35 +9,34 @@ struct DealsView: View {
     @State private var note = ""
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
-                    Picker("Category", selection: $selectedCategory) {
-                        Text("All").tag(nil as FilterCategory?)
-                        ForEach(FilterCategory.allCases) { category in
-                            Text(category.title).tag(category as FilterCategory?)
-                        }
-                    }
-                    .pickerStyle(.segmented)
-                    .accessibilityHint("Filters the deals list by part category.")
-
-                    Text("Amazon affiliate links stay first. Other saved deals follow.")
-                        .font(.dyslexic(.caption))
-                        .foregroundStyle(AppColors.textSecondary)
-
-                    ForEach(filteredDeals) { deal in
-                        dealCard(deal)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                Picker("Category", selection: $selectedCategory) {
+                    Text("All").tag(nil as FilterCategory?)
+                    ForEach(FilterCategory.allCases) { category in
+                        Text(category.title).tag(category as FilterCategory?)
                     }
                 }
-                .padding(16)
+                .pickerStyle(.segmented)
+                .accessibilityHint("Filters the deals list by part category.")
+
+                Text("Amazon affiliate links stay first. Other saved deals follow.")
+                    .font(.dyslexic(.caption))
+                    .foregroundStyle(AppColors.textSecondary)
+
+                ForEach(filteredDeals) { deal in
+                    dealCard(deal)
+                }
             }
-            .background(AppColors.pageBackground.ignoresSafeArea())
-            .navigationTitle("Deals")
+            .padding(16)
         }
+        .background(AppColors.pageBackground.ignoresSafeArea())
+        .navigationTitle("Deals")
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     private var filteredDeals: [DealRecord] {
-        model.amazonFirstDeals().filter { deal in
+        model.featuredDeals().filter { deal in
             selectedCategory == nil || deal.category == selectedCategory
         }
     }
@@ -103,6 +102,8 @@ struct DealsView: View {
 }
 
 #Preview {
-    DealsView()
-        .environment(AppModel())
+    NavigationStack {
+        DealsView()
+    }
+    .environment(AppModel())
 }

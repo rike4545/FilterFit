@@ -179,3 +179,122 @@
 "Deals on eBay" = "eBay 优惠";
 "Referrals" = "推荐";
 "Accessories" = "配件";
+
+/* 引导、保养页、优惠、概览、天气建议（2026-06-20 新增） */
+"Welcome to FilterFit" = "欢迎使用 FilterFit";
+"Exact filter matches" = "精准匹配滤清器";
+"Oil, engine air, cabin air, and wiper fitments in seconds." = "几秒钟找到机油、发动机空气、空调和雨刷配件。";
+"Your garage, decoded" = "解析你的车库";
+"Save vehicles or scan a VIN to auto-fill the details." = "保存车辆或扫描 VIN 自动填写信息。";
+"Stay on schedule" = "按时保养";
+"Track oil-change intervals and get reminders before you're due." = "记录换油周期，并在到期前提醒你。";
+"Deals & savings" = "优惠与省钱";
+"Curated parts deals and accessory offers in one place." = "精选配件优惠和配件一站获取。";
+"Get Started" = "开始使用";
+"Service" = "保养";
+"Nothing to Service" = "无需保养";
+"Your saved vehicles are electric, so there's no engine oil to track." = "你保存的车辆是电动车，无需跟踪发动机机油。";
+"All caught up" = "全部已处理";
+"No oil changes are due across your garage." = "车库中没有到期的换油。";
+"Tap a vehicle below to log service or set a reminder." = "点按下方车辆以记录保养或设置提醒。";
+"Vehicles" = "车辆";
+"No Vehicles Yet" = "暂无车辆";
+"Add a vehicle to your Garage to start tracking oil-change intervals and reminders." = "在车库中添加车辆，即可开始跟踪换油周期和提醒。";
+"Next Oil Change" = "下次换油";
+"Deals & Savings" = "优惠与省钱";
+"Pick a Vehicle" = "选择车辆";
+"Add another vehicle" = "添加其他车辆";
+"Due now" = "立即";
+"Due soon" = "即将";
+"On track" = "正常";
+"Referrals & Accessories" = "推荐与配件";
+"Insights" = "概览";
+"Records logged" = "记录数";
+"Avg oil interval" = "平均换油里程";
+"Total spent" = "总花费";
+"Avg per service" = "每次平均";
+"weather.suggestion.great" = "适合趁机更换机油或滤清器。";
+"weather.suggestion.okay" = "适合快速作业；打蜡和拆面板等留到更平静的日子。";
+"weather.suggestion.wait" = "更适合室内任务：订购滤清器、记录保养或规划下次更换。";
+
+"Oil Changed" = "已换机油";
+"Log Oil Change" = "记录换油";
+
+/* Vehicle profile, maintenance snapshot and issue reporting */
+"All Filters" = "全部滤清器";
+"Annual mileage" = "年行驶里程";
+"Cabin" = "空调";
+"Cancel" = "取消";
+"Clear" = "清除";
+"Climate" = "天气";
+"Current mileage" = "当前里程";
+"Details (optional)" = "详情（可选）";
+"Driving pattern" = "驾驶习惯";
+"Edit Vehicle Profile" = "编辑车辆资料";
+"FilterFit Results" = "FilterFit 查询结果";
+"Interval" = "保养间隔";
+"Last oil change" = "上次换机油";
+"Maintenance Snapshot" = "保养概览";
+"Mileage" = "里程";
+"Next service" = "下次保养";
+"Oil" = "机油";
+"Preview" = "预览";
+"Privacy Choices" = "隐私选项";
+"Profile" = "资料";
+"Remaining" = "剩余";
+"Report Issue" = "报告问题";
+"Report an Issue" = "报告问题";
+"Reports help improve FilterFit's catalog for everyone. No account or personal info is attached." = "你的反馈有助于为所有用户改进 FilterFit 的数据库。不会附带账号或个人信息。";
+"Save" = "保存";
+"Share Results" = "分享结果";
+"Start Lookup" = "开始查询";
+"Status" = "状态";
+"Submit" = "提交";
+"Thanks!" = "谢谢！";
+"This Fit" = "匹配成功";
+"Usage" = "使用情况";
+"Vehicle Actions" = "车辆操作";
+"Vehicle Profile" = "车辆资料";
+"Verified Sources" = "已核实来源";
+"Verify part number" = "核对零件编号";
+"What did you find instead?" = "你实际找到的是哪个？";
+"What's wrong?" = "遇到什么问题？";
+"recents.result_count" = "%d 个选项";
+"report.reason.does_not_fit" = "不适配我的车辆";
+"report.reason.missing_filter" = "没有列出我车辆的滤清器";
+"report.reason.other" = "其他问题";
+"report.reason.wrong_part_number" = "零件编号有误";
+
+/* Results screen: collapsed brands + coverage summary */
+"Other brands" = "其他品牌";
+"No confirmed number for this vehicle yet — check the brand's official finder." = "尚未确认该车辆的零件编号 — 请查看品牌官方查询工具。";
+"results.coverage" = "%2$d 个品牌中有 %1$d 个已确认零件编号。";
+"results.coverage.none" = "尚未确认该车辆的零件编号 — 请使用下方的官方查询工具。";
+
+/* Results: engine disambiguation */
+"results.engine.needed.title" = "哪种发动机？";
+"results.engine.needed.body" = "该车辆的机油滤清器因发动机而异。请设置车辆的发动机以获取准确的零件编号：";
+
+/* Cross-Reference screen */
+"Part Number" = "零件编号";
+"e.g. 90915-YZZF2, PH7317, COR9972ACC" = "例如 90915-YZZF2、PH7317、COR9972ACC";
+"Find Cross-References" = "查找互换编号";
+"No interchange match in our catalog for \"%@\". Use the official finders below to confirm an equivalent." = "数据库中没有与“%@”匹配的互换信息。请使用下方的官方查询工具确认等效件。";
+"FRAM CORE Substitution" = "FRAM CORE 替代件";
+"Source: a Walmart in-store notice listing out-of-stock FRAM CORE filters and their suggested replacements — not a manufacturer catalog. Confirm fitment before buying." = "来源：Walmart 店内告示，列出缺货的 FRAM CORE 滤清器及其建议替代件，并非厂家目录。购买前请确认适配。";
+"Search Amazon for %@" = "在 Amazon 搜索 %@";
+"Verify & Buy" = "确认与购买";
+"Cross-references are a starting point — always confirm fitment with the official finder before buying." = "互换信息仅供参考 — 购买前请务必使用官方查询工具确认适配。";
+"Full cross-reference database" = "完整互换数据库";
+"WIX Filter Finder" = "WIX 滤清器查询";
+"FRAM Parts Search" = "FRAM 零件搜索";
+"Purolator Part Finder" = "Purolator 零件查询";
+"K&N Filter Finder" = "K&N 滤清器查询";
+"AMSOIL Master Cross-Reference" = "AMSOIL 互换总表";
+"NAPA Filter Lookup" = "NAPA 滤清器查询";
+"Baldwin Filter Finder" = "Baldwin 滤清器查询";
+"Luber-finer Catalog" = "Luber-finer 目录";
+"Champion Labs Part Search" = "Champion Labs 零件搜索";
+"Search RockAuto for \"%@\"" = "在 RockAuto 搜索“%@”";
+"Search Amazon for \"%@\"" = "在 Amazon 搜索“%@”";
+"Cross-Reference" = "互换查询";

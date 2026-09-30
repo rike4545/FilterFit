@@ -4,223 +4,381 @@ struct LookupTabView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.openURL) private var openURL
 
-    private let referralLinks: [HomeLinkItem] = [
-        HomeLinkItem(title: "Tessie App Referral", url: ExternalLinks.tessieReferral, icon: "gift.fill")
-    ]
-
-    private let accessoryLinks: [HomeLinkItem] = [
-        HomeLinkItem(title: "EV Base", url: ExternalLinks.evBase, icon: "shippingbox"),
-        HomeLinkItem(title: "One Free Month of Starlink", url: ExternalLinks.starlinkReferral, icon: "shippingbox"),
-        HomeLinkItem(title: "Lectron Charge Adapters", url: ExternalLinks.lectronChargeAdapters, icon: "shippingbox"),
-        HomeLinkItem(title: "Basenor", url: ExternalLinks.basenor, icon: "shippingbox"),
-        HomeLinkItem(title: "T Sportline Accessories", url: ExternalLinks.tSportline, icon: "shippingbox"),
-        HomeLinkItem(title: "DIY Wrap Club (TESBROS)", url: ExternalLinks.diyWrapClub, icon: "shippingbox"),
-        HomeLinkItem(title: "EVDance", url: ExternalLinks.evDance, icon: "shippingbox"),
-        HomeLinkItem(title: "Accessories - Oedro Parts", url: ExternalLinks.oedroParts, icon: "shippingbox"),
-        HomeLinkItem(title: "Save $2000 off a Tesla", url: ExternalLinks.teslaReferral, icon: "shippingbox"),
-        HomeLinkItem(title: "Up to $30 OFF Tesla floor liners | 3W Floormats", url: ExternalLinks.threeWLiners, icon: "shippingbox"),
-        HomeLinkItem(title: "Amazon: Up to 27% OFF Portable Generator | Bluetti", url: ExternalLinks.bluettiAmazon, icon: "shippingbox")
-    ]
-
     var body: some View {
         NavigationStack {
-            ZStack {
-                LinearGradient(
-                    colors: [AppColors.mainBlue, AppColors.mainBlueSoft],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-                .ignoresSafeArea()
+            ScrollView {
+                LazyVStack(spacing: 18) {
+                    hero
 
-                ScrollView {
-                    VStack(spacing: 16) {
-                        header
-                        vehicleCard
-                        quickActions
-                        linkPanel(title: "Referrals", items: referralLinks)
-                        linkPanel(title: "Accessories", items: accessoryLinks)
+                    if let vehicle = model.selectedVehicle {
+                        currentVehicleCard(vehicle)
+                        if model.isOilFilterApplicable(for: vehicle) {
+                            serviceCard(for: vehicle)
+                        }
+                    } else if !model.garage.vehicles.isEmpty {
+                        garageChooser
+                    } else {
+                        emptyVehicleCard
                     }
-                    .padding(.horizontal, 20)
-                    .padding(.top, 24)
-                    .padding(.bottom, 24)
+
+                    quickActions
+                    dealsCard
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, 12)
+                .padding(.bottom, 28)
+            }
+            .background(Color(.systemGroupedBackground))
+            .navigationTitle("FilterFit")
+            .navigationBarTitleDisplayMode(.large)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink {
+                        PartScannerView()
+                    } label: {
+                        Image(systemName: "barcode.viewfinder")
+                    }
+                    .accessibilityLabel("Scan a part")
                 }
             }
-            .navigationBarHidden(true)
         }
     }
 
-    private var header: some View {
-        VStack(spacing: 8) {
+    private var hero: some View {
+        HStack(alignment: .center, spacing: 14) {
             Image(systemName: "line.3.horizontal.decrease.circle.fill")
-                .font(.system(size: 40))
-                .foregroundStyle(.white)
-                .shadow(color: .black.opacity(0.2), radius: 8, x: 0, y: 4)
+                .font(.system(size: 34, weight: .semibold))
+                .symbolRenderingMode(.hierarchical)
+                .foregroundStyle(AppColors.mainBlue)
+                .frame(width: 54, height: 54)
+                .background(AppColors.mainBlue.opacity(0.12), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .accessibilityHidden(true)
 
-            Text("FilterFit")
-                .font(.dyslexic(.largeTitle).bold())
-                .foregroundStyle(.white)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Find the right part faster")
+                    .font(.dyslexic(.headline))
+                    .foregroundStyle(.primary)
 
-            Text("Find exact filter matches in seconds")
-                .font(.dyslexic(.subheadline))
-                .foregroundStyle(AppColors.mutedWhite)
+                Text("Vehicle fitment, cross-references, scanning, service and deals in one place.")
+                    .font(.dyslexic(.subheadline))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 0)
         }
-        .padding(.top, 4)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isHeader)
+        .padding(18)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 
-    private var vehicleCard: some View {
-        Group {
-            if let v = model.selectedVehicle {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("Current Vehicle")
-                        .font(.dyslexic(.caption).weight(.semibold))
-                        .foregroundStyle(AppColors.mutedWhite)
-
-                    Text(v.displayName)
-                        .font(.dyslexic(.headline))
-                        .foregroundStyle(.white)
-
-                    Text(v.detailLine)
-                        .font(.dyslexic(.subheadline))
-                        .foregroundStyle(AppColors.mutedWhite)
-
-                    NavigationLink {
-                        CategoryPickerView(vehicle: v)
-                    } label: {
-                        Label("Choose Filter Category", systemImage: "slider.horizontal.3")
-                            .font(.dyslexic(.headline))
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 12)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .tint(.white)
+    private func currentVehicleCard(_ vehicle: VehicleSpec) -> some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: "car.fill")
+                    .font(.dyslexic(.title2))
                     .foregroundStyle(AppColors.mainBlue)
-                }
-            } else {
-                HStack(spacing: 14) {
-                    Image(systemName: "car.fill")
-                        .font(.dyslexic(.title2))
-                        .foregroundStyle(.white)
-                        .frame(width: 48, height: 48)
-                        .background(.white.opacity(0.18))
-                        .clipShape(Circle())
-                        .accessibilityHidden(true)
+                    .frame(width: 46, height: 46)
+                    .background(AppColors.mainBlue.opacity(0.12), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .accessibilityHidden(true)
 
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("No Vehicle Selected")
-                            .font(.dyslexic(.headline))
-                            .foregroundStyle(.white)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("CURRENT VEHICLE")
+                        .font(.dyslexic(.caption2).weight(.bold))
+                        .foregroundStyle(.secondary)
 
-                        Text("Choose your vehicle to start filter lookup.")
-                            .font(.dyslexic(.subheadline))
-                            .foregroundStyle(AppColors.mutedWhite)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+                    Text(vehicle.displayName)
+                        .font(.dyslexic(.title3).weight(.semibold))
+                        .foregroundStyle(.primary)
+
+                    Text(vehicle.detailLine)
+                        .font(.dyslexic(.subheadline))
+                        .foregroundStyle(.secondary)
                 }
+
+                Spacer(minLength: 0)
+            }
+
+            categoryGrid(for: vehicle)
+
+            HStack(spacing: 12) {
+                Button {
+                    model.saveToGarage(vehicle)
+                } label: {
+                    Label("Save", systemImage: "plus.circle")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+
+                NavigationLink {
+                    CategoryPickerView(vehicle: vehicle)
+                } label: {
+                    Label("All Parts", systemImage: "square.grid.2x2")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(AppColors.mainBlue)
             }
         }
         .padding(18)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .glassPanel()
-        .accessibilityElement(children: .combine)
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .accessibilityElement(children: .contain)
     }
 
-    private var quickActions: some View {
-        VStack(spacing: 12) {
+    private func categoryGrid(for vehicle: VehicleSpec) -> some View {
+        LazyVGrid(
+            columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)],
+            spacing: 10
+        ) {
+            ForEach(FilterCategory.allCases) { category in
+                NavigationLink {
+                    ResultsView(vehicle: vehicle, category: category)
+                } label: {
+                    VStack(alignment: .leading, spacing: 9) {
+                        Image(systemName: category.systemImage)
+                            .font(.dyslexic(.headline))
+                            .foregroundStyle(AppColors.mainBlue)
+
+                        Text(category.title)
+                            .font(.dyslexic(.subheadline).weight(.semibold))
+                            .foregroundStyle(.primary)
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.85)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 76, alignment: .leading)
+                    .padding(12)
+                    .background(Color(.tertiarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("\(category.title) results for \(vehicle.displayName)")
+            }
+        }
+    }
+
+    private var garageChooser: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Label("Choose a vehicle", systemImage: "car.2.fill")
+                .font(.dyslexic(.headline))
+
+            ForEach(model.garage.vehicles.prefix(4), id: \.id) { vehicle in
+                Button {
+                    model.selectedVehicle = vehicle
+                } label: {
+                    HStack(spacing: 12) {
+                        Image(systemName: "car.fill")
+                            .foregroundStyle(AppColors.mainBlue)
+                            .frame(width: 38, height: 38)
+                            .background(AppColors.mainBlue.opacity(0.10), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(vehicle.displayName)
+                                .font(.dyslexic(.subheadline).weight(.semibold))
+                                .foregroundStyle(.primary)
+                            Text(vehicle.detailLine)
+                                .font(.dyslexic(.caption))
+                                .foregroundStyle(.secondary)
+                        }
+
+                        Spacer()
+
+                        Image(systemName: "chevron.right")
+                            .foregroundStyle(.tertiary)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .contextMenu {
+                    Button(role: .destructive) {
+                        model.removeFromGarage(vehicle)
+                    } label: {
+                        Label("Remove", systemImage: "trash")
+                    }
+                }
+            }
+
+            NavigationLink {
+                VehiclePickerView()
+            } label: {
+                Label("Add another vehicle", systemImage: "plus")
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(AppColors.mainBlue)
+        }
+        .padding(18)
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+    }
+
+    private var emptyVehicleCard: some View {
+        ContentUnavailableView {
+            Label("No Vehicle Selected", systemImage: "car.circle")
+        } description: {
+            Text("Choose a vehicle once and FilterFit can personalize parts, service and recent lookups.")
+        } actions: {
             NavigationLink {
                 VehiclePickerView()
             } label: {
                 Label("Select Vehicle", systemImage: "car.fill")
-                    .font(.dyslexic(.headline))
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
             }
             .buttonStyle(.borderedProminent)
-            .tint(.white)
-            .foregroundStyle(AppColors.mainBlue)
+            .tint(AppColors.mainBlue)
+        }
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity)
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+    }
+
+    private var quickActions: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Quick Actions")
+                .font(.dyslexic(.headline))
+
+            NavigationLink {
+                PartScannerView()
+            } label: {
+                actionRow(
+                    title: "Scan a filter or part",
+                    subtitle: "Use the camera and on-device intelligence",
+                    systemImage: "barcode.viewfinder",
+                    tint: AppColors.mainBlue
+                )
+            }
+            .buttonStyle(.plain)
 
             NavigationLink {
                 VINDecodeView()
             } label: {
-                Label("Scan / Enter VIN", systemImage: "viewfinder.circle.fill")
-                    .font(.dyslexic(.headline))
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
+                actionRow(
+                    title: "Decode a VIN",
+                    subtitle: "Identify vehicle, trim and engine details",
+                    systemImage: "viewfinder.circle",
+                    tint: AppColors.resultsGreen
+                )
             }
-            .buttonStyle(.bordered)
-            .tint(.white)
-            .foregroundStyle(.white)
+            .buttonStyle(.plain)
 
-            Button {
-                openURL(ExternalLinks.ebayCoupon)
+            NavigationLink {
+                CrossReferenceView()
             } label: {
-                Label("Deals on eBay", systemImage: "tag.fill")
-                    .font(.dyslexic(.subheadline).weight(.semibold))
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 10)
+                actionRow(
+                    title: "Cross-reference a part",
+                    subtitle: "Compare known equivalents across brands",
+                    systemImage: "arrow.left.arrow.right.circle",
+                    tint: .orange
+                )
             }
-            .buttonStyle(.bordered)
-            .tint(.white.opacity(0.85))
-            .foregroundStyle(.white)
+            .buttonStyle(.plain)
         }
         .padding(18)
-        .frame(maxWidth: .infinity)
-        .glassPanel(fill: AppColors.panelBlue.opacity(0.45))
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 
-    private func linkPanel(title: String, items: [HomeLinkItem]) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(LocalizedStringKey(title))
-                .font(.dyslexic(.headline))
-                .foregroundStyle(.white)
-                .padding(.bottom, 2)
+    private func actionRow(title: String, subtitle: String, systemImage: String, tint: Color) -> some View {
+        HStack(spacing: 13) {
+            Image(systemName: systemImage)
+                .font(.dyslexic(.title3))
+                .foregroundStyle(tint)
+                .frame(width: 42, height: 42)
+                .background(tint.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
 
-            ForEach(items) { item in
-                Button {
-                    openURL(item.url)
-                } label: {
-                    HStack(spacing: 12) {
-                        Image(systemName: item.icon)
-                            .font(.dyslexic(.subheadline))
-                            .frame(width: 28, height: 28)
-                            .background(.white.opacity(0.14))
-                            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-
-                        Text(item.title)
-                            .multilineTextAlignment(.leading)
-
-                        Spacer(minLength: 8)
-
-                        Image(systemName: "arrow.up.right")
-                            .font(.dyslexic(.caption).weight(.bold))
-                            .foregroundStyle(AppColors.mutedWhite)
-                            .accessibilityHidden(true)
-                    }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
                     .font(.dyslexic(.subheadline).weight(.semibold))
+                    .foregroundStyle(.primary)
+                Text(subtitle)
+                    .font(.dyslexic(.caption))
+                    .foregroundStyle(.secondary)
+            }
+
+            Spacer(minLength: 8)
+
+            Image(systemName: "chevron.right")
+                .foregroundStyle(.tertiary)
+        }
+        .padding(.vertical, 4)
+        .contentShape(Rectangle())
+    }
+
+    private var dealsCard: some View {
+        let count = model.featuredDeals().count
+        return NavigationLink {
+            DealsView()
+        } label: {
+            HStack(spacing: 14) {
+                Image(systemName: "tag.fill")
+                    .font(.dyslexic(.title3))
                     .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.vertical, 11)
-                    .padding(.horizontal, 12)
-                    .background(.white.opacity(0.08))
-                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                }
-                .buttonStyle(PressableButtonStyle())
-                .accessibilityLabel(item.title)
-                .accessibilityHint("Opens in your browser")
-                .accessibilityAddTraits(.isLink)
-            }
-        }
-        .padding(18)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .glassPanel(fill: AppColors.panelBlue.opacity(0.45))
-    }
-}
+                    .frame(width: 46, height: 46)
+                    .background(AppColors.mainBlue, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
 
-private struct HomeLinkItem: Identifiable {
-    let id = UUID()
-    let title: String
-    let url: URL
-    let icon: String
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Deals & Savings")
+                        .font(.dyslexic(.headline))
+                        .foregroundStyle(.primary)
+
+                    Text("^[\(count) offer](inflect: true) on filters, parts & accessories")
+                        .font(.dyslexic(.subheadline))
+                        .foregroundStyle(.secondary)
+                }
+
+                Spacer()
+
+                Image(systemName: "chevron.right")
+                    .foregroundStyle(.tertiary)
+            }
+            .padding(18)
+            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Deals and savings, \(count) offers")
+        .accessibilityHint("Opens curated parts and accessory deals")
+    }
+
+    private func serviceCard(for vehicle: VehicleSpec) -> some View {
+        let plan = model.servicePlan(for: vehicle)
+
+        return NavigationLink {
+            VehicleProfileView(vehicle: vehicle)
+        } label: {
+            HStack(spacing: 14) {
+                Image(systemName: "wrench.and.screwdriver.fill")
+                    .font(.dyslexic(.title3))
+                    .foregroundStyle(plan.urgencyColor)
+                    .frame(width: 46, height: 46)
+                    .background(plan.urgencyColor.opacity(0.12), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 8) {
+                        Text("Next Oil Change")
+                            .font(.dyslexic(.caption).weight(.semibold))
+                            .foregroundStyle(.secondary)
+
+                        Text(LocalizedStringKey(plan.urgencyLabel))
+                            .font(.dyslexic(.caption2).weight(.bold))
+                            .foregroundStyle(plan.urgencyColor)
+                    }
+
+                    Text(plan.milesRemaining == 0
+                         ? "Due now"
+                         : "\(plan.milesRemaining.formatted(.number.grouping(.automatic))) mi remaining")
+                        .font(.dyslexic(.headline))
+                        .foregroundStyle(.primary)
+
+                    Text("Around \(plan.nextDueDate.formatted(date: .abbreviated, time: .omitted)) • \(plan.nextDueMileage.formatted(.number.grouping(.automatic))) mi")
+                        .font(.dyslexic(.caption))
+                        .foregroundStyle(.secondary)
+                }
+
+                Spacer()
+
+                Image(systemName: "chevron.right")
+                    .foregroundStyle(.tertiary)
+            }
+            .padding(18)
+            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Next oil change, \(plan.urgencyLabel), \(plan.milesRemaining) miles remaining")
+        .accessibilityHint("Opens vehicle maintenance profile")
+    }
 }

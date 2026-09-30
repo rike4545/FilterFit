@@ -120,6 +120,9 @@ struct VehiclePickerView: View {
             }
         }
         .navigationTitle("Select Vehicle")
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            AdBannerView(adUnitID: AdsManager.AdUnit.banner)
+        }
         .navigationDestination(item: $destinationVehicle) { vehicle in
             CategoryPickerView(vehicle: vehicle)
         }
@@ -186,8 +189,8 @@ struct VehiclePickerView: View {
 
     private var trims: [String] {
         guard !selectedMake.isEmpty, !effectiveModel.isEmpty else { return [] }
-        let catalogTrims = model.availableTrims(year: selectedYear, make: selectedMake, model: effectiveModel)
-        return catalogTrims.isEmpty ? Self.fallbackTrims : catalogTrims
+        let curated = model.trimOptions(year: selectedYear, make: selectedMake, model: effectiveModel)
+        return curated.isEmpty ? Self.fallbackTrims : curated
     }
 
     private var engineOptions: [String] {

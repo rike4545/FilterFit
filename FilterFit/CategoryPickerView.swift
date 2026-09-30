@@ -3,7 +3,6 @@ import SwiftUI
 struct CategoryPickerView: View {
     @Environment(AppModel.self) private var model
     let vehicle: VehicleSpec
-    @State private var selectedCategory: FilterCategory = .oilFilter
 
     var body: some View {
         Form {
@@ -20,22 +19,18 @@ struct CategoryPickerView: View {
                 }
             }
 
-            Section("Filter Category") {
-                Picker("Category", selection: $selectedCategory) {
-                    ForEach(FilterCategory.allCases) { cat in
-                        Label(cat.title, systemImage: cat.systemImage).tag(cat)
+            Section("Tap a Filter for Results") {
+                // Each category links straight to results — no picker step.
+                ForEach(FilterCategory.allCases) { category in
+                    NavigationLink {
+                        ResultsView(vehicle: vehicle, category: category)
+                    } label: {
+                        Label(category.title, systemImage: category.systemImage)
+                            .font(.dyslexic(.headline))
                     }
-                }
-                .pickerStyle(.menu)
-
-                NavigationLink {
-                    ResultsView(vehicle: vehicle, category: selectedCategory)
-                } label: {
-                    Label("Show \(selectedCategory.title) Results", systemImage: "line.3.horizontal.decrease.circle")
-                        .font(.dyslexic(.headline))
                 }
             }
         }
-        .navigationTitle("Pick Filter Category")
+        .navigationTitle("Filters")
     }
 }

@@ -90,37 +90,46 @@ enum VehiclePartCatalog {
 
     // MARK: Cabin air filters
 
+    // Web-verified (2026): OEM numbers confirmed against the manufacturers' parts
+    // catalogs. FRAM cross kept only where confirmed (Honda CF11966); unverified
+    // aftermarket numbers were dropped so the app defers to the brand finder
+    // rather than asserting a guess.
     private static let cabinAir: [VehiclePartEntry] = [
         VehiclePartEntry(
             makes: ["honda"], models: ["civic"], years: 2016...2021, category: .cabinAirFilter,
-            oem: "80292-TBA-A11", crossReferences: ["fram": "CF11966", "wix": "24513"]
+            oem: "80292-TBA-A11", crossReferences: ["fram": "CF11966"]
         ),
         VehiclePartEntry(
             makes: ["honda"], models: ["cr-v", "crv"], years: 2017...2022, category: .cabinAirFilter,
-            oem: "80292-TBA-A11", crossReferences: ["fram": "CF11966", "wix": "24513"]
+            oem: "80292-TBA-A11", crossReferences: ["fram": "CF11966"]
         ),
         VehiclePartEntry(
             makes: ["toyota"], models: ["camry"], years: 2018...2024, category: .cabinAirFilter,
-            oem: "87139-06030", crossReferences: ["fram": "CF10134", "wix": "24484"]
+            oem: "87139-0E040",
+            note: "Charcoal element 87139-0E040 for this generation. Verify the FRAM/aftermarket number on the brand finder."
         ),
         VehiclePartEntry(
             makes: ["toyota"], models: ["rav4"], years: 2019...2024, category: .cabinAirFilter,
-            oem: "87139-06030", crossReferences: ["fram": "CF10134", "wix": "24484"]
+            oem: "87139-0E040",
+            note: "Charcoal element 87139-0E040 for this generation. Verify the FRAM/aftermarket number on the brand finder."
         )
     ]
 
     // MARK: Engine air filters
 
+    // Web-verified (2026). The Honda engine air filter differs by engine — the
+    // listed parts are the 2.0L; the 1.5L turbo uses a different element. The
+    // Camry OEM was corrected (the old 17801-0H080 is the 2012–2017 part).
     private static let engineAir: [VehiclePartEntry] = [
         VehiclePartEntry(
             makes: ["honda"], models: ["civic"], years: 2016...2021, category: .engineAirFilter,
             oem: "17220-5BA-A00", crossReferences: ["fram": "CA12060"],
-            note: "Fits the 1.5L turbo / 2.0L. Confirm your engine before buying."
+            note: "Listed parts fit the 2.0L. The 1.5L Turbo uses OEM 17220-5AA-A00 — confirm your engine before buying."
         ),
         VehiclePartEntry(
             makes: ["toyota"], models: ["camry"], years: 2018...2024, category: .engineAirFilter,
-            oem: "17801-0H080", crossReferences: ["fram": "CA12051", "wix": "49137"],
-            note: "Fits the 2.5L four-cylinder. V6/hybrid may differ — confirm your engine."
+            oem: "17801-F0050",
+            note: "Element 17801-F0050 fits the 2.5L (A25A) and 3.5L V6 (2GR-FKS). Verify the aftermarket number on the brand finder."
         )
     ]
 
@@ -128,13 +137,13 @@ enum VehiclePartCatalog {
 
     private static let wipers: [VehiclePartEntry] = [
         VehiclePartEntry(makes: ["honda"], models: ["civic"], years: 2016...2021, category: .wiperBlades,
-                         wiper: WiperSizes(driver: "26\"", passenger: "16\"", rear: nil)),
-        VehiclePartEntry(makes: ["honda"], models: ["cr-v", "crv"], years: 2017...2022, category: .wiperBlades,
-                         wiper: WiperSizes(driver: "26\"", passenger: "16\"", rear: "11\"")),
-        VehiclePartEntry(makes: ["honda"], models: ["accord"], years: 2018...2022, category: .wiperBlades,
-                         wiper: WiperSizes(driver: "26\"", passenger: "22\"", rear: nil)),
-        VehiclePartEntry(makes: ["toyota"], models: ["camry"], years: 2018...2024, category: .wiperBlades,
                          wiper: WiperSizes(driver: "26\"", passenger: "18\"", rear: nil)),
+        VehiclePartEntry(makes: ["honda"], models: ["cr-v", "crv"], years: 2017...2022, category: .wiperBlades,
+                         wiper: WiperSizes(driver: "26\"", passenger: "17\"", rear: "12\"")),
+        VehiclePartEntry(makes: ["honda"], models: ["accord"], years: 2018...2022, category: .wiperBlades,
+                         wiper: WiperSizes(driver: "26\"", passenger: "16\"", rear: nil)),
+        VehiclePartEntry(makes: ["toyota"], models: ["camry"], years: 2018...2024, category: .wiperBlades,
+                         wiper: WiperSizes(driver: "26\"", passenger: "20\"", rear: nil)),
         VehiclePartEntry(makes: ["toyota"], models: ["corolla"], years: 2014...2019, category: .wiperBlades,
                          wiper: WiperSizes(driver: "26\"", passenger: "16\"", rear: nil)),
         VehiclePartEntry(makes: ["toyota"], models: ["rav4"], years: 2019...2024, category: .wiperBlades,

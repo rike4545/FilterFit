@@ -281,8 +281,8 @@ struct PurolatorPartResolver {
         case .engineAirFilter:
             if tier == .twentyK { return nil }
             return "\(tier.engineAirPrefix)\(base)"
-        case .wiperBlades, .tires:
-            return nil   // Purolator makes neither
+        case .fuelFilter, .transmissionFilter, .wiperBlades, .tires:
+            return nil   // Not covered by Purolator's tiered filter catalog
         }
     }
 
@@ -340,8 +340,8 @@ struct PurolatorPartResolver {
             lines += tier.cabinFilterFeatures.prefix(2)
         case .engineAirFilter:
             lines.append("Verify exact filter dimensions in Purolator's online catalog.")
-        case .wiperBlades, .tires:
-            break   // Purolator makes neither
+        case .fuelFilter, .transmissionFilter, .wiperBlades, .tires:
+            break   // Not covered by Purolator's tiered filter catalog
         }
 
         if tier.recommendedFor(isHighMileage: isHighMileage, drivingPattern: drivingPattern) {
@@ -395,8 +395,11 @@ struct PurolatorPartResolver {
 
         // 3. Amazon (affiliate) — skip for 20K since it's Walmart-exclusive
         if tier != .twentyK {
+            // Previously a DuckDuckGo `site:amazon.com` search: it dropped the
+            // user on a search engine rather than Amazon, and carried no
+            // associate tag, so these taps earned nothing.
             let amazonURL = partNumber.map {
-                ExternalLinks.sourceSearch(domain: "amazon.com", query: "Purolator \($0)")
+                ExternalLinks.amazonSearch("Purolator \(ExternalLinks.primaryPartNumber($0))")
             } ?? ExternalLinks.amazonReferralBase
             offers.append(MerchantOffer(
                 id: "amazon-purolator-\(tier.rawValue)",

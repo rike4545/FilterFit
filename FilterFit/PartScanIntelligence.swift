@@ -10,10 +10,10 @@ import Vision
 // lot codes, "MADE IN USA", thread sizes and UPC fragments, and it has no way to
 // tell which brand it is looking at.
 //
-// The Foundation Models path hands the photo to the on-device model with the
-// Vision OCR and barcode tools attached, so the model can read the text *and*
-// decode the UPC, then decide which token is the part number. A barcode is an
-// exact identifier where OCR is a guess, which is the main reason to prefer it.
+// On iOS 27, the Foundation Models path hands the photo directly to the
+// on-device model as a multimodal attachment. The model can reason over the
+// visible packaging and select the most likely printed part number while the
+// Vision path remains the compatibility fallback.
 //
 // PRECISION RULE — the same one the rest of the app follows, and the reason the
 // STP number derivation was removed: the model may only report what it can read
@@ -84,11 +84,11 @@ enum PartScanIntelligence {
     /// present. The model path is an enhancement that appears only where the
     /// runtime supports it — nothing about it is required for the scanner to
     /// work, and no code path assumes it.
-    enum Capability {
+    enum Capability: Equatable {
         /// Vision text recognition plus the part-number heuristic. iOS 26.
         case textRecognition
-        /// On-device model reading the package with the OCR and barcode tools,
-        /// which also means a decoded UPC rather than a guessed string. iOS 27.
+        /// On-device Apple Intelligence model reading the package image
+        /// directly as a multimodal prompt. iOS 27.
         case modelReading
 
         var explanation: String {
@@ -96,7 +96,7 @@ enum PartScanIntelligence {
             case .textRecognition:
                 return "Reads the package text and picks the most likely part number."
             case .modelReading:
-                return "Reads the package and decodes its barcode, so the number is identified rather than guessed."
+                return "Uses the on-device model to inspect the package image and identify the visible part number."
             }
         }
     }
@@ -144,14 +144,13 @@ enum PartScanIntelligence {
     @MainActor
     private static func modelReading(image: CGImage) async -> ScannedPartResult? {
         do {
-            // `instructions:` is an @InstructionsBuilder closure, not a value.
-            let session = LanguageModelSession(tools: [OCRTool(), BarcodeReaderTool()]) {
+            let session = LanguageModelSession {
                 """
                 You identify automotive filter part numbers from photographs of \
                 product packaging, shelf tags and receipts.
 
-                Read the package using the OCR and barcode tools. Report only what \
-                is printed on it. If no part number is legible, return an empty \
+                Inspect the attached package image directly. Report only text that \
+                is visibly printed on it. If no part number is legible, return an empty \
                 part number — never guess, complete, or correct a number you \
                 cannot read, and never substitute a number you know for a similar \
                 product.
@@ -167,8 +166,8 @@ enum PartScanIntelligence {
                 options: GenerationOptions(samplingMode: .greedy)
             ) {
                 """
-                Identify the filter part number and brand on this package. \
-                Prefer a number decoded from a barcode over one read as text.
+                Identify the visible filter part number and brand on this package. \
+                Do not infer a number from an unreadable barcode or from product knowledge.
                 """
 
                 Attachment(image).label("package-photo")
@@ -182,7 +181,7 @@ enum PartScanIntelligence {
             return finalize(
                 partNumber: number,
                 brand: brand.isEmpty ? nil : brand,
-                source: reading.fromBarcode ? .barcode : .modelReading
+                source: .modelReading
             )
         } catch {
             // Model unavailable, guardrailed, or over its context window — the

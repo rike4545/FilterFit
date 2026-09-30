@@ -92,6 +92,23 @@ struct GarageWeatherView: View {
                         weatherMetric(snapshot.windText, icon: "wind")
                     }
                 }
+
+                HStack(alignment: .top, spacing: 8) {
+                    Image(systemName: snapshot.verdict.suggestionIcon)
+                        .font(.dyslexic(.caption).weight(.semibold))
+                        .foregroundStyle(snapshot.verdict.color)
+                        .accessibilityHidden(true)
+
+                    Text(snapshot.verdict.suggestion)
+                        .font(.dyslexic(.caption))
+                        .foregroundStyle(AppColors.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(10)
+                .background(snapshot.verdict.color.opacity(0.10))
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .accessibilityElement(children: .combine)
             }
         }
     }
@@ -287,6 +304,27 @@ private enum GarageWeatherVerdict: Equatable {
         case .great: return AppColors.successGreen
         case .okay: return AppColors.amber
         case .wait: return AppColors.warningOrange
+        }
+    }
+
+    /// A concrete next step tailored to the conditions: encourage outdoor
+    /// service when it's nice out, steer toward indoor tasks when it isn't.
+    var suggestion: String {
+        switch self {
+        case .great:
+            return String.localized("weather.suggestion.great", defaultValue: "Good window to knock out an oil change or filter swap.")
+        case .okay:
+            return String.localized("weather.suggestion.okay", defaultValue: "Fine for a quick job — save wax and open panels for a calmer day.")
+        case .wait:
+            return String.localized("weather.suggestion.wait", defaultValue: "Better for indoor tasks: order filters, log service, or plan your next change.")
+        }
+    }
+
+    var suggestionIcon: String {
+        switch self {
+        case .great: return "checkmark.circle.fill"
+        case .okay: return "hand.raised.fill"
+        case .wait: return "house.fill"
         }
     }
 

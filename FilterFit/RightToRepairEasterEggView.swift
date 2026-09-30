@@ -54,11 +54,11 @@ struct RightToRepairEasterEggView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
 
             VStack(alignment: .leading, spacing: 3) {
-                Text("$4.511 / gal")
+                Text("$3.951 / gal")
                     .font(.dyslexic(.title2).bold())
                     .foregroundStyle(AppColors.textPrimary)
 
-                Text("AAA U.S. regular average, May 13, 2026")
+                Text("AAA U.S. regular average, June 20, 2026")
                     .font(.dyslexic(.caption))
                     .foregroundStyle(AppColors.textSecondary)
             }
@@ -183,7 +183,7 @@ private enum GasProfitSnapshot {
     static let majorCompanies = [
         GasCompanyProfit(
             name: "Saudi Aramco",
-            profit: "$32.5B",
+            profit: "$32.0B",
             period: "Q1 2026 net income",
             sourceTitle: "Aramco Q1 2026 report",
             sourceURL: URL(string: "https://www.aramco.com/-/media/publications/corporate-reports/reports-and-presentations/2026/q1/saudi-aramco-q1-2026-interim-report-english.pdf")!
@@ -197,7 +197,7 @@ private enum GasProfitSnapshot {
         ),
         GasCompanyProfit(
             name: "TotalEnergies",
-            profit: "$5.8B",
+            profit: "$5.9B",
             period: "Q1 2026 IFRS net income",
             sourceTitle: "TotalEnergies Q1 2026 results",
             sourceURL: URL(string: "https://totalenergies.com/system/files/documents/totalenergies_1q26-results-press-release_2026.pdf")!
@@ -211,8 +211,8 @@ private enum GasProfitSnapshot {
         ),
         GasCompanyProfit(
             name: "BP",
-            profit: "$3.8B",
-            period: "Q1 2026 shareholder profit",
+            profit: "$4.2B",
+            period: "Q1 2026 net income",
             sourceTitle: "BP Q1 2026 SEC filing",
             sourceURL: URL(string: "https://www.sec.gov/Archives/edgar/data/313807/000031380726000010/a31032026bp6kq1.htm")!
         ),

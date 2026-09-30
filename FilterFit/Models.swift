@@ -7,6 +7,8 @@ enum FilterCategory: String, CaseIterable, Identifiable, Codable {
     case oilFilter
     case engineAirFilter
     case cabinAirFilter
+    case fuelFilter
+    case transmissionFilter
     case wiperBlades
     case tires
 
@@ -17,6 +19,8 @@ enum FilterCategory: String, CaseIterable, Identifiable, Codable {
         case .oilFilter: return "Oil Filter"
         case .engineAirFilter: return "Engine Air Filter"
         case .cabinAirFilter: return "Cabin Air Filter"
+        case .fuelFilter: return "Fuel Filter"
+        case .transmissionFilter: return "Transmission Filter"
         case .wiperBlades: return "Wiper Blades"
         case .tires: return "Tires"
         }
@@ -27,6 +31,8 @@ enum FilterCategory: String, CaseIterable, Identifiable, Codable {
         case .oilFilter: return "drop.fill"
         case .engineAirFilter: return "wind"
         case .cabinAirFilter: return "aqi.low"
+        case .fuelFilter: return "fuelpump.fill"
+        case .transmissionFilter: return "gearshape.2.fill"
         case .wiperBlades: return "windshield.front.and.wiper"
         case .tires: return FilterCategory.tireSymbolName
         }
@@ -37,6 +43,8 @@ enum FilterCategory: String, CaseIterable, Identifiable, Codable {
         case .oilFilter: return "oil filter"
         case .engineAirFilter: return "engine air filter"
         case .cabinAirFilter: return "cabin air filter"
+        case .fuelFilter: return "fuel filter"
+        case .transmissionFilter: return "transmission filter kit"
         case .wiperBlades: return "wiper blades"
         case .tires: return "tires"
         }
@@ -64,7 +72,7 @@ enum FilterCategory: String, CaseIterable, Identifiable, Codable {
     /// have nothing to contribute and sit these out.
     var isPartNumbered: Bool {
         switch self {
-        case .oilFilter, .engineAirFilter, .cabinAirFilter: return true
+        case .oilFilter, .engineAirFilter, .cabinAirFilter, .fuelFilter, .transmissionFilter: return true
         case .wiperBlades, .tires: return false
         }
     }
@@ -75,6 +83,16 @@ enum FilterCategory: String, CaseIterable, Identifiable, Codable {
         case .wiperBlades: return "Blade Size"
         case .tires: return "Tire Size"
         default: return "Filter Model"
+        }
+    }
+
+    /// Filters that exist only on combustion drivetrains (skipped for EVs).
+    var requiresCombustionDrivetrain: Bool {
+        switch self {
+        case .oilFilter, .engineAirFilter, .fuelFilter, .transmissionFilter:
+            return true
+        case .cabinAirFilter, .wiperBlades, .tires:
+            return false
         }
     }
 }
@@ -190,6 +208,10 @@ struct FilterRecommendation: Identifiable, Hashable {
     /// Other brands' numbers for the same application, as "Brand Number"
     /// strings, never including this card's own brand.
     let crossReferences: [String]
+    /// A guidance card rather than a part result — e.g. "which engine is this?".
+    /// It carries no part number but must stay at the top of the results and out
+    /// of the collapsed "other brands" section.
+    var isAdvisory: Bool
 
     init(
         id: String,
@@ -199,7 +221,8 @@ struct FilterRecommendation: Identifiable, Hashable {
         confidence: FitConfidence,
         note: String,
         merchants: [MerchantOffer],
-        crossReferences: [String] = []
+        crossReferences: [String] = [],
+        isAdvisory: Bool = false
     ) {
         self.id = id
         self.brand = brand
@@ -209,6 +232,7 @@ struct FilterRecommendation: Identifiable, Hashable {
         self.note = note
         self.merchants = merchants
         self.crossReferences = crossReferences
+        self.isAdvisory = isAdvisory
     }
 }
 

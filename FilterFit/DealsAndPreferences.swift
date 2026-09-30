@@ -1,4 +1,5 @@
 import Foundation
+import FirebaseAnalytics
 
 // MARK: - Models
 
@@ -97,6 +98,25 @@ struct FitmentRecord: Identifiable, Hashable {
         self.vehicle = vehicle
         self.category = category
         self.note = note
+    }
+}
+
+/// Why a user is flagging a filter recommendation as wrong or incomplete.
+enum FilterIssueReason: String, CaseIterable, Identifiable, Hashable {
+    case wrongPartNumber
+    case doesNotFit
+    case missingFilter
+    case other
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .wrongPartNumber: return String.localized("report.reason.wrong_part_number", defaultValue: "Wrong part number")
+        case .doesNotFit: return String.localized("report.reason.does_not_fit", defaultValue: "Doesn't fit my vehicle")
+        case .missingFilter: return String.localized("report.reason.missing_filter", defaultValue: "No filter listed for my vehicle")
+        case .other: return String.localized("report.reason.other", defaultValue: "Other issue")
+        }
     }
 }
 
@@ -211,7 +231,49 @@ extension AppModel {
         }
     }
 
-    /// Promotional lookup sources for a category.
+    /// Built-in offers so the Deals screen has content out of the box. These are
+    /// not persisted — they're merged with the user's saved deals for display.
+    func curatedDeals() -> [DealRecord] {
+        [
+            DealRecord(
+                title: "Shop Filters on Amazon",
+                category: nil,
+                merchant: "Amazon",
+                url: ExternalLinks.amazonReferralBase,
+                note: "Oil, air & cabin filters",
+                isAmazonFirst: true
+            ),
+            DealRecord(
+                title: "eBay Parts & Accessories Coupon",
+                category: nil,
+                merchant: "eBay",
+                url: ExternalLinks.ebayCoupon,
+                note: "Coupon savings on parts",
+                isAmazonFirst: false
+            ),
+            DealRecord(
+                title: "Up to 27% Off Portable Power",
+                category: nil,
+                merchant: "Amazon",
+                url: ExternalLinks.bluettiAmazon,
+                note: "Bluetti generators",
+                isAmazonFirst: true
+            )
+        ]
+    }
+
+    /// Curated offers plus the user's saved deals, de-duplicated by link and
+    /// ordered so Amazon affiliate offers always come first.
+    func featuredDeals() -> [DealRecord] {
+        var seen = Set<URL>()
+        let combined = (curatedDeals() + savedDeals).filter { seen.insert($0.url).inserted }
+        return combined.sorted { lhs, rhs in
+            if lhs.isAmazonFirst != rhs.isAmazonFirst { return lhs.isAmazonFirst }
+            return lhs.timestamp > rhs.timestamp
+        }
+    }
+
+    /// Promotional lookup sources for a category. No curated sources yet.
     func categoryLookupSources(for vehicle: VehicleSpec, category: FilterCategory) -> [LiveLookupSource] {
         guard category == .tires else { return [] }
 
@@ -232,10 +294,81 @@ extension AppModel {
         ]
     }
 
+    // MARK: Fitment feedback & reporting
+
+    /// Quick thumbs-up: the user confirms a recommended part actually fit.
+    /// Kept locally so it shows up under Settings > Confirmed Fitment.
+    func confirmFitment(brand: String, partNumber: String?, vehicle: VehicleSpec, category: FilterCategory) {
+        fitmentFeedback.insert(
+            FitmentRecord(verdict: .confirmed, brand: brand, partNumber: partNumber, vehicle: vehicle, category: category, note: nil),
+            at: 0
+        )
+    }
+
+    /// Reports a wrong, non-fitting, or missing filter recommendation. This is
+    /// the app's "self-healing" feedback loop: the report is kept locally (so
+    /// the user can see what they've flagged under Settings > Confirmed
+    /// Fitment) and also sent as an anonymous, structured analytics event so
+    /// catalog data can be corrected as real usage surfaces bad entries —
+    /// there's no live backend behind this yet, so a human still reviews the
+    /// events and pushes the fix, but every report makes the next catalog
+    /// update more targeted instead of guesswork.
+    func reportFilterIssue(
+        reason: FilterIssueReason,
+        brand: String,
+        partNumber: String?,
+        vehicle: VehicleSpec,
+        category: FilterCategory,
+        confidence: FitConfidence?,
+        note: String?
+    ) {
+        let trimmedNote = note?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let noteParts = [reason.label, (trimmedNote?.isEmpty == false ? trimmedNote : nil)].compactMap { $0 }
+        fitmentFeedback.insert(
+            FitmentRecord(
+                verdict: .rejected,
+                brand: brand,
+                partNumber: partNumber,
+                vehicle: vehicle,
+                category: category,
+                note: noteParts.joined(separator: " — ")
+            ),
+            at: 0
+        )
+
+        Analytics.logEvent("filter_issue_reported", parameters: [
+            "reason": reason.rawValue,
+            "category": category.rawValue,
+            "brand": brand,
+            "part_number": partNumber ?? "none",
+            "confidence": confidence?.rawValue ?? "none",
+            "make": vehicle.make,
+            "model": vehicle.model,
+            "year": vehicle.year,
+            "engine": vehicle.engine,
+            "note": String((trimmedNote ?? "").prefix(90))
+        ])
+    }
+
     // MARK: Service log
 
     func markOilChanged(for vehicle: VehicleSpec, mileage: Int) {
         logService(.oilChange, for: vehicle, mileage: mileage)
+    }
+
+    /// One-tap oil change: records it in history at the vehicle's current
+    /// mileage AND resets the service interval (last-change mileage and date) so
+    /// the maintenance plan immediately reflects the work. Returns the mileage
+    /// used so callers can surface a confirmation.
+    @discardableResult
+    func logOilChangeNow(for vehicle: VehicleSpec) -> Int {
+        var profile = serviceProfile(for: vehicle)
+        let mileage = profile.currentMileage
+        profile.lastOilChangeMileage = mileage
+        profile.lastOilChangeDate = Date()
+        updateServiceProfile(profile, for: vehicle)
+        logService(.oilChange, for: vehicle, mileage: mileage)
+        return mileage
     }
 
     /// Records a maintenance entry and persists the log.
