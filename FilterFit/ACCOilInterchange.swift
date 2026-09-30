@@ -22,6 +22,10 @@ import Foundation
 // `basePartNumber` answers in the first case and declines in the second, while
 // `partNumbers` always hands back the whole list.
 //
+// One OEM number can also appear against several cores (19 of the 121 here do),
+// and then the number alone does not say which filter the vehicle takes. Those
+// decline too — see matchingCores(forOEM:).
+//
 // This is one source. FilterInterchange.groups stays the curated core, held to
 // a two-source bar, and wins on every OEM number it already covers; this table
 // is consulted only for applications the curated set does not reach.
@@ -40,11 +44,23 @@ struct ACCInterchangeCore: Identifiable, Hashable {
 
 enum ACCOilInterchange {
 
-    /// The ACC row covering an OEM number, if the table has one.
-    static func core(forOEM oem: String?) -> ACCInterchangeCore? {
-        guard let oem else { return nil }
+    /// Every ACC row listing an OEM number. Usually one, but 19 of the 121
+    /// OEM numbers in this table appear against two or three cores — Subaru
+    /// 15208-AA100 is listed against both COR6607ACC (FRAM PH6607) and
+    /// COR9688ACC (PH9688), which are different filters.
+    static func matchingCores(forOEM oem: String?) -> [ACCInterchangeCore] {
+        guard let oem else { return [] }
         let key = normalize(oem)
-        return cores.first { $0.oemNumbers.contains { normalize($0) == key } }
+        return Self.cores.filter { $0.oemNumbers.contains { normalize($0) == key } }
+    }
+
+    /// The row covering an OEM number, but only when exactly one row claims
+    /// it. Where several do, the number alone does not decide which filter the
+    /// vehicle takes, so everything built on this declines rather than pick the
+    /// first row and present a coin toss as an answer.
+    static func core(forOEM oem: String?) -> ACCInterchangeCore? {
+        let claiming = matchingCores(forOEM: oem)
+        return claiming.count == 1 ? claiming.first : nil
     }
 
     /// Every number a brand publishes for an OEM application, matching brand
