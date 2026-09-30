@@ -229,27 +229,34 @@ struct PurolatorPartResolver {
 
     // MARK: Part Number Construction
 
-    /// The shared numeric base, preferring the OEM number over the make/model
-    /// table.
+    /// The shared numeric base, resolved from the vehicle's OEM part number.
     ///
-    /// This ordering matters more than it looks. `knownBases` is keyed by
-    /// make/model only, so on any platform where the engine decides the filter
-    /// it can only be right for one of them — it gave every Camry the V6
-    /// cartridge base and every Stellantis model a base that belonged to none
-    /// of their engines. An OEM number is engine-specific by construction, so
-    /// resolving through `FilterInterchange` first is both more precise and
-    /// self-maintaining as that table grows.
+    /// There used to be a `knownBases` make/model table behind this as a
+    /// fallback. It is gone, because it was wrong rather than merely imprecise.
+    /// Audited against 432 published Purolator numbers (the ACC Barcodes oil and
+    /// engine-air cross-reference tables), 13 of its 17 bases did not appear
+    /// anywhere, and of the 25 engine-air rows 21 were directly contradicted by
+    /// the real number for that vehicle with not one match — `25682` was claimed
+    /// for Toyota, Honda, Nissan, Subaru and Hyundai alike where the real
+    /// numbers are A24297, A26282, A46297, A35592 and A26166. The four bases
+    /// that were real numbers were attached to makes the published tables put on
+    /// a different filter.
+    ///
+    /// Being keyed by make/model, it also could not be right for both engines on
+    /// any platform where the engine decides the filter: it gave every Camry the
+    /// V6 cartridge base and every Stellantis model a base belonging to neither
+    /// of their engines.
+    ///
+    /// An OEM number is engine-specific by construction, so resolving through
+    /// `FilterInterchange` is both correct and self-maintaining as that table
+    /// grows — it now reaches 128 applications. A vehicle whose OEM number is
+    /// unknown gets no number and defers to the part finder, which is the same
+    /// choice already made for Dodge/Ram/Jeep.
     static func baseNumber(for vehicle: VehicleSpec, category: FilterCategory, oemNumber: String?) -> String? {
-        if let published = FilterInterchange.partNumber(brand: "purolator", oem: oemNumber, category: category),
-           let base = base(fromPurolatorNumber: published) {
-            return base
-        }
-        return knownBaseNumber(for: vehicle, category: category)
-    }
-
-    static func knownBaseNumber(for vehicle: VehicleSpec, category: FilterCategory) -> String? {
-        let key = "\(vehicle.make.lowercased())|\(vehicle.model.lowercased())|\(category.rawValue)"
-        return knownBases[key]
+        guard let published = FilterInterchange.partNumber(brand: "purolator", oem: oemNumber, category: category),
+              let base = base(fromPurolatorNumber: published)
+        else { return nil }
+        return base
     }
 
     /// Recovers the shared base from any line's part number by dropping its
@@ -286,36 +293,22 @@ struct PurolatorPartResolver {
         }
     }
 
-    /// Maps the numeric base to its confirmed Purolator 20K (LX) part number.
-    /// Source: Walmart product listings and cross-reference databases (2025).
+    /// The Purolator 20K (LX) part number for a base — currently always nil.
+    ///
+    /// This held a base -> LX map said to come from Walmart listings. It was
+    /// derived, not sourced: every value was a FRAM number with `LX` in front of
+    /// it (`LX7317` / FRAM `PH7317`, `LX4967` / `PH4967`, `LX10295` / `CH10295`),
+    /// `LX7317` was assigned to four different bases at once — impossible, since
+    /// one part cannot be the 20K counterpart of four distinct filters — and of
+    /// 133 published Purolator numbers in the ACC cross-reference not one begins
+    /// with `LX`. That is the same unsound "prefix plus FRAM digits" rule that
+    /// was removed from the STP resolver.
+    ///
+    /// The 20K tier therefore offers no number until real LX data is on file.
+    /// Callers already handle nil here: the map returned nil for the Ford,
+    /// Stellantis and BMW bases too.
     private static func twentyKPartNumber(base: String) -> String? {
-        let map: [String: String] = [
-            // Toyota/Lexus 2.5L–3.5L (Camry, RAV4, Corolla, Highlander, Sienna, Avalon, Lexus ES/RX/IS)
-            "25608": "LX10295",
-            // Toyota 4.0L V6 (4Runner, Tacoma V6, FJ Cruiser)
-            "21573": "LX4967",
-            // Honda K-series 1.5T/2.0T (Accord, Civic, CR-V, HR-V)
-            "45718": "LX7317",
-            // Honda 3.5L V6 (Pilot, Odyssey, Ridgeline)
-            "14670": "LX7317",
-            // Ford EcoBoost / 5.0L: this line was keyed to base 10575, which is
-            // FRAM's number for the application, not Purolator's (that is
-            // 22500). No LX number is confirmed for 22500, so Ford falls
-            // through to the part finder rather than carrying LX9688 over.
-            // Chevrolet/GMC EcoTec3 5.3L/6.2L (Silverado, Equinox, Traverse, Colorado, Sierra, Terrain)
-            "22045": "LX9100",
-            // Ram/Dodge/Jeep Pentastar 3.6L / HEMI 5.7L: 20K part not confirmed for this
-            // platform (base 10575 belongs to Ford) — omitted rather than ship an unverified number.
-            // Nissan QR25/VC-Turbo/VQ (Altima, Rogue, Sentra, Murano, Pathfinder)
-            "14612": "LX4967",
-            // Subaru FB25/FA24 H4 (Outback, Forester, Impreza, Crosstrek)
-            "14459": "LX7317",
-            // Hyundai/Kia Nu/Gamma/Lambda (Elantra, Sonata, Tucson, Santa Fe, Sorento, Telluride)
-            "14476": "LX7317",
-            // BMW B48/B58 I4/I6 (3 Series, 5 Series)
-            // BMW (14641 base): Purolator 20K not yet confirmed for cartridge platform — omitted
-        ]
-        return map[base]
+        nil
     }
 
     // MARK: Note Builder
@@ -473,208 +466,11 @@ struct PurolatorPartResolver {
     //          advanceautoparts.com, purolatornow.com (2024–2025).
     // ALL entries are reference-quality. Verify at purolatornow.com/part-finder.
 
-    static let knownBases: [String: String] = [
-
-        // MARK: Oil Filters
-
-        // Toyota
-        "toyota|camry|oilFilter":           "25608",  // 2.5L I4 (2AR-FE/A25A) and 3.5L V6 (2GR-FKS) — PL25608 / LX10295
-        "toyota|rav4|oilFilter":            "25608",
-        "toyota|corolla|oilFilter":         "25608",
-        "toyota|highlander|oilFilter":      "25608",
-        "toyota|sienna|oilFilter":          "25608",
-        "toyota|avalon|oilFilter":          "25608",
-        "toyota|venza|oilFilter":           "25608",
-        "toyota|4runner|oilFilter":         "21573",  // 4.0L 1GR-FE — PL21573 / LX4967
-        "toyota|tacoma|oilFilter":          "21573",  // 3.5L 2GR-FKS (2016+)
-        "toyota|tundra|oilFilter":          "21573",  // 3.5L Twin Turbo i-FORCE MAX (verify)
-        "toyota|sequoia|oilFilter":         "21573",
-        "toyota|land cruiser|oilFilter":    "21573",
-
-        // Lexus
-        "lexus|es|oilFilter":               "25608",  // ES 300h / ES 350 — LX10295
-        "lexus|rx|oilFilter":               "25608",
-        "lexus|ux|oilFilter":               "25608",
-        "lexus|nx|oilFilter":               "25608",
-        "lexus|is|oilFilter":               "25608",
-        "lexus|gx|oilFilter":               "21573",
-        "lexus|lx|oilFilter":               "21573",
-
-        // Honda
-        "honda|accord|oilFilter":           "45718",  // 1.5T L15B / 2.0T K20C — PL45718 / LX7317
-        "honda|civic|oilFilter":            "45718",
-        "honda|cr-v|oilFilter":             "45718",
-        "honda|hr-v|oilFilter":             "45718",
-        "honda|passport|oilFilter":         "14670",
-        "honda|pilot|oilFilter":            "14670",  // 3.5L V6 J35Y — LX7317
-        "honda|odyssey|oilFilter":          "14670",
-        "honda|ridgeline|oilFilter":        "14670",
-        "honda|insight|oilFilter":          "45718",
-
-        // Acura
-        "acura|tlx|oilFilter":              "45718",  // 2.0T K20CA
-        "acura|rdx|oilFilter":              "45718",
-        "acura|mdx|oilFilter":              "14670",  // 3.5L V6
-
-        // Ford
-        "ford|f-150|oilFilter":             "22500",  // FL-500S — L22500 / PL22500 / TL22500
-        "ford|escape|oilFilter":            "22500",
-        "ford|explorer|oilFilter":          "22500",
-        "ford|mustang|oilFilter":           "22500",
-        "ford|edge|oilFilter":              "22500",
-        "ford|bronco|oilFilter":            "22500",
-        "ford|bronco sport|oilFilter":      "22500",
-        "ford|maverick|oilFilter":          "22500",
-        "ford|ranger|oilFilter":            "22500",
-
-        // Chevrolet / GMC
-        "chevrolet|silverado 1500|oilFilter": "22045", // 5.3L/6.2L EcoTec3 — LX9100
-        "chevrolet|silverado 2500|oilFilter": "22045",
-        "chevrolet|equinox|oilFilter":      "22045",
-        "chevrolet|malibu|oilFilter":       "22045",
-        "chevrolet|traverse|oilFilter":     "22045",
-        "chevrolet|colorado|oilFilter":     "22045",
-        "chevrolet|blazer|oilFilter":       "22045",
-        "chevrolet|trailblazer|oilFilter":  "22045",
-        "gmc|sierra 1500|oilFilter":        "22045",
-        "gmc|sierra 2500|oilFilter":        "22045",
-        "gmc|terrain|oilFilter":            "22045",
-        "gmc|acadia|oilFilter":             "22045",
-        "gmc|canyon|oilFilter":             "22045",
-
-        // Dodge / Ram / Jeep / Chrysler oil filters are deliberately absent.
-        // These rows used to map every model to 10575 — FRAM's Ford number,
-        // belonging to neither Stellantis engine. They are resolved through
-        // FilterInterchange instead, which distinguishes the 3.6L Pentastar
-        // cartridge (L36296) from the 5.7L HEMI spin-on (L24651). An SRT engine
-        // matches neither and correctly gets no number at all.
-
-        // Nissan / Infiniti
-        "nissan|altima|oilFilter":          "14612",  // 2.5L QR25DE / VC-Turbo — LX4967
-        "nissan|rogue|oilFilter":           "14612",
-        "nissan|sentra|oilFilter":          "14612",
-        "nissan|murano|oilFilter":          "14612",
-        "nissan|pathfinder|oilFilter":      "14612",
-        "nissan|frontier|oilFilter":        "14612",
-        "nissan|kicks|oilFilter":           "14612",
-        "infiniti|qx60|oilFilter":          "14612",
-        "infiniti|q50|oilFilter":           "14612",
-
-        // Subaru
-        "subaru|outback|oilFilter":         "14459",  // 2.5L FB25 / 2.4T FA24F — LX7317
-        "subaru|forester|oilFilter":        "14459",
-        "subaru|impreza|oilFilter":         "14459",
-        "subaru|crosstrek|oilFilter":       "14459",
-        "subaru|legacy|oilFilter":          "14459",
-        "subaru|ascent|oilFilter":          "14459",
-
-        // Hyundai / Kia
-        "hyundai|elantra|oilFilter":        "14476",  // 2.0L/1.6T Nu/Gamma — LX7317
-        "hyundai|sonata|oilFilter":         "14476",
-        "hyundai|tucson|oilFilter":         "14476",
-        "hyundai|santa fe|oilFilter":       "14476",
-        "hyundai|palisade|oilFilter":       "14476",
-        "hyundai|kona|oilFilter":           "14476",
-        "kia|forte|oilFilter":              "14476",
-        "kia|k5|oilFilter":                 "14476",
-        "kia|sorento|oilFilter":            "14476",
-        "kia|sportage|oilFilter":           "14476",
-        "kia|telluride|oilFilter":          "14476",
-        "kia|carnival|oilFilter":           "14476",
-        "genesis|g70|oilFilter":            "14476",
-        "genesis|g80|oilFilter":            "14476",
-
-        // BMW
-        "bmw|3 series|oilFilter":           "14641",  // 2.0L B48 / 3.0L B58 — cartridge (TL prefix for TECH)
-        "bmw|5 series|oilFilter":           "14641",
-        "bmw|x3|oilFilter":                 "14641",
-        "bmw|x5|oilFilter":                 "14641",
-
-        // MARK: Cabin Air Filters
-        // Prefix applied per tier: C / C+C / PBC
-
-        "toyota|camry|cabinAirFilter":      "35519",
-        "toyota|rav4|cabinAirFilter":       "35519",
-        "toyota|corolla|cabinAirFilter":    "35519",
-        "toyota|highlander|cabinAirFilter": "35519",
-        "toyota|sienna|cabinAirFilter":     "35519",
-        "toyota|venza|cabinAirFilter":      "35519",
-        "lexus|es|cabinAirFilter":          "35519",
-        "lexus|rx|cabinAirFilter":          "35519",
-        "lexus|nx|cabinAirFilter":          "35519",
-
-        "honda|accord|cabinAirFilter":      "35519",
-        "honda|civic|cabinAirFilter":       "35519",
-        "honda|cr-v|cabinAirFilter":        "35519",
-        "honda|pilot|cabinAirFilter":       "35519",
-        "acura|rdx|cabinAirFilter":         "35519",
-
-        "ford|f-150|cabinAirFilter":        "36802",
-        "ford|escape|cabinAirFilter":       "36802",
-        "ford|explorer|cabinAirFilter":     "36802",
-        "ford|mustang|cabinAirFilter":      "36802",
-        "ford|maverick|cabinAirFilter":     "36802",
-        "ford|bronco|cabinAirFilter":       "36802",
-
-        "chevrolet|silverado 1500|cabinAirFilter": "36802",
-        "chevrolet|equinox|cabinAirFilter": "36802",
-        "chevrolet|traverse|cabinAirFilter":"36802",
-        "gmc|sierra 1500|cabinAirFilter":   "36802",
-        "gmc|acadia|cabinAirFilter":        "36802",
-
-        "nissan|altima|cabinAirFilter":     "36299",
-        "nissan|rogue|cabinAirFilter":      "36299",
-        "nissan|murano|cabinAirFilter":     "36299",
-        "nissan|sentra|cabinAirFilter":     "36299",
-
-        "subaru|outback|cabinAirFilter":    "36176",
-        "subaru|forester|cabinAirFilter":   "36176",
-        "subaru|impreza|cabinAirFilter":    "36176",
-        "subaru|crosstrek|cabinAirFilter":  "36176",
-
-        "hyundai|elantra|cabinAirFilter":   "36299",
-        "hyundai|sonata|cabinAirFilter":    "36299",
-        "hyundai|tucson|cabinAirFilter":    "36299",
-        "kia|k5|cabinAirFilter":            "36299",
-        "kia|sorento|cabinAirFilter":       "36299",
-        "kia|telluride|cabinAirFilter":     "36299",
-
-        "ram|1500|cabinAirFilter":          "36802",
-        "jeep|grand cherokee|cabinAirFilter":"36802",
-        "jeep|wrangler|cabinAirFilter":     "36802",
-
-        // MARK: Engine Air Filters
-
-        "toyota|camry|engineAirFilter":     "25682",
-        "toyota|rav4|engineAirFilter":      "25682",
-        "toyota|corolla|engineAirFilter":   "25682",
-        "toyota|highlander|engineAirFilter":"25682",
-        "toyota|4runner|engineAirFilter":   "25505",
-        "toyota|tacoma|engineAirFilter":    "25682",
-
-        "honda|accord|engineAirFilter":     "25682",
-        "honda|civic|engineAirFilter":      "25682",
-        "honda|cr-v|engineAirFilter":       "25682",
-        "honda|pilot|engineAirFilter":      "25505",
-
-        "ford|f-150|engineAirFilter":       "46803",
-        "ford|escape|engineAirFilter":      "46803",
-        "ford|explorer|engineAirFilter":    "46803",
-        "ford|mustang|engineAirFilter":     "46803",
-
-        "chevrolet|silverado 1500|engineAirFilter": "46803",
-        "chevrolet|equinox|engineAirFilter":"46803",
-        "gmc|sierra 1500|engineAirFilter":  "46803",
-
-        "nissan|altima|engineAirFilter":    "25682",
-        "nissan|rogue|engineAirFilter":     "25682",
-
-        "subaru|outback|engineAirFilter":   "25682",
-        "subaru|forester|engineAirFilter":  "25682",
-
-        "hyundai|elantra|engineAirFilter":  "25682",
-        "hyundai|sonata|engineAirFilter":   "25682",
-        "hyundai|tucson|engineAirFilter":   "25682",
-        "kia|telluride|engineAirFilter":    "25505",
-    ]
+    // The make/model `knownBases` table that used to sit here is gone. It held
+    // ~155 rows over 17 numeric bases, and an audit against 432 published
+    // Purolator numbers found 13 of those bases absent from the published
+    // catalogue entirely, while 21 of its 25 engine-air rows were contradicted
+    // outright by the real number for that vehicle — no row matched. The full
+    // reasoning is on `baseNumber(for:category:oemNumber:)`, which now resolves
+    // from the OEM part number alone.
 }
