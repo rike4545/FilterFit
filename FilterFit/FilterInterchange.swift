@@ -16,10 +16,11 @@ import Foundation
 // Life, PG Extended Performance) live in the brand catalogs, which mark them
 // as such.
 //
-// This file is the source-verified core. Numbers elsewhere in the app are not
-// all held to the same bar: PurolatorCatalog.knownBases in particular carries
-// rows that were never confirmed, and its Dodge/Ram/Jeep bases are known to be
-// wrong (they hold FRAM's Ford number). Prefer resolving through here.
+// This file is the source-verified core, and it is now the only thing behind
+// Purolator's part numbers: the make/model table that used to back them up
+// (PurolatorCatalog.knownBases) was audited against 432 published Purolator
+// numbers, failed comprehensively, and was removed. A vehicle whose OEM number
+// is unknown gets no Purolator number rather than a guessed one.
 
 /// The aftermarket equivalents of one OEM filter part number.
 struct FilterInterchangeGroup: Identifiable, Hashable {

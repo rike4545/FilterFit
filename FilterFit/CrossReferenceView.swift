@@ -8,6 +8,7 @@ struct CrossReferenceView: View {
     @State private var query: String = ""
     @State private var results: [PartCrossReference] = []
     @State private var framMatches: [FramCoreEquivalent] = []
+    @State private var airMatches: [ACCAirFilterEntry] = []
     @State private var hasSearched = false
 
     private var trimmedQuery: String {
@@ -32,7 +33,7 @@ struct CrossReferenceView: View {
             }
 
             if hasSearched {
-                if results.isEmpty && framMatches.isEmpty {
+                if results.isEmpty && framMatches.isEmpty && airMatches.isEmpty {
                     Section {
                         Text("No interchange match in our catalog for \"\(trimmedQuery)\". Use the official finders below to confirm an equivalent.")
                             .font(.dyslexic(.subheadline))
@@ -73,6 +74,33 @@ struct CrossReferenceView: View {
                 if !framMatches.isEmpty {
                     Section {
                         Text("Source: a Walmart in-store notice listing out-of-stock FRAM CORE filters and their suggested replacements — not a manufacturer catalog. Confirm fitment before buying.")
+                            .font(.dyslexic(.caption))
+                            .foregroundStyle(.secondary)
+                    }
+                }
+
+                // Engine air filters. The application text is the catalogue's
+                // own wording and is shown rather than parsed, so the reader
+                // checks the year and engine themselves — see
+                // ACCAirFilterCrossReference on why it is not matched to a
+                // vehicle automatically.
+                ForEach(airMatches) { row in
+                    Section("Engine Air Filter") {
+                        Text(row.application)
+                            .font(.dyslexic(.subheadline))
+
+                        if !row.framPartNumber.isEmpty {
+                            partRow("FRAM", row.framPartNumber)
+                        }
+                        ForEach(row.crossReferences.sorted(by: { $0.key < $1.key }), id: \.key) { brand, number in
+                            partRow(ACCAirFilterCrossReference.displayName(forKey: brand), number)
+                        }
+                    }
+                }
+
+                if !airMatches.isEmpty {
+                    Section {
+                        Text("Engine air filter interchange from a shop cross-reference chart. The application line is the chart's own wording — check the year range and engine against your vehicle before buying.")
                             .font(.dyslexic(.caption))
                             .foregroundStyle(.secondary)
                     }
@@ -119,6 +147,7 @@ struct CrossReferenceView: View {
     private func search() {
         results = CrossReferenceCatalog.lookup(trimmedQuery)
         framMatches = FramCoreCrossReference.matches(trimmedQuery)
+        airMatches = ACCAirFilterCrossReference.matches(trimmedQuery)
         hasSearched = !trimmedQuery.isEmpty
     }
 
