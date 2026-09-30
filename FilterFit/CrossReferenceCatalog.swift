@@ -178,6 +178,26 @@ enum CrossReferenceCatalog {
             years: 2011...2031
         ),
         PartCrossReference(
+            // The other half of the Stellantis split: the 3.6L Pentastar above takes
+            // a cartridge, the 5.7L HEMI a spin-on. Without this group a 5.7 Ram or
+            // Charger falls through to engineDisambiguation and is asked which engine
+            // it has when it has already said.
+            //
+            // The 6.2L and 6.4L SRT engines take their own filters, which are not on
+            // file, so they are excluded rather than allowed to borrow this one.
+            application: "Chrysler / Jeep / Dodge / Ram 5.7L HEMI V8 spin-on (Ram 1500, Charger R/T, Durango R/T, Grand Cherokee)",
+            category: .oilFilter,
+            parts: [
+                CrossRefPart(brand: "OEM (Mopar)", partNumber: "MO-899"),
+                CrossRefPart(brand: "Purolator", partNumber: "L24651"),
+                CrossRefPart(brand: "WIX", partNumber: "57899")
+            ],
+            makes: ["chrysler", "jeep", "dodge", "ram"],
+            engineIncludes: ["hemi", "5.7l"],
+            engineExcludes: ["6.2l", "6.4l", "srt", "hellcat", "trackhawk", "trx"],
+            years: 2003...2031
+        ),
+        PartCrossReference(
             // GM Gen V V8 / 3.6L V6 all share ACDelco PF63E — the longer filter. It
             // physically cross-references the same long element as Ford's FL-500S, so
             // FRAM PH10575 and Mobil 1 M1-212A apply (the shorter PF48E / FRAM PH10060

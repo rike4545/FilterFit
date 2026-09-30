@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(UIKit)
+import UIKit
+#endif
 
 enum FilterCategory: String, CaseIterable, Identifiable, Codable {
     case oilFilter
@@ -31,10 +34,7 @@ enum FilterCategory: String, CaseIterable, Identifiable, Codable {
         case .fuelFilter: return "fuelpump.fill"
         case .transmissionFilter: return "gearshape.2.fill"
         case .wiperBlades: return "windshield.front.and.wiper"
-        // SF Symbols 4 (iOS 16) onwards. If this ever renders blank, check the
-        // name in the SF Symbols app — a missing symbol draws nothing rather
-        // than failing loudly.
-        case .tires: return "tirepressure"
+        case .tires: return FilterCategory.tireSymbolName
         }
     }
 
@@ -49,6 +49,21 @@ enum FilterCategory: String, CaseIterable, Identifiable, Codable {
         case .tires: return "tires"
         }
     }
+
+    /// Apple added automotive indicators in SF Symbols 5, but a symbol name
+    /// that does not exist renders as blank space rather than failing, so a
+    /// wrong guess here would ship unnoticed. This asks the system instead and
+    /// takes the first name it actually has, which also keeps the icon working
+    /// if the preferred name arrives in a later SF Symbols release.
+    static let tireSymbolName: String = {
+        let preferences = ["tirepressure", "tire", "steeringwheel"]
+        let fallback = "car.fill"   // present since iOS 13
+        #if canImport(UIKit)
+        return preferences.first { UIImage(systemName: $0) != nil } ?? fallback
+        #else
+        return fallback
+        #endif
+    }()
 
     /// True for the categories identified by a manufacturer part number.
     ///

@@ -175,6 +175,7 @@ struct PurolatorPartResolver {
     static func recommendations(
         for vehicle: VehicleSpec,
         category: FilterCategory,
+        oemNumber: String? = nil,
         isHighMileage: Bool = false,
         drivingPattern: DrivingPattern? = nil
     ) -> [FilterRecommendation] {
@@ -186,7 +187,7 @@ struct PurolatorPartResolver {
             : PurolatorTier.allCases.filter { $0 != .twentyK }
 
         return tiers.map { tier in
-            recommendation(tier: tier, vehicle: vehicle, category: category,
+            recommendation(tier: tier, vehicle: vehicle, category: category, oemNumber: oemNumber,
                            isHighMileage: isHighMileage, drivingPattern: drivingPattern)
         }
     }
@@ -195,10 +196,11 @@ struct PurolatorPartResolver {
         tier: PurolatorTier,
         vehicle: VehicleSpec,
         category: FilterCategory,
+        oemNumber: String? = nil,
         isHighMileage: Bool,
         drivingPattern: DrivingPattern?
     ) -> FilterRecommendation {
-        let baseNumber = knownBaseNumber(for: vehicle, category: category)
+        let baseNumber = baseNumber(for: vehicle, category: category, oemNumber: oemNumber)
         let partNumber = formattedPartNumber(tier: tier, category: category, base: baseNumber)
         let note = buildNote(tier: tier, category: category, partNumber: partNumber,
                              isHighMileage: isHighMileage, drivingPattern: drivingPattern)
@@ -227,9 +229,41 @@ struct PurolatorPartResolver {
 
     // MARK: Part Number Construction
 
+    /// The shared numeric base, preferring the OEM number over the make/model
+    /// table.
+    ///
+    /// This ordering matters more than it looks. `knownBases` is keyed by
+    /// make/model only, so on any platform where the engine decides the filter
+    /// it can only be right for one of them — it gave every Camry the V6
+    /// cartridge base and every Stellantis model a base that belonged to none
+    /// of their engines. An OEM number is engine-specific by construction, so
+    /// resolving through `FilterInterchange` first is both more precise and
+    /// self-maintaining as that table grows.
+    static func baseNumber(for vehicle: VehicleSpec, category: FilterCategory, oemNumber: String?) -> String? {
+        if let published = FilterInterchange.partNumber(brand: "purolator", oem: oemNumber, category: category),
+           let base = base(fromPurolatorNumber: published) {
+            return base
+        }
+        return knownBaseNumber(for: vehicle, category: category)
+    }
+
     static func knownBaseNumber(for vehicle: VehicleSpec, category: FilterCategory) -> String? {
         let key = "\(vehicle.make.lowercased())|\(vehicle.model.lowercased())|\(category.rawValue)"
         return knownBases[key]
+    }
+
+    /// Recovers the shared base from any line's part number by dropping its
+    /// prefix — L14476, PL14476 and PBL14476 are all base 14476. Longest
+    /// prefixes are tested first so PBL is not read as an L.
+    static func base(fromPurolatorNumber number: String) -> String? {
+        let upper = number.uppercased().trimmingCharacters(in: .whitespaces)
+        for prefix in ["PBL", "PL", "LX", "TL", "PA", "PBC", "TC", "A", "C", "L"] where upper.hasPrefix(prefix) {
+            let remainder = upper.dropFirst(prefix.count)
+            if remainder.count >= 4, remainder.allSatisfy(\.isNumber) {
+                return String(remainder)
+            }
+        }
+        return nil
     }
 
     static func formattedPartNumber(tier: PurolatorTier, category: FilterCategory, base: String?) -> String? {
@@ -508,21 +542,12 @@ struct PurolatorPartResolver {
         "gmc|acadia|oilFilter":             "22045",
         "gmc|canyon|oilFilter":             "22045",
 
-        // Dodge / Ram / Jeep / Chrysler
-        // UNVERIFIED: these were keyed to 10575, which is FRAM's Ford number.
-        // The Pentastar/HEMI Purolator base has not been confirmed, so they are
-        // left as-is only so the rows are not silently dropped — treat every
-        // number they produce as needing the part finder. See the note in
-        // FilterInterchange about which groups are source-verified.
-        "ram|1500|oilFilter":               "10575",  // 3.6L Pentastar / 5.7L HEMI
-        "ram|2500|oilFilter":               "10575",
-        "dodge|charger|oilFilter":          "10575",
-        "dodge|challenger|oilFilter":       "10575",
-        "dodge|durango|oilFilter":          "10575",
-        "jeep|wrangler|oilFilter":          "10575",
-        "jeep|grand cherokee|oilFilter":    "10575",
-        "jeep|gladiator|oilFilter":         "10575",
-        "jeep|cherokee|oilFilter":          "10575",
+        // Dodge / Ram / Jeep / Chrysler oil filters are deliberately absent.
+        // These rows used to map every model to 10575 — FRAM's Ford number,
+        // belonging to neither Stellantis engine. They are resolved through
+        // FilterInterchange instead, which distinguishes the 3.6L Pentastar
+        // cartridge (L36296) from the 5.7L HEMI spin-on (L24651). An SRT engine
+        // matches neither and correctly gets no number at all.
 
         // Nissan / Infiniti
         "nissan|altima|oilFilter":          "14612",  // 2.5L QR25DE / VC-Turbo — LX4967

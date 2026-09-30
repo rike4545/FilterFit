@@ -208,6 +208,7 @@ final class AppModel {
                 results.append(contentsOf: PurolatorPartResolver.recommendations(
                     for: vehicle,
                     category: category,
+                    oemNumber: oemNumber,
                     isHighMileage: isHighMileage,
                     drivingPattern: profile.drivingPattern
                 ))
