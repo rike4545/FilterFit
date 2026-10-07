@@ -19,18 +19,36 @@ struct CategoryPickerView: View {
                 }
             }
 
-            Section("Tap a Filter for Results") {
+            // The list holds wiper blades and tires as well as filters, so the
+            // header says parts rather than filters.
+            Section("Tap a Part for Results") {
                 // Each category links straight to results — no picker step.
                 ForEach(FilterCategory.allCases) { category in
                     NavigationLink {
                         ResultsView(vehicle: vehicle, category: category)
                     } label: {
-                        Label(category.title, systemImage: category.systemImage)
-                            .font(.dyslexic(.headline))
+                        HStack(spacing: 12) {
+                            CategoryIconBadge(category)
+
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(category.title)
+                                    .font(.dyslexic(.headline))
+                                    .foregroundStyle(AppColors.textPrimary)
+
+                                // Says up front whether this category answers
+                                // with a part number or a measurement, so the
+                                // tires and wipers rows do not look like they
+                                // are about to produce one.
+                                Text(category.isPartNumbered ? "Part number" : category.measurementLabel)
+                                    .font(.dyslexic(.caption))
+                                    .foregroundStyle(AppColors.textSecondary)
+                            }
+                        }
+                        .accessibilityElement(children: .combine)
                     }
                 }
             }
         }
-        .navigationTitle("Filters")
+        .navigationTitle("Parts")
     }
 }

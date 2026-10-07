@@ -92,6 +92,16 @@ enum ExternalLinks {
     // so it is deliberately not reproduced here.
     static let ntbTires = URL(string: "https://www.kqzyfj.com/click-101570046-15764591")!
 
+    // SimpleTire, carrying a promo code rather than tracking parameters: the
+    // code is what attributes the sale, so the URL stays the plain storefront.
+    static let simpleTire = URL(string: "https://simpletire.com")!
+
+    // TeslaFi referral and discount links, collected on a Linktree page. The
+    // page is the referral target itself, so it is used as given rather than
+    // unwrapped to whatever it points at — the individual links behind it carry
+    // their own codes and can change without this app knowing.
+    static let teslaFiLinks = URL(string: "https://linktr.ee/teslafi")!
+
     // Advertisement link (opens in Safari)
     static let ebayCoupon = URL(string: "https://www.ebay.com/e/p&a/p-a-coupon-021126?mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339142307&toolid=20014&customid=&mkevt=1")!
 

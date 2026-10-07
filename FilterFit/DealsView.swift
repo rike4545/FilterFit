@@ -1,4 +1,7 @@
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
 
 struct DealsView: View {
     @Environment(AppModel.self) private var model
@@ -7,6 +10,7 @@ struct DealsView: View {
     @AppStorage(AppColorPreference.largerControlsKey) private var largerControls = false
     @State private var selectedCategory: FilterCategory?
     @State private var note = ""
+    @State private var copiedCode: String?
 
     var body: some View {
         ScrollView {
@@ -41,16 +45,72 @@ struct DealsView: View {
         }
     }
 
+    /// A code has to be entered by hand at checkout, so it is shown in full,
+    /// selectable, and copyable — a link alone cannot carry it.
+    private func promoCodeRow(_ code: String, tint: Color) -> some View {
+        HStack(spacing: 10) {
+            Text(code)
+                .font(.system(.subheadline, design: .monospaced).weight(.semibold))
+                .foregroundStyle(AppColors.textPrimary)
+                .textSelection(.enabled)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .background(tint.opacity(0.14))
+                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .strokeBorder(tint.opacity(0.45), style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
+                )
+
+            Button {
+                copyToClipboard(code)
+            } label: {
+                Label(
+                    copiedCode == code ? "Copied" : "Copy Code",
+                    systemImage: copiedCode == code ? "checkmark" : "doc.on.doc"
+                )
+                .font(.dyslexic(.subheadline))
+            }
+            .buttonStyle(.bordered)
+            .tint(tint)
+            .accessibilityLabel(copiedCode == code ? "Code \(code) copied" : "Copy code \(code)")
+
+            Spacer(minLength: 0)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Promo code \(code.map(String.init).joined(separator: " "))")
+    }
+
+    private func copyToClipboard(_ code: String) {
+        #if canImport(UIKit)
+        UIPasteboard.general.string = code
+        #endif
+        copiedCode = code
+        // Revert the button to its normal state so a second copy still reads as
+        // an action rather than a finished one.
+        Task {
+            try? await Task.sleep(for: .seconds(2))
+            if copiedCode == code { copiedCode = nil }
+        }
+    }
+
+    /// Amazon offers keep the amber accent that marks them as affiliate
+    /// placements; everything else takes its part category's tint, so the list
+    /// reads as a set of distinct things rather than one repeated colour.
+    private func accent(for deal: DealRecord) -> Color {
+        if deal.isAmazonFirst { return AppColors.amber }
+        guard let category = deal.category else { return AppColors.teal }
+        return AppColors.categoryTint(category)
+    }
+
     private func dealCard(_ deal: DealRecord) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+        let tint = accent(for: deal)
+        return VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top, spacing: 12) {
-                Image(systemName: deal.category?.systemImage ?? "tag.fill")
-                    .font(.dyslexic(.headline))
-                    .foregroundStyle(deal.isAmazonFirst ? AppColors.amber : AppColors.teal)
-                    .frame(width: 38, height: 38)
-                    .background((deal.isAmazonFirst ? AppColors.amber : AppColors.teal).opacity(0.12))
-                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    .accessibilityHidden(true)
+                CategoryIconBadge(
+                    systemImage: deal.category?.systemImage ?? "tag.fill",
+                    tint: tint
+                )
 
                 VStack(alignment: .leading, spacing: 4) {
                     Text(deal.title)
@@ -64,6 +124,10 @@ struct DealsView: View {
                 Spacer()
             }
 
+            if let code = deal.promoCode {
+                promoCodeRow(code, tint: tint)
+            }
+
             HStack(spacing: 8) {
                 Button {
                     openURL(deal.url)
@@ -73,12 +137,12 @@ struct DealsView: View {
                         .padding(.vertical, largerControls ? 6 : 0)
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(deal.isAmazonFirst ? AppColors.amber : AppColors.teal)
+                .tint(tint)
                 .accessibilityLabel(deal.isAmazonFirst ? "Open Amazon deal for \(deal.title)" : "Open deal for \(deal.title)")
                 .accessibilityHint("Opens this offer in your browser.")
 
                 Button {
-                    model.saveDeal(title: deal.title, category: deal.category, merchant: deal.merchant, url: deal.url, note: deal.note)
+                    model.saveDeal(title: deal.title, category: deal.category, merchant: deal.merchant, url: deal.url, note: deal.note, promoCode: deal.promoCode)
                 } label: {
                     Label("Save", systemImage: "tray.and.arrow.down")
                         .frame(maxWidth: .infinity)
@@ -90,7 +154,7 @@ struct DealsView: View {
             }
         }
         .padding(16)
-        .background(AppColors.white)
+        .background(AppColors.cardSoft)
         .overlay(
             RoundedRectangle(cornerRadius: 18, style: .continuous)
                 .strokeBorder(AppColors.border, lineWidth: 1)
