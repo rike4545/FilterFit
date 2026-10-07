@@ -13,6 +13,9 @@ struct DealRecord: Identifiable, Hashable {
     let url: URL
     let note: String
     let isAmazonFirst: Bool
+    /// Checkout code the user has to enter for the discount, when the offer
+    /// needs one. A link alone carries most offers, so this is usually nil.
+    let promoCode: String?
 
     init(
         id: UUID = UUID(),
@@ -22,7 +25,8 @@ struct DealRecord: Identifiable, Hashable {
         merchant: String,
         url: URL,
         note: String,
-        isAmazonFirst: Bool
+        isAmazonFirst: Bool,
+        promoCode: String? = nil
     ) {
         self.id = id
         self.timestamp = timestamp
@@ -32,6 +36,7 @@ struct DealRecord: Identifiable, Hashable {
         self.url = url
         self.note = note
         self.isAmazonFirst = isAmazonFirst
+        self.promoCode = promoCode
     }
 }
 
@@ -210,14 +215,15 @@ extension AppModel {
 
     // MARK: Deals
 
-    func saveDeal(title: String, category: FilterCategory?, merchant: String, url: URL, note: String) {
+    func saveDeal(title: String, category: FilterCategory?, merchant: String, url: URL, note: String, promoCode: String? = nil) {
         let deal = DealRecord(
             title: title,
             category: category,
             merchant: merchant,
             url: url,
             note: note,
-            isAmazonFirst: merchant.localizedCaseInsensitiveContains("amazon")
+            isAmazonFirst: merchant.localizedCaseInsensitiveContains("amazon"),
+            promoCode: promoCode
         )
         savedDeals.removeAll { $0.url == url && $0.title == title }
         savedDeals.insert(deal, at: 0)
@@ -258,6 +264,23 @@ extension AppModel {
                 url: ExternalLinks.bluettiAmazon,
                 note: "Bluetti generators",
                 isAmazonFirst: true
+            ),
+            DealRecord(
+                title: "12% Off Tires at SimpleTire",
+                category: .tires,
+                merchant: "SimpleTire",
+                url: ExternalLinks.simpleTire,
+                note: "Code BRYAN12 at checkout",
+                isAmazonFirst: false,
+                promoCode: "BRYAN12"
+            ),
+            DealRecord(
+                title: "TeslaFi Referral & Discounts",
+                category: nil,
+                merchant: "TeslaFi",
+                url: ExternalLinks.teslaFiLinks,
+                note: "Referral and discount links",
+                isAmazonFirst: false
             )
         ]
     }
@@ -284,6 +307,12 @@ extension AppModel {
                 title: "NTB (Affiliate)",
                 subtitle: "Brand-name tires at the guaranteed lowest price, fitted",
                 url: ExternalLinks.ntbTires
+            ),
+            LiveLookupSource(
+                id: "simpletire-12",
+                title: "SimpleTire — 12% off with BRYAN12",
+                subtitle: "Enter the code at checkout; it is not carried by the link",
+                url: ExternalLinks.simpleTire
             ),
             LiveLookupSource(
                 id: "tire-rack-specs",

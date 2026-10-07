@@ -39,3 +39,37 @@ extension View {
             .shadow(color: .black.opacity(0.18), radius: 12, x: 0, y: 6)
     }
 }
+
+/// An icon in a tinted, rounded badge — the one treatment used wherever a part
+/// category identifies a row or card, so a category's colour means the same
+/// thing on the category list, in results and in Deals.
+///
+/// The badge carries the colour and the icon carries the shape, which is what
+/// keeps the categories distinguishable without relying on colour alone.
+struct CategoryIconBadge: View {
+    let systemImage: String
+    let tint: Color
+    var size: CGFloat = 38
+
+    var body: some View {
+        Image(systemName: systemImage)
+            .font(.dyslexic(.headline))
+            .foregroundStyle(tint)
+            .frame(width: size, height: size)
+            .background(tint.opacity(0.12))
+            .clipShape(RoundedRectangle(cornerRadius: size * 0.26, style: .continuous))
+            .accessibilityHidden(true)
+    }
+}
+
+extension CategoryIconBadge {
+    /// The badge for a part category, taking both its icon and its tint from
+    /// the category itself.
+    init(_ category: FilterCategory, size: CGFloat = 38) {
+        self.init(
+            systemImage: category.systemImage,
+            tint: AppColors.categoryTint(category),
+            size: size
+        )
+    }
+}

@@ -155,17 +155,40 @@ enum AppThemePreset: String, CaseIterable, Identifiable {
 // MARK: - Semantic colors
 
 extension AppColors {
-    static let teal = Color(red: 0.06, green: 0.64, blue: 0.64)
-    static let amber = Color(red: 0.96, green: 0.65, blue: 0.14)
-    static let textPrimary = Color(red: 0.11, green: 0.13, blue: 0.18)
-    static let textSecondary = Color(red: 0.40, green: 0.44, blue: 0.52)
-    static let border = Color.black.opacity(0.12)
-    static let pageBackground = Color(red: 0.95, green: 0.96, blue: 0.98)
-    static let shadow = Color.black.opacity(0.25)
-    static let successGreen = Color(red: 0.12, green: 0.62, blue: 0.35)
-    static let warningOrange = Color(red: 0.90, green: 0.49, blue: 0.13)
-    static let blueSurface = Color(red: 0.91, green: 0.94, blue: 0.99)
-    static let cardSoft = Color.white.opacity(0.90)
+    static let teal = adaptive(light: (0.06, 0.64, 0.64), dark: (0.26, 0.80, 0.80))
+    static let amber = adaptive(light: (0.96, 0.65, 0.14), dark: (1.00, 0.76, 0.33))
+    static let textPrimary = adaptive(light: (0.11, 0.13, 0.18), dark: (0.95, 0.96, 0.98))
+    static let textSecondary = adaptive(light: (0.40, 0.44, 0.52), dark: (0.68, 0.72, 0.79))
+    static let border = adaptiveOverlay(light: (.black, 0.12), dark: (.white, 0.16))
+    static let pageBackground = adaptive(light: (0.95, 0.96, 0.98), dark: (0.07, 0.08, 0.11))
+    static let shadow = adaptiveOverlay(light: (.black, 0.25), dark: (.black, 0.55))
+    static let successGreen = adaptive(light: (0.12, 0.62, 0.35), dark: (0.30, 0.78, 0.50))
+    static let warningOrange = adaptive(light: (0.90, 0.49, 0.13), dark: (1.00, 0.63, 0.29))
+    static let blueSurface = adaptive(light: (0.91, 0.94, 0.99), dark: (0.11, 0.15, 0.24))
+    /// The card fill. In light mode a near-white panel lifts off the grey page;
+    /// in dark mode it has to be *lighter* than the page to read as raised,
+    /// which `white.opacity(0.90)` could never do.
+    static let cardSoft = adaptive(light: (1.00, 1.00, 1.00), dark: (0.13, 0.14, 0.18))
     static let onAccent = Color.white
-    static let warmSurface = Color(red: 0.99, green: 0.96, blue: 0.91)
+    static let warmSurface = adaptive(light: (0.99, 0.96, 0.91), dark: (0.17, 0.14, 0.10))
+
+    /// A muted tint per part category, so a screen of cards reads as a set of
+    /// distinct things rather than one flat blue. Each is dialled back far
+    /// enough to sit under text at 14% fill, and lifts in dark mode to hold its
+    /// hue against a dark card.
+    ///
+    /// Hues are chosen to match what the part actually is, which makes them
+    /// easier to learn than arbitrary assignment: oil amber, air sky, cabin
+    /// mint, fuel violet, transmission rust, wipers slate, tires graphite.
+    static func categoryTint(_ category: FilterCategory) -> Color {
+        switch category {
+        case .oilFilter:          return adaptive(light: (0.85, 0.58, 0.11), dark: (0.98, 0.74, 0.33))
+        case .engineAirFilter:    return adaptive(light: (0.16, 0.52, 0.78), dark: (0.42, 0.70, 0.96))
+        case .cabinAirFilter:     return adaptive(light: (0.10, 0.60, 0.50), dark: (0.28, 0.80, 0.68))
+        case .fuelFilter:         return adaptive(light: (0.48, 0.34, 0.74), dark: (0.68, 0.56, 0.92))
+        case .transmissionFilter: return adaptive(light: (0.72, 0.38, 0.22), dark: (0.92, 0.58, 0.40))
+        case .wiperBlades:        return adaptive(light: (0.33, 0.44, 0.56), dark: (0.56, 0.68, 0.80))
+        case .tires:             return adaptive(light: (0.28, 0.31, 0.36), dark: (0.62, 0.66, 0.72))
+        }
+    }
 }
