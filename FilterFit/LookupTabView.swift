@@ -114,6 +114,7 @@ struct LookupTabView: View {
                 } label: {
                     Label("All Parts", systemImage: "square.grid.2x2")
                         .frame(maxWidth: .infinity)
+                        .foregroundStyle(AppColors.foreground(on: AppColors.mainBlue))
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(AppColors.mainBlue)
@@ -199,6 +200,7 @@ struct LookupTabView: View {
                 VehiclePickerView()
             } label: {
                 Label("Add another vehicle", systemImage: "plus")
+                    .foregroundStyle(AppColors.foreground(on: AppColors.mainBlue))
             }
             .buttonStyle(.borderedProminent)
             .tint(AppColors.mainBlue)
@@ -217,6 +219,7 @@ struct LookupTabView: View {
                 VehiclePickerView()
             } label: {
                 Label("Select Vehicle", systemImage: "car.fill")
+                    .foregroundStyle(AppColors.foreground(on: AppColors.mainBlue))
             }
             .buttonStyle(.borderedProminent)
             .tint(AppColors.mainBlue)
@@ -305,7 +308,7 @@ struct LookupTabView: View {
             HStack(spacing: 14) {
                 Image(systemName: "tag.fill")
                     .font(.dyslexic(.title3))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppColors.foreground(on: AppColors.mainBlue))
                     .frame(width: 46, height: 46)
                     .background(AppColors.mainBlue, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
 

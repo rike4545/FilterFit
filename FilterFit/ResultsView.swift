@@ -82,13 +82,13 @@ struct ResultsView: View {
                                                 .font(.dyslexic(.subheadline).bold())
                                             Text("on \(primaryBuy.merchant)")
                                                 .font(.dyslexic(.caption2))
-                                                .foregroundStyle(.white.opacity(0.85))
+                                                .foregroundStyle(AppColors.foreground(on: AppColors.mainBlue).opacity(0.85))
                                         }
                                         Spacer()
                                         Image(systemName: "arrow.up.right")
                                             .font(.dyslexic(.caption).bold())
                                     }
-                                    .foregroundStyle(.white)
+                                    .foregroundStyle(AppColors.foreground(on: AppColors.mainBlue))
                                     .padding(.horizontal, 14)
                                     .padding(.vertical, 12)
                                     .frame(maxWidth: .infinity, alignment: .leading)

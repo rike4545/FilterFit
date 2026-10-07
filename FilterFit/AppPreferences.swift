@@ -169,6 +169,11 @@ extension AppColors {
     /// in dark mode it has to be *lighter* than the page to read as raised,
     /// which `white.opacity(0.90)` could never do.
     static let cardSoft = adaptive(light: (1.00, 1.00, 1.00), dark: (0.13, 0.14, 0.18))
+    /// Deprecated in practice: a fixed white label is only legible on a dark
+    /// fill, and most of this app's accents are not dark enough for it — white
+    /// measures 3.1:1 on teal and 2.0:1 on amber even in light mode. Use
+    /// `AppColors.foreground(on:)`, which derives the label from the fill.
+    /// Kept so any remaining caller still compiles.
     static let onAccent = Color.white
     static let warmSurface = adaptive(light: (0.99, 0.96, 0.91), dark: (0.17, 0.14, 0.10))
 

@@ -36,7 +36,7 @@ struct RightToRepairEasterEggView: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(AppColors.white)
+        .background(AppColors.cardSoft)
         .overlay(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .strokeBorder(AppColors.border, lineWidth: 1)
@@ -109,7 +109,7 @@ struct RightToRepairEasterEggView: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(AppColors.white)
+        .background(AppColors.cardSoft)
         .overlay(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .strokeBorder(AppColors.border, lineWidth: 1)

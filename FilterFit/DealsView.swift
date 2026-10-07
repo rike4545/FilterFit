@@ -135,6 +135,7 @@ struct DealsView: View {
                     Label(deal.isAmazonFirst ? "Open Amazon" : "Open Deal", systemImage: "arrow.up.right.square.fill")
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, largerControls ? 6 : 0)
+                        .foregroundStyle(AppColors.foreground(on: tint))
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(tint)

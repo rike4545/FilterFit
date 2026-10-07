@@ -88,6 +88,7 @@ struct PartScannerView: View {
                     .font(.dyslexic(.headline))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 4)
+                    .foregroundStyle(AppColors.foreground(on: AppColors.mainBlue))
             }
             .buttonStyle(.borderedProminent)
             .tint(AppColors.mainBlue)
