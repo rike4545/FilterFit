@@ -9,6 +9,27 @@ extension Font {
     static func dyslexic(_ style: Font.TextStyle) -> Font {
         DyslexicFontCache.font(for: style)
     }
+
+    /// Part numbers, promo codes and VINs: monospaced, so digits line up in a
+    /// column and `0`/`O` and `1`/`l` stay apart. A part number only does its
+    /// job if it is transcribed exactly, which makes it the one kind of text in
+    /// this app where character shape matters more than reading comfort.
+    ///
+    /// Deliberately *not* routed through `dyslexic(_:)`. Only
+    /// OpenDyslexic-Regular and OpenDyslexic-Bold are bundled (see `UIAppFonts`
+    /// in Info.plist) — there is no monospaced cut — so asking for one would
+    /// quietly return a proportional face and lose the alignment that is the
+    /// whole reason these are monospaced.
+    ///
+    /// Exists because this idea had grown four spellings across six call sites:
+    /// `.system(.body, design: .monospaced)`, `.body.monospaced()`, and each of
+    /// those again with a weight. Same intent, four ways to get it slightly
+    /// wrong next time.
+    static func partNumber(_ style: Font.TextStyle = .body, weight: Font.Weight? = nil) -> Font {
+        let base = Font.system(style, design: .monospaced)
+        guard let weight else { return base }
+        return base.weight(weight)
+    }
 }
 
 /// Caches the preference lookup and the constructed `Font` per text style.

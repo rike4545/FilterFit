@@ -18,7 +18,7 @@ struct VINDecodeView: View {
                 TextField("Enter VIN", text: $vin)
                     .textInputAutocapitalization(.characters)
                     .autocorrectionDisabled()
-                    .font(.system(.body, design: .monospaced))
+                    .font(.partNumber())
 
                 if let errorText {
                     Text(errorText).foregroundStyle(.red)
