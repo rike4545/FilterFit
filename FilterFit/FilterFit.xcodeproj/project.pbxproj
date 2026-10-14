@@ -9,7 +9,7 @@
 /* Begin PBXBuildFile section */
 		0E1584FF8985500085C67246 /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = C288D5252B7FEDCF2B3F1A12 /* FirebaseAnalytics */; };
 		1AD0B3A2C4E5F60718293A4B /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = 2AD0B3A2C4E5F60718293A4C /* GoogleMobileAds */; };
-		4CD0B3A2C4E5F60718293A4E /* UserMessagingPlatform in Frameworks */ = {isa = PBXBuildFile; productRef = 5AD0B3A2C4E5F60718293A4F /* UserMessagingPlatform */; };
+		4CD0B3A2C4E5F60718293A4E /* GoogleUserMessagingPlatform in Frameworks */ = {isa = PBXBuildFile; productRef = 5AD0B3A2C4E5F60718293A4F /* GoogleUserMessagingPlatform */; };
 		2207CEBE6D5E9E14C7E2F217 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = 313FEC67088D1AC93621552A /* FirebaseCore */; };
 /* End PBXBuildFile section */
 
@@ -55,7 +55,7 @@
 				2207CEBE6D5E9E14C7E2F217 /* FirebaseCore in Frameworks */,
 				0E1584FF8985500085C67246 /* FirebaseAnalytics in Frameworks */,
 				1AD0B3A2C4E5F60718293A4B /* GoogleMobileAds in Frameworks */,
-				4CD0B3A2C4E5F60718293A4E /* UserMessagingPlatform in Frameworks */,
+				4CD0B3A2C4E5F60718293A4E /* GoogleUserMessagingPlatform in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -180,7 +180,7 @@
 				313FEC67088D1AC93621552A /* FirebaseCore */,
 				C288D5252B7FEDCF2B3F1A12 /* FirebaseAnalytics */,
 				2AD0B3A2C4E5F60718293A4C /* GoogleMobileAds */,
-				5AD0B3A2C4E5F60718293A4F /* UserMessagingPlatform */,
+				5AD0B3A2C4E5F60718293A4F /* GoogleUserMessagingPlatform */,
 			);
 			productName = FilterFit;
 			productReference = 0B8FE8C58B23D2288819C897 /* FilterFit.app */;
@@ -664,10 +664,10 @@
 			package = 6B49FFC2396172909D2F19D7 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseAnalytics;
 		};
-		5AD0B3A2C4E5F60718293A4F /* UserMessagingPlatform */ = {
+		5AD0B3A2C4E5F60718293A4F /* GoogleUserMessagingPlatform */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 6AD0B3A2C4E5F60718293A50 /* XCRemoteSwiftPackageReference "swift-package-manager-google-user-messaging-platform" */;
-			productName = UserMessagingPlatform;
+			productName = GoogleUserMessagingPlatform;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
