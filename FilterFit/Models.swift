@@ -3,6 +3,83 @@ import Foundation
 import UIKit
 #endif
 
+/// What kind of machine a garage entry is.
+///
+/// This exists because the category list is not universal: a motorcycle has no
+/// cabin air filter and no wiper blades, and offering them produces a lookup
+/// that can only ever come back empty. The type decides which categories are
+/// even askable, and which cross-reference sources are worth showing.
+///
+/// `atv` covers ATVs, UTVs and side-by-sides together. They are one filter
+/// market — Hiflofiltro lists "ATV" and "Side X Side" as separate vehicle
+/// filters but sells them the same HF-prefix oil filters — and splitting them
+/// would add a choice the user has to make without changing any answer.
+enum VehicleType: String, CaseIterable, Identifiable, Codable {
+    case car
+    case motorcycle
+    case atv
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .car: return "Car or Truck"
+        case .motorcycle: return "Motorcycle"
+        case .atv: return "ATV or UTV"
+        }
+    }
+
+    /// Short form for a results header, where the full title is too long.
+    var shortTitle: String {
+        switch self {
+        case .car: return "Car"
+        case .motorcycle: return "Motorcycle"
+        case .atv: return "ATV"
+        }
+    }
+
+    /// Folded into retailer search queries, so a search for a Rebel 500 oil
+    /// filter does not come back full of car parts.
+    var searchTerm: String {
+        switch self {
+        case .car: return ""
+        case .motorcycle: return "motorcycle"
+        case .atv: return "ATV"
+        }
+    }
+
+    /// True for the types served by the powersports filter catalogs rather
+    /// than the automotive ones.
+    var isPowersports: Bool { self != .car }
+
+    var systemImage: String {
+        switch self {
+        case .car: return "car.fill"
+        case .motorcycle: return VehicleType.motorcycleSymbolName
+        case .atv: return VehicleType.atvSymbolName
+        }
+    }
+
+    // Resolved at runtime for the same reason as `FilterCategory.tireSymbolName`:
+    // an SF Symbol name that does not exist renders as blank space rather than
+    // failing, so a wrong guess would ship as an invisible icon. Ask the system
+    // which name it actually has instead of betting on one.
+    private static let motorcycleSymbolName: String =
+        resolveSymbol(["motorcycle.fill", "motorcycle", "bicycle"], fallback: "car.fill")
+
+    private static let atvSymbolName: String =
+        resolveSymbol(["car.side.and.exclamationmark", "suv.side.fill", "truck.pickup.side.fill"],
+                      fallback: "car.fill")
+
+    private static func resolveSymbol(_ preferences: [String], fallback: String) -> String {
+        #if canImport(UIKit)
+        return preferences.first { UIImage(systemName: $0) != nil } ?? fallback
+        #else
+        return fallback
+        #endif
+    }
+}
+
 enum FilterCategory: String, CaseIterable, Identifiable, Codable {
     case oilFilter
     case engineAirFilter
@@ -95,6 +172,36 @@ enum FilterCategory: String, CaseIterable, Identifiable, Codable {
             return false
         }
     }
+
+    /// Whether this category exists on that kind of machine at all.
+    ///
+    /// Offering a category a vehicle cannot have is worse than it looks: the
+    /// lookup runs, finds nothing, and the empty result reads as "we have no
+    /// data for your bike" rather than "your bike has no cabin air filter".
+    ///
+    /// Motorcycles and ATVs share the exclusions. Neither has a cabin to
+    /// filter or a windshield the app can size a blade for. Neither has a
+    /// serviceable transmission filter in the automotive sense either — a
+    /// motorcycle's gearbox runs on the engine oil the oil filter already
+    /// cleans, and ATV/UTV CVTs use a belt, not a filtered fluid circuit.
+    func applies(to vehicleType: VehicleType) -> Bool {
+        switch vehicleType {
+        case .car:
+            return true
+        case .motorcycle, .atv:
+            switch self {
+            case .oilFilter, .engineAirFilter, .fuelFilter, .tires:
+                return true
+            case .cabinAirFilter, .wiperBlades, .transmissionFilter:
+                return false
+            }
+        }
+    }
+
+    /// The categories askable for one kind of machine, in the app's usual order.
+    static func cases(for vehicleType: VehicleType) -> [FilterCategory] {
+        allCases.filter { $0.applies(to: vehicleType) }
+    }
 }
 
 struct VehicleSpec: Identifiable, Hashable, Codable {
@@ -104,28 +211,92 @@ struct VehicleSpec: Identifiable, Hashable, Codable {
     let model: String
     let trim: String
     let engine: String
+    let type: VehicleType
+
+    /// Defaults to `.car` so the bundled catalog's literals, which predate
+    /// this field, keep compiling unchanged.
+    init(
+        id: String,
+        year: Int,
+        make: String,
+        model: String,
+        trim: String,
+        engine: String,
+        type: VehicleType = .car
+    ) {
+        self.id = id
+        self.year = year
+        self.make = make
+        self.model = model
+        self.trim = trim
+        self.engine = engine
+        self.type = type
+    }
 
     var displayName: String { "\(year) \(make) \(model)" }
     var detailLine: String { "\(trim) • \(engine)" }
 }
 
 extension VehicleSpec {
+    private enum CodingKeys: String, CodingKey {
+        case id, year, make, model, trim, engine, type
+    }
+
+    /// Hand-written so a garage saved before `type` existed still loads.
+    ///
+    /// This is not a style preference. Swift's synthesized `init(from:)`
+    /// ignores property defaults and throws `keyNotFound` on a missing key,
+    /// and `GarageStore.load()` catches every decode error by returning an
+    /// empty store — so a synthesized decode here would silently erase the
+    /// saved vehicles of everyone who upgrades. `decodeIfPresent` is what
+    /// keeps that from happening.
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            id: try container.decode(String.self, forKey: .id),
+            year: try container.decode(Int.self, forKey: .year),
+            make: try container.decode(String.self, forKey: .make),
+            model: try container.decode(String.self, forKey: .model),
+            trim: try container.decode(String.self, forKey: .trim),
+            engine: try container.decode(String.self, forKey: .engine),
+            type: try container.decodeIfPresent(VehicleType.self, forKey: .type) ?? .car
+        )
+    }
+}
+
+extension VehicleSpec {
     /// Builds a spec with the canonical stable id used throughout the app,
     /// normalizing blank trim/engine to sensible defaults.
-    static func make(year: Int, make: String, model: String, trim: String, engine: String) -> VehicleSpec {
+    ///
+    /// A car's id keeps its original five-segment shape, byte for byte. The
+    /// bundled catalog's fitments are keyed by that exact string
+    /// ("2020|Honda|Accord|Sport|1.5T"), so appending a type segment to every
+    /// id would silently stop every car in the catalog from matching. Only the
+    /// powersports types carry a sixth segment, which also keeps a motorcycle
+    /// from colliding with a car of the same year, make and model.
+    static func make(
+        year: Int,
+        make: String,
+        model: String,
+        trim: String,
+        engine: String,
+        type: VehicleType = .car
+    ) -> VehicleSpec {
         let cleanMake = make.trimmingCharacters(in: .whitespacesAndNewlines)
         let cleanModel = model.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedTrim = trim.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedEngine = engine.trimmingCharacters(in: .whitespacesAndNewlines)
         let cleanTrim = trimmedTrim.isEmpty ? "Base" : trimmedTrim
         let cleanEngine = trimmedEngine.isEmpty ? "Unspecified" : trimmedEngine
+        let base = "\(year)|\(cleanMake)|\(cleanModel)|\(cleanTrim)|\(cleanEngine)"
         return VehicleSpec(
-            id: "\(year)|\(cleanMake)|\(cleanModel)|\(cleanTrim)|\(cleanEngine)",
+            id: type == .car ? base : "\(base)|\(type.rawValue)",
             year: year,
             make: cleanMake,
             model: cleanModel,
             trim: cleanTrim,
-            engine: cleanEngine
+            engine: cleanEngine,
+            type: type
         )
     }
 }

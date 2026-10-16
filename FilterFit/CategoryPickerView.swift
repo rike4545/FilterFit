@@ -9,7 +9,13 @@ struct CategoryPickerView: View {
             Section("Vehicle") {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(vehicle.displayName).font(.dyslexic(.headline))
-                    Text(vehicle.detailLine).foregroundStyle(.secondary)
+                    // The type is named for powersports entries only. On a car
+                    // it is the unremarkable default and saying so would be
+                    // noise on every existing garage entry.
+                    Text(vehicle.type.isPowersports
+                         ? "\(vehicle.type.shortTitle) • \(vehicle.detailLine)"
+                         : vehicle.detailLine)
+                        .foregroundStyle(.secondary)
                 }
 
                 Button {
@@ -23,7 +29,11 @@ struct CategoryPickerView: View {
             // header says parts rather than filters.
             Section("Tap a Part for Results") {
                 // Each category links straight to results — no picker step.
-                ForEach(FilterCategory.allCases) { category in
+                // Scoped to the machine: a motorcycle has no cabin air filter
+                // and no wiper blades, and listing them would offer a lookup
+                // whose empty result reads as missing data rather than as a
+                // part the bike does not have.
+                ForEach(FilterCategory.cases(for: vehicle.type)) { category in
                     NavigationLink {
                         ResultsView(vehicle: vehicle, category: category)
                     } label: {

@@ -130,7 +130,7 @@ struct LookupTabView: View {
             columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)],
             spacing: 10
         ) {
-            ForEach(FilterCategory.allCases) { category in
+            ForEach(FilterCategory.cases(for: vehicle.type)) { category in
                 NavigationLink {
                     ResultsView(vehicle: vehicle, category: category)
                 } label: {
