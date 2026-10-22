@@ -80,4 +80,43 @@ enum AppColors {
         light.0.opacity(light.1)
         #endif
     }
+
+    /// The label colour to put on a filled surface: black or white, whichever
+    /// contrasts better with what the fill actually resolves to.
+    ///
+    /// A bare "on accent" constant cannot be right, because it does not know
+    /// its accent. White on this app's accents measures 7.9:1 on mainBlue but
+    /// 3.1:1 on teal and 2.0:1 on amber in light mode, and the dark variants
+    /// are lighter still — 3.2:1 and 2.0:1 — all of which fail WCAG AA's 4.5:1
+    /// for body text. Deriving the label from the fill fixes every case at once
+    /// and cannot drift as accents are added or retuned, which is why the
+    /// category tints are safe to use as button fills.
+    ///
+    /// The fill is resolved per appearance before it is measured, so a dynamic
+    /// accent gets the right label in each theme, and a colour the user chose
+    /// themselves (the Appearance screen's card and accent) gets one too.
+    static func foreground(on fill: Color) -> Color {
+        #if canImport(UIKit)
+        let base = UIColor(fill)
+        return Color(UIColor { traits in
+            let resolved = base.resolvedColor(with: traits)
+            var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+            guard resolved.getRed(&r, green: &g, blue: &b, alpha: &a) else { return .white }
+
+            // WCAG relative luminance. Computed in Double so the `pow`
+            // overload is unambiguous on every architecture.
+            func channel(_ c: CGFloat) -> Double {
+                let v = Double(c)
+                return v <= 0.03928 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4)
+            }
+            let luminance = 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b)
+
+            // White scores 1.05 / (L + 0.05) and black (L + 0.05) / 0.05, so
+            // they meet at L = 0.1791. Above that black wins, below it white.
+            return luminance > 0.1791 ? .black : .white
+        })
+        #else
+        .white
+        #endif
+    }
 }

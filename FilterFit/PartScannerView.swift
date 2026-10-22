@@ -78,7 +78,7 @@ struct PartScannerView: View {
             TextField("Enter or scan a part number", text: $recognizedPart)
                 .textInputAutocapitalization(.characters)
                 .autocorrectionDisabled()
-                .font(.system(.body, design: .monospaced))
+                .font(.partNumber())
                 .textFieldStyle(.roundedBorder)
 
             Button {
@@ -88,6 +88,7 @@ struct PartScannerView: View {
                     .font(.dyslexic(.headline))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 4)
+                    .foregroundStyle(AppColors.foreground(on: AppColors.mainBlue))
             }
             .buttonStyle(.borderedProminent)
             .tint(AppColors.mainBlue)
@@ -135,7 +136,7 @@ struct PartScannerView: View {
 
             LabeledContent("Part Number") {
                 Text(result.partNumber)
-                    .font(.body.monospaced().weight(.semibold))
+                    .font(.partNumber(weight: .semibold))
                     .textSelection(.enabled)
             }
 

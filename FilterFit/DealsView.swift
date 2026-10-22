@@ -50,15 +50,15 @@ struct DealsView: View {
     private func promoCodeRow(_ code: String, tint: Color) -> some View {
         HStack(spacing: 10) {
             Text(code)
-                .font(.system(.subheadline, design: .monospaced).weight(.semibold))
+                .font(.partNumber(.subheadline, weight: .semibold))
                 .foregroundStyle(AppColors.textPrimary)
                 .textSelection(.enabled)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
                 .background(tint.opacity(0.14))
-                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: Layout.Radius.chip, style: .continuous))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    RoundedRectangle(cornerRadius: Layout.Radius.chip, style: .continuous)
                         .strokeBorder(tint.opacity(0.45), style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
                 )
 
@@ -135,6 +135,7 @@ struct DealsView: View {
                     Label(deal.isAmazonFirst ? "Open Amazon" : "Open Deal", systemImage: "arrow.up.right.square.fill")
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, largerControls ? 6 : 0)
+                        .foregroundStyle(AppColors.foreground(on: tint))
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(tint)

@@ -59,6 +59,25 @@ enum ExternalLinks {
     static let motorcycleFilterCrossRef = URL(string: "https://motorcycleinfo.calsci.com/FilterXRef.html")!
     static let pqiaOilTesting = URL(string: "https://pqia.org/")!
 
+    // MARK: Powersports (motorcycle / ATV / UTV)
+    //
+    // The automotive finders above do not carry powersports fitment, so a
+    // motorcycle lookup needs its own sources. Each was checked to resolve
+    // rather than taken from a list: a dead link in a results screen is worse
+    // than no link, because it reads as the app being broken.
+
+    /// Hiflofiltro's catalogue. The primary powersports filter brand, and the
+    /// only verified source here that searches by make, model and engine size
+    /// rather than making the reader scan a table. Its vehicle filter covers
+    /// Motorcycle, Scooter, ATV, Side X Side and Marine, and it also resolves
+    /// a bare Hiflo number (HF303 oil, HFA1112 air, HFF4012 fuel).
+    static let hiflofiltroCatalogue = URL(string: "https://www.hiflofiltro.com/catalogue/")!
+
+    /// Rocky Mountain ATV/MC — a powersports retailer with per-machine
+    /// fitment, used for the buy path where the automotive retailers have no
+    /// listing at all.
+    static let rockyMountainATVMC = URL(string: "https://www.rockymountainatvmc.com/")!
+
     // In-app feedback survey
     static let feedbackSurvey = URL(string: "https://forms.gle/x8MxnGUhsFeUzJb59")!
     // STP — filters built by Champion Laboratories (First Brands Group).

@@ -7,8 +7,20 @@ final class AppModel {
     // Data
     private(set) var catalog: PartsCatalog = PartsCatalog.sample()
 
+    /// Where this model reads and writes its stored state.
+    ///
+    /// Injectable because the test target already assumed it was: three test
+    /// files construct `AppModel(defaults:)`, which did not exist, so the
+    /// whole target failed to compile and none of its tests could run.
+    private let defaults: UserDefaults
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        self.garage = GarageStore.load(from: defaults)
+    }
+
     // State
-    var garage: GarageStore = GarageStore.load()
+    var garage: GarageStore
     var recentLookups: [LookupRecord] = []
     var selectedVehicle: VehicleSpec? = nil
     var shouldAutoOpenOilResults = false
@@ -187,6 +199,16 @@ final class AppModel {
         // Electric powertrains have no oil, fuel, engine-air, or transmission filter.
         if category.requiresCombustionDrivetrain, !isOilFilterApplicable(for: vehicle) {
             return [electricNotApplicable(for: vehicle, category: category)]
+        }
+
+        // Motorcycles and ATVs leave before the brand catalogs run. Every
+        // brand below this point is an automotive one — Purolator, STP, WIX
+        // and PremiumGuard resolve through car catalogs keyed by car
+        // applications — so letting a Rebel 500 through would produce a page
+        // of confident-looking card numbers for parts that do not fit it.
+        // Offering nothing but the right catalogs is the honest answer.
+        if vehicle.type.isPowersports {
+            return [powersportsGuidance(for: vehicle, category: category)]
         }
 
         let brands = recommendedBrands(for: category)
@@ -907,6 +929,102 @@ final class AppModel {
         return offers
     }
 
+    /// The single card a motorcycle or ATV lookup returns.
+    ///
+    /// It carries no part number, and that is the point. The app has no
+    /// bundled powersports interchange, and the automotive catalogs it does
+    /// have cannot answer for a bike — so the card says so plainly and hands
+    /// over the catalogs that can. A wrong oil filter on a motorcycle is a
+    /// seized engine at speed, not a wasted trip to the parts store, which is
+    /// why this declines to guess rather than offering a near match.
+    private func powersportsGuidance(
+        for vehicle: VehicleSpec,
+        category: FilterCategory
+    ) -> FilterRecommendation {
+        let query = [
+            String(vehicle.year), vehicle.make, vehicle.model,
+            vehicle.engine, vehicle.type.searchTerm, category.searchTerm
+        ]
+        .map { $0.trimmingCharacters(in: .whitespaces) }
+        .filter { !$0.isEmpty && $0 != "Unspecified" && $0 != "Base" }
+        .joined(separator: " ")
+
+        var merchants = powersportsOffers(category: category, query: query)
+        merchants += [
+            MerchantOffer(
+                id: "amazon-affiliate",
+                merchant: "Amazon",
+                subtitle: "Affiliate",
+                url: ExternalLinks.amazonSearch(query),
+                isAffiliate: true
+            ),
+            MerchantOffer(
+                id: "ebay",
+                merchant: "eBay",
+                subtitle: "Listings for this machine",
+                url: ExternalLinks.ebaySearch(query),
+                isAffiliate: true
+            )
+        ]
+
+        return FilterRecommendation(
+            id: "\(vehicle.id)|\(category.rawValue)|powersports",
+            brand: "Look Up by Machine",
+            filterModel: nil,
+            oemReference: nil,
+            confidence: .verify,
+            note: """
+            FilterFit has no interchange data for motorcycles and ATVs, and its car \
+            filter catalogs do not cover \(vehicle.displayName). Use a powersports \
+            catalog below and confirm the fitment there before buying.
+            """,
+            merchants: merchants,
+            isAdvisory: true
+        )
+    }
+
+    /// Sources that actually carry motorcycle, ATV and UTV fitment.
+    ///
+    /// Lookup links only — there is no interchange table behind them.
+    private func powersportsOffers(
+        category: FilterCategory,
+        query: String
+    ) -> [MerchantOffer] {
+        var offers: [MerchantOffer] = [
+            MerchantOffer(
+                id: "hiflofiltro",
+                merchant: "Hiflofiltro",
+                subtitle: "Search by make, model and engine size",
+                url: ExternalLinks.hiflofiltroCatalogue,
+                isAffiliate: false
+            ),
+            MerchantOffer(
+                id: "rocky-mountain-atvmc",
+                merchant: "Rocky Mountain ATV/MC",
+                subtitle: "Powersports retailer with per-machine fitment",
+                url: ExternalLinks.sourceSearch(domain: "rockymountainatvmc.com", query: query),
+                isAffiliate: false
+            )
+        ]
+
+        // The calsci chart is oil filters only — it has no air or fuel data —
+        // so offering it elsewhere would send the reader to a page that
+        // cannot contain their answer.
+        if category == .oilFilter {
+            offers.append(
+                MerchantOffer(
+                    id: "calsci-moto-oil-xref",
+                    merchant: "Motorcycle Oil Filter Cross-Reference",
+                    subtitle: "Community chart: HiFlo, Fram, WIX, K&N, Purolator, Bosch",
+                    url: ExternalLinks.motorcycleFilterCrossRef,
+                    isAffiliate: false
+                )
+            )
+        }
+
+        return offers
+    }
+
     func parts(for vehicle: VehicleSpec, category: FilterCategory) -> [PartFitment] {
         // Exact vehicle/category fitments first.
         let exact = catalog.fitments
@@ -1512,12 +1630,12 @@ final class AppModel {
 
     func saveToGarage(_ vehicle: VehicleSpec) {
         garage.add(vehicle)
-        garage.persist()
+        garage.persist(to: defaults)
     }
 
     func removeFromGarage(_ vehicle: VehicleSpec) {
         garage.remove(vehicle)
-        garage.persist()
+        garage.persist(to: defaults)
         if selectedVehicle?.id == vehicle.id {
             selectedVehicle = nil
         }
@@ -1526,7 +1644,7 @@ final class AppModel {
     func removeFromGarage(at offsets: IndexSet) {
         let removed = offsets.map { garage.vehicles[$0] }
         garage.remove(at: offsets)
-        garage.persist()
+        garage.persist(to: defaults)
         if let selected = selectedVehicle, removed.contains(where: { $0.id == selected.id }) {
             selectedVehicle = nil
         }
@@ -1534,7 +1652,7 @@ final class AppModel {
 
     func updateGarageVehicle(_ original: VehicleSpec, with updated: VehicleSpec) {
         garage.update(original, with: updated)
-        garage.persist()
+        garage.persist(to: defaults)
         if selectedVehicle?.id == original.id {
             selectedVehicle = updated
         }

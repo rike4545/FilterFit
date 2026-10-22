@@ -21,7 +21,7 @@ struct CrossReferenceView: View {
                 TextField("e.g. 90915-YZZF2, PH4967, 51394", text: $query)
                     .textInputAutocapitalization(.characters)
                     .autocorrectionDisabled()
-                    .font(.system(.body, design: .monospaced))
+                    .font(.partNumber())
                     .onSubmit(search)
 
                 Button {
@@ -157,7 +157,7 @@ struct CrossReferenceView: View {
                 .foregroundStyle(.secondary)
             Spacer()
             Text(number)
-                .font(.body.monospaced())
+                .font(.partNumber())
                 .textSelection(.enabled)
         }
     }

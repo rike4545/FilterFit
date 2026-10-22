@@ -32,8 +32,17 @@ struct GarageStore: Codable {
     }
 
     // MARK: Persistence
-    static func load() -> GarageStore {
-        guard let data = UserDefaults.standard.data(forKey: storageKey) else {
+
+    /// `defaults` is injectable so tests get their own garage instead of
+    /// reading and overwriting the one on the device running them.
+    ///
+    /// Note the `catch`: any decode failure yields an empty store rather than
+    /// an error. That makes the decoding of `VehicleSpec` load-bearing — a
+    /// throw here is indistinguishable from "no vehicles saved", so a model
+    /// change that breaks decoding erases the garage silently. See
+    /// `VehicleSpec.init(from:)`.
+    static func load(from defaults: UserDefaults = .standard) -> GarageStore {
+        guard let data = defaults.data(forKey: storageKey) else {
             return GarageStore()
         }
         do {
@@ -43,10 +52,10 @@ struct GarageStore: Codable {
         }
     }
 
-    func persist() {
+    func persist(to defaults: UserDefaults = .standard) {
         do {
             let data = try JSONEncoder().encode(self)
-            UserDefaults.standard.set(data, forKey: Self.storageKey)
+            defaults.set(data, forKey: Self.storageKey)
         } catch {
             // ignore in MVP
         }

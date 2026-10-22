@@ -34,7 +34,7 @@ struct GarageWeatherView: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(AppColors.white)
+        .background(AppColors.cardSoft)
         .overlay(
             RoundedRectangle(cornerRadius: 18, style: .continuous)
                 .strokeBorder(AppColors.border, lineWidth: 1)
@@ -57,7 +57,7 @@ struct GarageWeatherView: View {
                 viewModel.requestLocation()
             } label: {
                 Label(String.localized("weather.enable_location", defaultValue: "Use My Location"), systemImage: "location.fill")
-                    .foregroundStyle(AppColors.onAccent)
+                    .foregroundStyle(AppColors.foreground(on: AppColors.teal))
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)

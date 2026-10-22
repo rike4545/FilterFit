@@ -7,6 +7,18 @@ struct AppearanceView: View {
     @AppStorage(AppColorPreference.backgroundKey) private var backgroundHex = AppColorPreference.defaultBackgroundHex
     @AppStorage(AppColorPreference.cardKey) private var cardHex = AppColorPreference.defaultCardHex
 
+    /// Text on the preview card has to come from the card colour the user
+    /// picked, not from the app's semantic tokens. Those are tuned for the real
+    /// card surface, which adapts; this one is whatever hex is in the picker —
+    /// `#FFFFFF` by default and in every preset — so in Dark mode `textPrimary`
+    /// would put near-white type on a white card.
+    ///
+    /// Reads the observed `cardHex` rather than `AppColorPreference.card`, so
+    /// the preview repaints as the picker moves.
+    private var onPreviewCard: Color {
+        AppColors.foreground(on: AppColorPreference.color(from: cardHex))
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -28,7 +40,7 @@ struct AppearanceView: View {
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: "paintpalette.fill")
                     .font(.dyslexic(.title3).weight(.semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppColors.foreground(on: AppColors.teal))
                     .frame(width: 44, height: 44)
                     .background(AppColors.teal)
                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
@@ -37,11 +49,11 @@ struct AppearanceView: View {
                 VStack(alignment: .leading, spacing: 5) {
                     Text("FilterFit")
                         .font(.dyslexic(.title2).bold())
-                        .foregroundStyle(AppColors.textPrimary)
+                        .foregroundStyle(onPreviewCard)
 
                     Text("Your interface colors update across tabs, buttons, panels, and highlights.")
                         .font(.dyslexic(.subheadline))
-                        .foregroundStyle(AppColors.textSecondary)
+                        .foregroundStyle(onPreviewCard.opacity(0.75))
                 }
             }
 
@@ -57,6 +69,7 @@ struct AppearanceView: View {
                     .font(.dyslexic(.headline))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 10)
+                    .foregroundStyle(AppColors.foreground(on: AppColors.teal))
             }
             .buttonStyle(.borderedProminent)
             .tint(AppColors.teal)
@@ -130,7 +143,7 @@ struct AppearanceView: View {
                         }
                         .padding(12)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(AppColors.white)
+                        .background(AppColors.cardSoft)
                         .overlay(
                             RoundedRectangle(cornerRadius: 14, style: .continuous)
                                 .strokeBorder(AppColors.border, lineWidth: 1)
@@ -181,11 +194,11 @@ struct AppearanceView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
                         .font(.dyslexic(.subheadline).weight(.semibold))
-                        .foregroundStyle(AppColors.textPrimary)
+                        .foregroundStyle(onPreviewCard)
 
                     Text(hex.wrappedValue)
                         .font(.dyslexic(.caption).monospacedDigit())
-                        .foregroundStyle(AppColors.textSecondary)
+                        .foregroundStyle(onPreviewCard.opacity(0.75))
                 }
             }
         }

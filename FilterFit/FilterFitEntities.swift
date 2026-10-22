@@ -18,10 +18,20 @@ import Foundation
 
 // MARK: Category
 
+/// Mirrors `FilterCategory` for Siri and Shortcuts.
+///
+/// Every case of `FilterCategory` must appear here. Both bridges fall back to
+/// `.oilFilter` on an unknown raw value, so a missing case does not fail — it
+/// quietly answers the wrong question. `fuelFilter` and `transmissionFilter`
+/// were missing, which meant "Hey Siri, what fuel filter does my Camry take?"
+/// returned the oil filter. `FilterFitIntentTests` asserts the mapping both
+/// ways and on the case count, which is what this restores.
 enum FilterCategoryAppEnum: String, AppEnum, CaseIterable {
     case oilFilter
     case engineAirFilter
     case cabinAirFilter
+    case fuelFilter
+    case transmissionFilter
     case wiperBlades
     case tires
 
@@ -31,6 +41,8 @@ enum FilterCategoryAppEnum: String, AppEnum, CaseIterable {
         .oilFilter: "Oil Filter",
         .engineAirFilter: "Engine Air Filter",
         .cabinAirFilter: "Cabin Air Filter",
+        .fuelFilter: "Fuel Filter",
+        .transmissionFilter: "Transmission Filter",
         .wiperBlades: "Wiper Blades",
         .tires: "Tires"
     ]
@@ -53,6 +65,10 @@ struct VehicleEntity: AppEntity, IndexedEntity {
     let model: String
     let trim: String
     let engine: String
+    /// Carried so `spec` round-trips. Without it the rebuilt spec takes the
+    /// `.car` default and a motorcycle comes back from Siri as a car, which
+    /// then offers it wiper blades.
+    let type: VehicleType
 
     init(_ spec: VehicleSpec) {
         self.id = spec.id
@@ -61,10 +77,14 @@ struct VehicleEntity: AppEntity, IndexedEntity {
         self.model = spec.model
         self.trim = spec.trim
         self.engine = spec.engine
+        self.type = spec.type
     }
 
     var spec: VehicleSpec {
-        VehicleSpec(id: id, year: year, make: make, model: model, trim: trim, engine: engine)
+        VehicleSpec(
+            id: id, year: year, make: make, model: model,
+            trim: trim, engine: engine, type: type
+        )
     }
 
     static let typeDisplayRepresentation: TypeDisplayRepresentation = "Vehicle"
@@ -74,7 +94,7 @@ struct VehicleEntity: AppEntity, IndexedEntity {
         DisplayRepresentation(
             title: "\(year) \(make) \(model)",
             subtitle: "\(trim) • \(engine)",
-            image: .init(systemName: "car.fill")
+            image: .init(systemName: type.systemImage)
         )
     }
 
