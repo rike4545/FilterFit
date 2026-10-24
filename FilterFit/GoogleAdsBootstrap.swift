@@ -23,6 +23,15 @@ final class AdsManager {
             "ca-app-pub-9917450718827221/3190212333"
             #endif
         }
+
+        /// Native advanced, rendered inline in the Deals list ("Native123").
+        static var native: String {
+            #if DEBUG
+            "ca-app-pub-3940256099942544/3986624511"
+            #else
+            "ca-app-pub-9917450718827221/6577657182"
+            #endif
+        }
     }
 
     /// True once the consent flow has finished and the SDK is started.

@@ -31,6 +31,18 @@ struct DealsView: View {
                 ForEach(filteredDeals) { deal in
                     dealCard(deal)
                 }
+
+                // After the curated offers, never between them. A paid ad
+                // interleaved with your own affiliate deals would compete with
+                // them for the same tap, and an ad sitting mid-list reads as
+                // one of the deals the app is vouching for.
+                AdNativeCard(adUnitID: AdsManager.AdUnit.native)
+                    .background(AppColors.cardSoft)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: Layout.Radius.card, style: .continuous)
+                            .strokeBorder(AppColors.border, lineWidth: 1)
+                    )
+                    .clipShape(RoundedRectangle(cornerRadius: Layout.Radius.card, style: .continuous))
             }
             .padding(16)
         }
