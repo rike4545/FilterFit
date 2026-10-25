@@ -24,6 +24,21 @@ struct LookupTabView: View {
 
                     quickActions
                     dealsCard
+
+                    // Keep the Lookup flow useful-first: the native ad sits
+                    // after the vehicle/filter actions and curated deals, never
+                    // between vehicle selection and filter categories. Avoid
+                    // requesting an ad on the first-run empty state.
+                    if model.selectedVehicle != nil || !model.garage.vehicles.isEmpty {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("Sponsored")
+                                .font(.dyslexic(.caption).weight(.semibold))
+                                .foregroundStyle(.secondary)
+
+                            AdNativeCard(adUnitID: AdsManager.AdUnit.native)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                    }
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 12)
