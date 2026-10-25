@@ -188,9 +188,21 @@ struct PurolatorPartResolver {
         if category == .engineAirFilter,
            let exact = FilterInterchange.partNumber(brand: "purolator", oem: oemNumber, category: category),
            exact.uppercased().hasPrefix("TA") {
-            return [techEngineAirRecommendation(
-                partNumber: exact, vehicle: vehicle, oemNumber: oemNumber
-            )]
+            let isPublishedApplication =
+                vehicle.make.caseInsensitiveCompare("Honda") == .orderedSame &&
+                vehicle.model.caseInsensitiveCompare("Civic") == .orderedSame &&
+                (2016...2018).contains(vehicle.year) &&
+                vehicle.engine.localizedCaseInsensitiveContains("2.0")
+
+            // The cited PurolatorTECH catalog only establishes the 2016–2018
+            // Civic application. Do not extend that part number to later years
+            // or an unknown / 1.5L Turbo engine just because the OEM field matches.
+            if isPublishedApplication {
+                return [techEngineAirRecommendation(
+                    partNumber: exact, vehicle: vehicle, oemNumber: oemNumber
+                )]
+            }
+            return [engineAirFinderGuidance(for: vehicle, oemNumber: oemNumber)]
         }
 
         // 20K is oil-only; skip it for other categories.
@@ -202,6 +214,29 @@ struct PurolatorPartResolver {
             recommendation(tier: tier, vehicle: vehicle, category: category, oemNumber: oemNumber,
                            isHighMileage: isHighMileage, drivingPattern: drivingPattern)
         }
+    }
+
+    private static func engineAirFinderGuidance(
+        for vehicle: VehicleSpec,
+        oemNumber: String?
+    ) -> FilterRecommendation {
+        FilterRecommendation(
+            id: "\(vehicle.id)|\(FilterCategory.engineAirFilter.rawValue)|purolator_verify",
+            brand: "Purolator",
+            filterModel: nil,
+            oemReference: oemNumber,
+            confidence: .verify,
+            note: "The curated PurolatorTECH reference does not confirm this exact year and engine. Use Purolator's official finder rather than assuming the same filter fits.",
+            merchants: [
+                MerchantOffer(
+                    id: "purolator-finder-engine-air",
+                    merchant: "Purolator Part Finder",
+                    subtitle: "Official — confirm engine-air fitment",
+                    url: ExternalLinks.purolatorFinder,
+                    isAffiliate: false
+                )
+            ]
+        )
     }
 
     private static func techEngineAirRecommendation(
