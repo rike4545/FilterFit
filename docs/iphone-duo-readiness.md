@@ -1,30 +1,47 @@
 # iPhone Duo readiness
 
-FilterFit uses SwiftUI's adaptive system navigation and should be tested on both the outer and inner displays. This change opts the app into SwiftUI's sidebar-adaptable tab presentation on iOS 18 and later while preserving the existing tab layout on iOS 17.
+FilterFit should feel like one continuous app across iPhone Duo's outer and inner displays. Apple's guidance is to build for resizability and the two core width environments, rather than creating a separate design for every pose.
 
-## Layout requirements
+## Changes in this branch
 
-- Build with the latest available iOS SDK (iOS 27.1 SDK for the full edge-to-edge experience described by Apple).
-- Use horizontal and vertical size classes and the available scene/view size to choose layouts. Do not infer layout from device model, screen dimensions, or interface orientation.
-- Keep important foreground controls inside safe areas. Treat leading, trailing, top, and bottom safe-area insets independently; they can be asymmetric on the inner display and in Split View.
-- Let decorative backgrounds extend edge-to-edge where appropriate, but do not place interactive content under system controls.
-- Avoid hard-coded screen widths and assumptions that an iPhone is always compact. The inner display has regular width and height size classes; Split View can make the app narrower again.
-- Prefer standard SwiftUI navigation, tab bars, sheets, popovers, and toolbars so the system can adapt them across poses.
-- Preserve navigation state and selected tab when the device is opened, closed, rotated, or resized.
+- Uses SwiftUI's sidebar-adaptable tab presentation on iOS 18 and later, retaining the existing tab style on iOS 17.
+- Adds this checklist to guide implementation and Device Hub verification.
 
-## Device Hub verification checklist
+## Required implementation principles
 
-Test with Xcode 27.1 / Device Hub on iPhone Duo:
+- **Build with Xcode 27.1 or later and the current iOS SDK.** Apple says Xcode 27.1 adds iPhone Duo development support. Use Device Hub to inspect all supported poses and orientations.
+- **Use size classes and available container size.** Design for compact width on the outer display and regular width on the inner display. Let Split View and other resizing naturally reflow the UI; don't use device-model checks, fixed screen widths, or orientation as layout proxies.
+- **Respect safe areas and margins independently.** Leading and trailing insets may differ, particularly in landscape and Split View. Keep interactive foreground content in safe areas, while allowing decorative backgrounds to extend edge-to-edge when appropriate.
+- **Use standard adaptive navigation.** SwiftUI TabView, NavigationStack, NavigationSplitView, toolbars, sheets, popovers, and alerts can adapt across poses. Keep navigation state and functionality consistent as the app resizes.
+- **Follow vertical control placement.** The system can move toolbars, navigation controls, and tab bars to the side to preserve content height. Keep primary navigation and frequent actions easy to find; avoid custom fixed spacing and text-heavy toolbar items where a symbol and accessibility label will work.
+- **Keep content clear of reserved regions.** System components handle many camera and folding-region cases. For custom overlays or bars, test partially folded poses and consider the iOS 27.1 reserved-region APIs where appropriate. Avoid moving controls dramatically between poses.
+- **Use the inner display well.** Where it improves FilterFit, consider a two-column layout that pairs a vehicle/part list with its detail or results, collapsing back to a single navigation flow on compact width. Do not add a split view just for decoration; preserve a clear information hierarchy.
 
-- [ ] Closed / outer display, portrait.
-- [ ] Open / inner display, portrait and landscape poses.
-- [ ] Folded and rotated poses supported by Device Hub.
-- [ ] Split View with FilterFit on both the leading and trailing side.
-- [ ] Dynamic Type, larger controls, high contrast, and dyslexia-friendly text.
-- [ ] Lookup, vehicle selection, part results, scanner, garage, service, recents, and settings.
-- [ ] Sheets, full-screen onboarding, camera/scanning flows, ads, and keyboard presentation.
-- [ ] Confirm no clipped content, obscured controls, horizontal overflow, or state reset during resizing.
+## FilterFit Device Hub verification
 
-## Scope and limitation
+Run on Xcode 27.1 / Device Hub and record results for each:
 
-The adaptive tab style is the first navigation-level opt-in. Device Hub visual testing is still required to certify every screen and third-party SDK for every pose. Build using the latest SDK to receive the full system layout behavior; an older SDK cannot enable all iOS 27.1 edge-to-edge improvements.
+- [ ] Closed outer display, portrait and landscape orientations.
+- [ ] Inner display fully open, portrait and landscape.
+- [ ] All available partially folded / tabletop poses and orientations.
+- [ ] Split View with FilterFit on both leading and trailing sides.
+- [ ] Lookup, vehicle selection, part categories, part results, cross-reference, scanner and VIN flows.
+- [ ] Garage, maintenance, recents, deals, settings and onboarding.
+- [ ] Sheets, popovers, alerts, keyboard, camera/scanning and ad presentation.
+- [ ] Dynamic Type, larger controls, high contrast, dyslexia-friendly font and right-to-left layout.
+- [ ] Check for hinge/camera collisions, obscured controls, clipped text, horizontal overflow, and lost state during resizing.
+- [ ] Confirm tab selection, navigation stack, selected vehicle, and in-progress work remain consistent when opening/closing or resizing the app.
+
+## App Store submission
+
+Apple currently accepts iPhone Duo-optimized submissions and provides updated screenshot specifications and App Store Connect previews. Starting April 2027, submitted apps and games must include iPhone Duo screenshots. After implementation and Device Hub validation, create and review the required product-page assets.
+
+## Status and limits
+
+The current branch adds adaptive tab navigation and this implementation checklist; it does **not** certify the app as fully optimized. The Xcode build, App Resizability analysis, Device Hub testing, screen-specific layout fixes, and App Store asset work still need to be completed in the development environment.
+
+## Apple references
+
+- [Prepare and submit your apps for iPhone Duo](https://developer.apple.com/news/?id=kkphp5qo)
+- [Designing for iPhone Duo — Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/designing-for-iphone-duo)
+- [Preparing your app for iPhone Duo](https://developer.apple.com/documentation/technologyoverviews/preparing-your-app-for-iphone-duo)
