@@ -181,7 +181,31 @@ struct PurolatorPartResolver {
     ) -> [FilterRecommendation] {
         guard category.isPartNumbered else { return [] }
 
-        // 20K is oil-only; skip it for other categories
+        // PurolatorTECH engine-air part numbers use the TA prefix, not the
+        // consumer A / PA prefixes. When the curated OEM interchange explicitly
+        // names a TA number, show that published part directly instead of
+        // manufacturing consumer-tier numbers from its numeric suffix.
+        if category == .engineAirFilter,
+           let exact = FilterInterchange.partNumber(brand: "purolator", oem: oemNumber, category: category),
+           exact.uppercased().hasPrefix("TA") {
+            let isPublishedApplication =
+                vehicle.make.caseInsensitiveCompare("Honda") == .orderedSame &&
+                vehicle.model.caseInsensitiveCompare("Civic") == .orderedSame &&
+                (2016...2018).contains(vehicle.year) &&
+                vehicle.engine.localizedCaseInsensitiveContains("2.0")
+
+            // The cited PurolatorTECH catalog only establishes the 2016–2018
+            // Civic application. Do not extend that part number to later years
+            // or an unknown / 1.5L Turbo engine just because the OEM field matches.
+            if isPublishedApplication {
+                return [techEngineAirRecommendation(
+                    partNumber: exact, vehicle: vehicle, oemNumber: oemNumber
+                )]
+            }
+            return [engineAirFinderGuidance(for: vehicle, oemNumber: oemNumber)]
+        }
+
+        // 20K is oil-only; skip it for other categories.
         let tiers: [PurolatorTier] = category == .oilFilter
             ? PurolatorTier.allCases
             : PurolatorTier.allCases.filter { $0 != .twentyK }
@@ -190,6 +214,75 @@ struct PurolatorPartResolver {
             recommendation(tier: tier, vehicle: vehicle, category: category, oemNumber: oemNumber,
                            isHighMileage: isHighMileage, drivingPattern: drivingPattern)
         }
+    }
+
+    private static func engineAirFinderGuidance(
+        for vehicle: VehicleSpec,
+        oemNumber: String?
+    ) -> FilterRecommendation {
+        FilterRecommendation(
+            id: "\(vehicle.id)|\(FilterCategory.engineAirFilter.rawValue)|purolator_verify",
+            brand: "Purolator",
+            filterModel: nil,
+            oemReference: oemNumber,
+            confidence: .verify,
+            note: "The curated PurolatorTECH reference does not confirm this exact year and engine. Use Purolator's official finder rather than assuming the same filter fits.",
+            merchants: [
+                MerchantOffer(
+                    id: "purolator-finder-engine-air",
+                    merchant: "Purolator Part Finder",
+                    subtitle: "Official — confirm engine-air fitment",
+                    url: ExternalLinks.purolatorFinder,
+                    isAffiliate: false
+                )
+            ]
+        )
+    }
+
+    private static func techEngineAirRecommendation(
+        partNumber: String,
+        vehicle: VehicleSpec,
+        oemNumber: String?
+    ) -> FilterRecommendation {
+        let query = "\(vehicle.year) \(vehicle.make) \(vehicle.model) PurolatorTECH \(partNumber) engine air filter"
+        return FilterRecommendation(
+            id: "\(vehicle.id)|\(FilterCategory.engineAirFilter.rawValue)|purolator_tech",
+            brand: "PurolatorTECH™",
+            filterModel: partNumber,
+            oemReference: oemNumber,
+            confidence: .likely,
+            note: "Published PurolatorTECH engine-air interchange for this OEM number. Confirm the exact year, engine and fitment in Purolator's official catalog before purchase.",
+            merchants: [
+                MerchantOffer(
+                    id: "purolator-tech-finder",
+                    merchant: "Purolator Part Finder",
+                    subtitle: "Official — confirm TECH fitment",
+                    url: ExternalLinks.purolatorFinder,
+                    isAffiliate: false
+                ),
+                MerchantOffer(
+                    id: "amazon-purolator-tech",
+                    merchant: "Amazon",
+                    subtitle: "Search \(partNumber)",
+                    url: ExternalLinks.amazonSearch("Purolator \(partNumber)"),
+                    isAffiliate: true
+                ),
+                MerchantOffer(
+                    id: "autozone-purolator-tech",
+                    merchant: "AutoZone",
+                    subtitle: "Search part number",
+                    url: ExternalLinks.sourceSearch(domain: "autozone.com", query: query),
+                    isAffiliate: false
+                ),
+                MerchantOffer(
+                    id: "advance-purolator-tech",
+                    merchant: "Advance Auto",
+                    subtitle: "Search part number",
+                    url: ExternalLinks.sourceSearch(domain: "advanceautoparts.com", query: query),
+                    isAffiliate: false
+                )
+            ]
+        )
     }
 
     static func recommendation(
@@ -264,7 +357,7 @@ struct PurolatorPartResolver {
     /// prefixes are tested first so PBL is not read as an L.
     static func base(fromPurolatorNumber number: String) -> String? {
         let upper = number.uppercased().trimmingCharacters(in: .whitespaces)
-        for prefix in ["PBL", "PL", "LX", "TL", "PA", "PBC", "TC", "A", "C", "L"] where upper.hasPrefix(prefix) {
+        for prefix in ["PBL", "PL", "LX", "TL", "PA", "PBC", "TC", "TA", "A", "C", "L"] where upper.hasPrefix(prefix) {
             let remainder = upper.dropFirst(prefix.count)
             if remainder.count >= 4, remainder.allSatisfy(\.isNumber) {
                 return String(remainder)

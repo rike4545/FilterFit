@@ -237,10 +237,23 @@ enum FilterInterchange {
         FilterInterchangeGroup(
             oem: "87139-06030",
             category: .cabinAirFilter,
-            application: "Toyota Camry / RAV4 cabin air (2018+ platform)",
+            application: "Toyota / Lexus cabin air applications using OEM 87139-06030",
             parts: [
                 "fram": "CF10134",
-                "wix": "24484"
+                "wix": "24484",
+                // Purolator C35479 is listed as an interchange for this OEM application.
+                // Source: https://newparts.com/product/denso/4531011
+                "purolator": "C35479"
+            ]
+        ),
+        FilterInterchangeGroup(
+            oem: "87139-50100",
+            category: .cabinAirFilter,
+            application: "Toyota / Lexus cabin air applications using OEM 87139-50100",
+            parts: [
+                // Purolator lists C35667 and its C / BOSS variants for this OEM family.
+                // Cross-reference: https://filterverified.com/brands/toyota/cabin-air-filters/
+                "purolator": "C35667"
             ]
         ),
 
@@ -258,9 +271,12 @@ enum FilterInterchange {
         FilterInterchangeGroup(
             oem: "17220-5BA-A00",
             category: .engineAirFilter,
-            application: "Honda Civic 1.5T / 2.0L engine air (2016–2021)",
+            application: "Honda Civic engine air (2016–2018 catalog application)",
             parts: [
-                "fram": "CA12060"
+                "fram": "CA12060",
+                // PurolatorTECH catalog identifies TA29151 for Honda OEM 17220-5BA-A00.
+                // Source: https://www.mayasa.com.mx/descargas/catalogos/purolator/purolator_2018_catalogo_filtros.pdf
+                "purolator": "TA29151"
             ]
         )
     ]

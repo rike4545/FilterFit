@@ -38,6 +38,25 @@ struct PurolatorBaseResolutionTests {
             category: .oilFilter,
             oemNumber: "04152-YZZA1"
         ) == "25608")
+
+        // Published Purolator interchanges also resolve for engine-air and cabin filters.
+        #expect(PurolatorCatalog.baseNumber(
+            for: vehicle(make: "Honda", model: "Civic"),
+            category: .engineAirFilter,
+            oemNumber: "17220-5BA-A00"
+        ) == "29151")
+
+        #expect(PurolatorCatalog.baseNumber(
+            for: vehicle(make: "Toyota", model: "Camry"),
+            category: .cabinAirFilter,
+            oemNumber: "87139-06030"
+        ) == "35479")
+
+        #expect(PurolatorCatalog.baseNumber(
+            for: vehicle(make: "Toyota", model: "Camry"),
+            category: .cabinAirFilter,
+            oemNumber: "87139-50100"
+        ) == "35667")
     }
 
     @Test func theSameModelResolvesDifferentlyPerEngine() async throws {
@@ -82,6 +101,33 @@ struct PurolatorBaseResolutionTests {
                 "\(make) \(model) \(category.rawValue) must not resolve without an OEM number"
             )
         }
+    }
+
+    @Test func purolatorTechEngineAirIsLimitedToItsPublishedApplication() async throws {
+        let supported = PurolatorPartResolver.recommendations(
+            for: vehicle(year: 2017, make: "Honda", model: "Civic", engine: "2.0L I4"),
+            category: .engineAirFilter,
+            oemNumber: "17220-5BA-A00"
+        )
+        #expect(supported.count == 1)
+        #expect(supported.first?.brand == "PurolatorTECH™")
+        #expect(supported.first?.filterModel == "TA29151")
+
+        let laterYear = PurolatorPartResolver.recommendations(
+            for: vehicle(year: 2020, make: "Honda", model: "Civic", engine: "2.0L I4"),
+            category: .engineAirFilter,
+            oemNumber: "17220-5BA-A00"
+        )
+        #expect(laterYear.count == 1)
+        #expect(laterYear.first?.filterModel == nil)
+        #expect(laterYear.first?.confidence == .verify)
+
+        let unknownEngine = PurolatorPartResolver.recommendations(
+            for: vehicle(year: 2017, make: "Honda", model: "Civic", engine: "Unspecified"),
+            category: .engineAirFilter,
+            oemNumber: "17220-5BA-A00"
+        )
+        #expect(unknownEngine.first?.filterModel == nil)
     }
 
     @Test func anUnknownOEMNumberYieldsNoBase() async throws {
@@ -155,6 +201,8 @@ struct PurolatorBaseResolutionTests {
             "PBL14476": "14476",
             "TL14476": "14476",
             "A46297": "46297",     // engine air
+            "TA29151": "29151",    // PurolatorTECH engine air
+            "TC35667": "35667",    // PurolatorTECH cabin air
             "L25608": "25608"
         ]
         for (number, base) in expected {
