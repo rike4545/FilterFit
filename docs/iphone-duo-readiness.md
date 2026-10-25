@@ -5,6 +5,8 @@ FilterFit should feel like one continuous app across iPhone Duo's outer and inne
 ## Changes in this branch
 
 - Uses SwiftUI's sidebar-adaptable tab presentation on iOS 18 and later, retaining the existing tab style on iOS 17.
+- Adds a reusable size-class-aware readable-width modifier, applied to lookup and results content so cards do not stretch across the full inner display.
+- Expands the lookup category grid from two columns in compact width to three columns in regular width, and constrains the parts form on regular-width layouts.
 - Adds this checklist to guide implementation and Device Hub verification.
 
 ## Required implementation principles
@@ -38,7 +40,7 @@ Apple currently accepts iPhone Duo-optimized submissions and provides updated sc
 
 ## Status and limits
 
-The current branch adds adaptive tab navigation and this implementation checklist; it does **not** certify the app as fully optimized. The Xcode build, App Resizability analysis, Device Hub testing, screen-specific layout fixes, and App Store asset work still need to be completed in the development environment.
+The current branch adds adaptive tab navigation, readable-width constraints on key screens, a size-class-responsive category grid, and this implementation checklist. It does **not** certify the app as fully optimized. The Xcode build, App Resizability analysis, Device Hub testing, a full audit of remaining screens and partially folded poses, and App Store asset work still need to be completed in the development environment. The wide-display changes intentionally preserve a single-column results list for readability; a dedicated list/detail split view remains a follow-up only if usability testing supports it.
 
 ## Apple references
 
