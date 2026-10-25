@@ -211,7 +211,7 @@ final class AppModel {
             return [powersportsGuidance(for: vehicle, category: category)]
         }
 
-        let brands = recommendedBrands(for: category)
+        let brands = recommendedBrands(for: category, vehicle: vehicle)
         let mileageSuffix = mileageQuerySuffix(for: vehicle)
         let oemNumber = knownOEMNumber(for: vehicle, category: category)
         let profile = serviceProfile(for: vehicle)
@@ -530,18 +530,13 @@ final class AppModel {
         )
     }
 
-    private var vehicleMakeForBrandRecommendations: String {
-        // The current lookup vehicle is supplied to recommendedBrands below.
-        selectedVehicle?.make ?? ""
-    }
-
-    private func recommendedBrands(for category: FilterCategory) -> [String] {
+    private func recommendedBrands(for category: FilterCategory, vehicle: VehicleSpec) -> [String] {
         switch category {
         case .oilFilter:
             let brands = ["OEM", "Mobil 1", "Purolator", "FRAM", "WIX", "K&N", "ACDelco", "AMSOIL", "NAPA", "Pennzoil", "STP"]
             // Motorcraft is a Ford-family OE brand, not a universal aftermarket
             // brand. Show it only where its official catalog is relevant.
-            let make = vehicleMakeForBrandRecommendations.lowercased()
+            let make = vehicle.make.lowercased()
             return ["ford", "lincoln", "mercury"].contains(make)
                 ? brands + ["Motorcraft"]
                 : brands
