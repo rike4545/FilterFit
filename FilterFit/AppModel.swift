@@ -537,7 +537,10 @@ final class AppModel {
         case .engineAirFilter:
             return ["OEM", "FRAM", "WIX", "Purolator", "K&N", "Baldwin", "Luber-finer"]
         case .cabinAirFilter:
-            return ["OEM", "EcoGard", "FRAM", "Bosch", "Purolator", "Interfil"]
+            // K&N sells vehicle-specific washable/reusable cabin filters.
+            // Exact K&N numbers are deferred to its official finder unless a
+            // published interchange is present in the curated cross-reference.
+            return ["OEM", "K&N", "EcoGard", "FRAM", "Bosch", "Purolator", "Interfil"]
         case .fuelFilter:
             return ["OEM", "WIX", "FRAM", "Bosch", "ACDelco", "Baldwin", "NAPA", "Luber-finer"]
         case .transmissionFilter:
