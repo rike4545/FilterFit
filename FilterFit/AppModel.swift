@@ -530,10 +530,21 @@ final class AppModel {
         )
     }
 
+    private var vehicleMakeForBrandRecommendations: String {
+        // The current lookup vehicle is supplied to recommendedBrands below.
+        selectedVehicle?.make ?? ""
+    }
+
     private func recommendedBrands(for category: FilterCategory) -> [String] {
         switch category {
         case .oilFilter:
-            return ["OEM", "Mobil 1", "Purolator", "FRAM", "WIX", "K&N", "ACDelco", "AMSOIL", "NAPA", "Pennzoil", "STP"]
+            let brands = ["OEM", "Mobil 1", "Purolator", "FRAM", "WIX", "K&N", "ACDelco", "AMSOIL", "NAPA", "Pennzoil", "STP"]
+            // Motorcraft is a Ford-family OE brand, not a universal aftermarket
+            // brand. Show it only where its official catalog is relevant.
+            let make = vehicleMakeForBrandRecommendations.lowercased()
+            return ["ford", "lincoln", "mercury"].contains(make)
+                ? brands + ["Motorcraft"]
+                : brands
         case .engineAirFilter:
             return ["OEM", "FRAM", "WIX", "Purolator", "K&N", "Baldwin", "Luber-finer"]
         case .cabinAirFilter:
@@ -777,6 +788,15 @@ final class AppModel {
 
         if b.contains("oem"), let v = vehicle, let url = ExternalLinks.oemPartsFinder(make: v.make) {
             return MerchantOffer(id: "oem-parts", merchant: "Genuine \(v.make) Parts", subtitle: "Official OEM parts store", url: url, isAffiliate: false)
+        }
+        if b.contains("motorcraft") {
+            return MerchantOffer(
+                id: "motorcraft-finder",
+                merchant: "Motorcraft / Ford Parts",
+                subtitle: "Official Ford-family parts catalog",
+                url: ExternalLinks.motorcraftParts,
+                isAffiliate: false
+            )
         }
         if b.contains("mobil") {
             let url = vehicle.flatMap(mobilRecommendationURL(for:)) ?? ExternalLinks.mobilOilFinder
