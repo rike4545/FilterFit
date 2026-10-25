@@ -55,6 +55,7 @@ struct RootView: View {
             }
         }
         .tabBarMinimizeBehavior(.onScrollDown)
+        .modifier(FilterFitAdaptiveTabStyle())
         .tint(AppColors.mainBlue)
         .preferredColorScheme(displayMode.colorScheme)
         .environment(\.locale, language.locale)
