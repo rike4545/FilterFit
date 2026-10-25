@@ -181,7 +181,19 @@ struct PurolatorPartResolver {
     ) -> [FilterRecommendation] {
         guard category.isPartNumbered else { return [] }
 
-        // 20K is oil-only; skip it for other categories
+        // PurolatorTECH engine-air part numbers use the TA prefix, not the
+        // consumer A / PA prefixes. When the curated OEM interchange explicitly
+        // names a TA number, show that published part directly instead of
+        // manufacturing consumer-tier numbers from its numeric suffix.
+        if category == .engineAirFilter,
+           let exact = FilterInterchange.partNumber(brand: "purolator", oem: oemNumber, category: category),
+           exact.uppercased().hasPrefix("TA") {
+            return [techEngineAirRecommendation(
+                partNumber: exact, vehicle: vehicle, oemNumber: oemNumber
+            )]
+        }
+
+        // 20K is oil-only; skip it for other categories.
         let tiers: [PurolatorTier] = category == .oilFilter
             ? PurolatorTier.allCases
             : PurolatorTier.allCases.filter { $0 != .twentyK }
@@ -190,6 +202,52 @@ struct PurolatorPartResolver {
             recommendation(tier: tier, vehicle: vehicle, category: category, oemNumber: oemNumber,
                            isHighMileage: isHighMileage, drivingPattern: drivingPattern)
         }
+    }
+
+    private static func techEngineAirRecommendation(
+        partNumber: String,
+        vehicle: VehicleSpec,
+        oemNumber: String?
+    ) -> FilterRecommendation {
+        let query = "\(vehicle.year) \(vehicle.make) \(vehicle.model) PurolatorTECH \(partNumber) engine air filter"
+        return FilterRecommendation(
+            id: "\(vehicle.id)|\(FilterCategory.engineAirFilter.rawValue)|purolator_tech",
+            brand: "PurolatorTECH™",
+            filterModel: partNumber,
+            oemReference: oemNumber,
+            confidence: .likely,
+            note: "Published PurolatorTECH engine-air interchange for this OEM number. Confirm the exact year, engine and fitment in Purolator's official catalog before purchase.",
+            merchants: [
+                MerchantOffer(
+                    id: "purolator-tech-finder",
+                    merchant: "Purolator Part Finder",
+                    subtitle: "Official — confirm TECH fitment",
+                    url: ExternalLinks.purolatorFinder,
+                    isAffiliate: false
+                ),
+                MerchantOffer(
+                    id: "amazon-purolator-tech",
+                    merchant: "Amazon",
+                    subtitle: "Search \(partNumber)",
+                    url: ExternalLinks.amazonSearch("Purolator \(partNumber)"),
+                    isAffiliate: true
+                ),
+                MerchantOffer(
+                    id: "autozone-purolator-tech",
+                    merchant: "AutoZone",
+                    subtitle: "Search part number",
+                    url: ExternalLinks.sourceSearch(domain: "autozone.com", query: query),
+                    isAffiliate: false
+                ),
+                MerchantOffer(
+                    id: "advance-purolator-tech",
+                    merchant: "Advance Auto",
+                    subtitle: "Search part number",
+                    url: ExternalLinks.sourceSearch(domain: "advanceautoparts.com", query: query),
+                    isAffiliate: false
+                )
+            ]
+        )
     }
 
     static func recommendation(
