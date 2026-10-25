@@ -64,7 +64,12 @@ final class NativeAdLoader: NSObject, NativeAdLoaderDelegate {
     }
 
     nonisolated func adLoader(_ adLoader: AdLoader, didReceive nativeAd: NativeAd) {
-        Task { @MainActor in self.nativeAd = nativeAd }
+        // Google Mobile Ads delivers delegate callbacks on the main thread.
+        // Enter the main actor synchronously so NativeAd is not captured and
+        // transferred across an unstructured Task boundary.
+        MainActor.assumeIsolated {
+            self.nativeAd = nativeAd
+        }
     }
 
     nonisolated func adLoader(_ adLoader: AdLoader, didFailToReceiveAdWithError error: Error) {
