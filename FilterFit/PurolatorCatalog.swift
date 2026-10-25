@@ -264,7 +264,7 @@ struct PurolatorPartResolver {
     /// prefixes are tested first so PBL is not read as an L.
     static func base(fromPurolatorNumber number: String) -> String? {
         let upper = number.uppercased().trimmingCharacters(in: .whitespaces)
-        for prefix in ["PBL", "PL", "LX", "TL", "PA", "PBC", "TC", "A", "C", "L"] where upper.hasPrefix(prefix) {
+        for prefix in ["PBL", "PL", "LX", "TL", "PA", "PBC", "TC", "TA", "A", "C", "L"] where upper.hasPrefix(prefix) {
             let remainder = upper.dropFirst(prefix.count)
             if remainder.count >= 4, remainder.allSatisfy(\.isNumber) {
                 return String(remainder)
