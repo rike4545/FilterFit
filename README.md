@@ -19,6 +19,13 @@ FilterFit is an iOS vehicle-fitment utility for looking up automotive and powers
 
 The app includes curated data and/or official lookup handoffs for brands such as OEM, Mobil 1, Purolator, FRAM, WIX, K&N, STP, Premium Guard, EcoGard, Bosch, NAPA and others. Brand availability depends on the part category and the verified catalog coverage.
 
+### Motorcraft support
+
+Motorcraft oil-filter recommendations are shown for Ford, Lincoln and Mercury vehicles only. Published Ford-family engine-aware cross-references can return an exact catalog number (for example, FL-500S for supported EcoBoost/Coyote applications); when FilterFit does not have a verified match, the result directs users to Ford's official Motorcraft parts catalog rather than guessing. Confirm fitment by exact year, engine and OEM reference.
+
+- [Official Motorcraft products and parts catalog](https://www.ford.com/support/category/motorcraft/products/)
+- [Ford oil-filter catalog](https://www.ford.com/cl/parts/filters/oil-filters)
+
 ### Purolator support
 
 Purolator recommendations are resolved from curated OEM interchange numbers rather than a make/model guess. Supported data includes oil-filter families and selected cabin-air and engine-air applications. For example, the catalog includes cabin-air cross-references for Toyota OEM numbers 87139-06030 and 87139-50100, plus a published PurolatorTECH engine-air reference for Honda OEM 17220-5BA-A00. Where a specific number is not in the curated data, FilterFit links to Purolator's official finder instead of fabricating a part number.
