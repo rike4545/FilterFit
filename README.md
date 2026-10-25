@@ -19,6 +19,17 @@ FilterFit is an iOS vehicle-fitment utility for looking up automotive and powers
 
 The app includes curated data and/or official lookup handoffs for brands such as OEM, Mobil 1, Purolator, FRAM, WIX, K&N, STP, Premium Guard, EcoGard, Bosch, NAPA and others. Brand availability depends on the part category and the verified catalog coverage.
 
+### Purolator support
+
+Purolator recommendations are resolved from curated OEM interchange numbers rather than a make/model guess. Supported data includes oil-filter families and selected cabin-air and engine-air applications. For example, the catalog includes cabin-air cross-references for Toyota OEM numbers 87139-06030 and 87139-50100, plus a published PurolatorTECH engine-air reference for Honda OEM 17220-5BA-A00. Where a specific number is not in the curated data, FilterFit links to Purolator's official finder instead of fabricating a part number.
+
+- [Purolator official Part Finder](https://www.purolatornow.com/en/part-finder.html)
+- [Purolator oil filters](https://www.purolatornow.com/en/products/oil-filters.html)
+- [Purolator engine air filters](https://www.purolatornow.com/en/products/air-filters.html)
+- [Purolator cabin air filters](https://www.purolatornow.com/en/products/cabin-air-filters.html)
+
+These are curated examples, not a claim of complete vehicle coverage. Always confirm the exact year, engine and part number with Purolator before purchase.
+
 ### K&N support
 
 K&N is supported for oil-filter and engine-air-filter lookups, and cabin-air-filter lookup is included as well. FilterFit uses published K&N cross-references when it has a matching curated entry; otherwise, it links to K&N's official catalog so the exact year, make, model, engine and product category can be confirmed.
