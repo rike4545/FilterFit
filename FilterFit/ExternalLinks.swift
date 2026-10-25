@@ -7,6 +7,7 @@ enum ExternalLinks {
     static let framFinder = URL(string: "https://www.fram.com/parts-search")!
     static let wixFinder = URL(string: "https://www.wixfilters.com/en-us/filter-finder.html")!
     static let knFilterFinder = URL(string: "https://www.knfilters.com/oil-filters/search-by-manufacturer")!
+    static let knVehicleFinder = URL(string: "https://www.knfilters.com/vehicle-search")!
     static let oreillyFilters = URL(string: "https://www.oreillyauto.com/shop/b/filters/a33cc96e8cbd")!
     static let napaFilterFinder = URL(string: "https://napa-filters.com/filter-lookup")!
     static let champLabsSearch = URL(string: "https://champfiltration.com/multi-part-search/")!
