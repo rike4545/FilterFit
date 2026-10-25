@@ -166,8 +166,7 @@ enum FilterInterchange {
                 "k&n": "HP-7020",
                 "napa": "7047",
                 "ac delco": "PF2259",
-                "denso": "150-3020",
-                "motorcraft": "FL-2060"
+                "denso": "150-3020"
             ]
         ),
         FilterInterchangeGroup(
@@ -186,7 +185,6 @@ enum FilterInterchange {
                 "napa": "1356",
                 "ac delco": "PF2057",
                 "denso": "150-2003",
-                "motorcraft": "FL821",
                 "super tech": "ST7317"
             ]
         ),

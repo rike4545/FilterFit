@@ -200,6 +200,26 @@ struct FilterBrandCatalogTests {
         #expect(PurolatorPartResolver.recommendations(for: vehicle(), category: .wiperBlades).isEmpty)
     }
 
+    // MARK: Motorcraft
+
+    @Test func motorcraftOilFilterResolvesForPublishedFordApplication() async throws {
+        let group = try #require(CrossReferenceCatalog.oilFitment(
+            make: "Ford",
+            model: "F-150",
+            engine: "3.5L EcoBoost V6",
+            year: 2018
+        ))
+        #expect(CrossReferenceCatalog.part(in: group, brand: "Motorcraft") == "FL-500S")
+    }
+
+    @Test func motorcraftNumbersAreNotBorrowedForHondaApplications() async throws {
+        #expect(FilterInterchange.partNumber(
+            brand: "Motorcraft",
+            oem: "15400-PLM-A02",
+            category: .oilFilter
+        ) == nil)
+    }
+
     // MARK: Interchange
 
     @Test func interchangeResolvesBrandsFromAnOEMNumber() async throws {
