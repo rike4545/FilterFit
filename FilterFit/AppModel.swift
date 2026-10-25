@@ -537,7 +537,10 @@ final class AppModel {
         case .engineAirFilter:
             return ["OEM", "FRAM", "WIX", "Purolator", "K&N", "Baldwin", "Luber-finer"]
         case .cabinAirFilter:
-            return ["OEM", "EcoGard", "FRAM", "Bosch", "Purolator", "Interfil"]
+            // K&N sells vehicle-specific washable/reusable cabin filters.
+            // Exact K&N numbers are deferred to its official finder unless a
+            // published interchange is present in the curated cross-reference.
+            return ["OEM", "K&N", "EcoGard", "FRAM", "Bosch", "Purolator", "Interfil"]
         case .fuelFilter:
             return ["OEM", "WIX", "FRAM", "Bosch", "ACDelco", "Baldwin", "NAPA", "Luber-finer"]
         case .transmissionFilter:
@@ -789,7 +792,19 @@ final class AppModel {
             return MerchantOffer(id: "wix-finder", merchant: "WIX Finder", subtitle: "Official filter finder", url: ExternalLinks.wixFinder, isAffiliate: false)
         }
         if b.contains("k&n") || b.contains("k and n") {
-            return MerchantOffer(id: "kn-finder", merchant: "K&N Finder", subtitle: "Search by manufacturer", url: ExternalLinks.knFilterFinder, isAffiliate: false)
+            let url = category == .oilFilter ? ExternalLinks.knFilterFinder : ExternalLinks.knVehicleFinder
+            let subtitle: String
+            switch category {
+            case .oilFilter:
+                subtitle = "Official oil-filter lookup"
+            case .engineAirFilter:
+                subtitle = "Find engine-air filters by vehicle"
+            case .cabinAirFilter:
+                subtitle = "Find cabin-air filters by vehicle"
+            default:
+                subtitle = "Official K&N vehicle and product finder"
+            }
+            return MerchantOffer(id: "kn-finder", merchant: "K&N Finder", subtitle: subtitle, url: url, isAffiliate: false)
         }
         if b.contains("amsoil") {
             return MerchantOffer(id: "amsoil-finder", merchant: "AMSOIL Cross-Ref", subtitle: "Master filter cross-reference", url: ExternalLinks.amsoilFilterCrossRef, isAffiliate: false)
