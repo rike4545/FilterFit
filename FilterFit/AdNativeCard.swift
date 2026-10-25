@@ -41,7 +41,7 @@ struct AdNativeCard: View {
 /// representable, which SwiftUI may recreate on any state change.
 @MainActor
 @Observable
-final class NativeAdLoader: NSObject, NativeAdLoaderDelegate {
+final class NativeAdLoader: NSObject, @preconcurrency NativeAdLoaderDelegate {
     private(set) var nativeAd: NativeAd?
     private var adLoader: AdLoader?
     private var hasRequested = false
@@ -63,13 +63,11 @@ final class NativeAdLoader: NSObject, NativeAdLoaderDelegate {
         loader.load(Request())
     }
 
-    nonisolated func adLoader(_ adLoader: AdLoader, didReceive nativeAd: NativeAd) {
-        // Google Mobile Ads delivers delegate callbacks on the main thread.
-        // Enter the main actor synchronously so NativeAd is not captured and
-        // transferred across an unstructured Task boundary.
-        MainActor.assumeIsolated {
-            self.nativeAd = nativeAd
-        }
+    func adLoader(_ adLoader: AdLoader, didReceive nativeAd: NativeAd) {
+        // Google Mobile Ads documents this delegate callback as main-actor
+        // isolated. The preconcurrency conformance bridges SDK versions whose
+        // imported protocol annotations do not express that isolation.
+        self.nativeAd = nativeAd
     }
 
     nonisolated func adLoader(_ adLoader: AdLoader, didFailToReceiveAdWithError error: Error) {
