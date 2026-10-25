@@ -3,7 +3,6 @@ import SwiftUI
 struct ResultsView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.openURL) private var openURL
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     let vehicle: VehicleSpec
     let category: FilterCategory
