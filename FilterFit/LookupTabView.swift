@@ -3,6 +3,7 @@ import SwiftUI
 struct LookupTabView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.openURL) private var openURL
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     var body: some View {
         NavigationStack {
@@ -27,6 +28,7 @@ struct LookupTabView: View {
                 .padding(.horizontal, 16)
                 .padding(.top, 12)
                 .padding(.bottom, 28)
+                .filterFitReadableWidth(960)
             }
             .background(Color(.systemGroupedBackground))
             .navigationTitle("FilterFit")
@@ -127,7 +129,10 @@ struct LookupTabView: View {
 
     private func categoryGrid(for vehicle: VehicleSpec) -> some View {
         LazyVGrid(
-            columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)],
+            columns: Array(
+                repeating: GridItem(.flexible(), spacing: 10),
+                count: horizontalSizeClass == .regular ? 3 : 2
+            ),
             spacing: 10
         ) {
             ForEach(FilterCategory.cases(for: vehicle.type)) { category in

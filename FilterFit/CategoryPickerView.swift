@@ -2,6 +2,7 @@ import SwiftUI
 
 struct CategoryPickerView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     let vehicle: VehicleSpec
 
     var body: some View {
@@ -59,6 +60,8 @@ struct CategoryPickerView: View {
                 }
             }
         }
+        .frame(maxWidth: horizontalSizeClass == .regular ? 760 : .infinity)
+        .frame(maxWidth: .infinity)
         .navigationTitle("Parts")
     }
 }

@@ -145,6 +145,7 @@ struct ResultsView: View {
                     }
                 }
                 .padding(16)
+                .filterFitReadableWidth(960)
             }
         }
         .navigationTitle("Results")
