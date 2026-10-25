@@ -103,6 +103,33 @@ struct PurolatorBaseResolutionTests {
         }
     }
 
+    @Test func purolatorTechEngineAirIsLimitedToItsPublishedApplication() async throws {
+        let supported = PurolatorPartResolver.recommendations(
+            for: vehicle(year: 2017, make: "Honda", model: "Civic", engine: "2.0L I4"),
+            category: .engineAirFilter,
+            oemNumber: "17220-5BA-A00"
+        )
+        #expect(supported.count == 1)
+        #expect(supported.first?.brand == "PurolatorTECH™")
+        #expect(supported.first?.filterModel == "TA29151")
+
+        let laterYear = PurolatorPartResolver.recommendations(
+            for: vehicle(year: 2020, make: "Honda", model: "Civic", engine: "2.0L I4"),
+            category: .engineAirFilter,
+            oemNumber: "17220-5BA-A00"
+        )
+        #expect(laterYear.count == 1)
+        #expect(laterYear.first?.filterModel == nil)
+        #expect(laterYear.first?.confidence == .verify)
+
+        let unknownEngine = PurolatorPartResolver.recommendations(
+            for: vehicle(year: 2017, make: "Honda", model: "Civic", engine: "Unspecified"),
+            category: .engineAirFilter,
+            oemNumber: "17220-5BA-A00"
+        )
+        #expect(unknownEngine.first?.filterModel == nil)
+    }
+
     @Test func anUnknownOEMNumberYieldsNoBase() async throws {
         #expect(PurolatorCatalog.baseNumber(
             for: vehicle(make: "Toyota", model: "Camry"),
