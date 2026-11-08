@@ -298,3 +298,21 @@
 "Search RockAuto for \"%@\"" = "在 RockAuto 搜索“%@”";
 "Search Amazon for \"%@\"" = "在 Amazon 搜索“%@”";
 "Cross-Reference" = "互换查询";
+
+/* Tire DOT reader */
+"Tire DOT Reader" = "轮胎 DOT 识读";
+"Read a tire DOT code" = "读取轮胎 DOT 码";
+"Scan the sidewall to see how old a tire is" = "扫描胎侧，查看轮胎生产时间";
+"How old are your tires?" = "您的轮胎有多久了？";
+"Start Scanning" = "开始扫描";
+"Stop Scanning" = "停止扫描";
+"Use a Photo Instead" = "改用照片";
+"Take a Photo" = "拍照";
+"Check for Recalls" = "检查召回";
+"NHTSA Recall Search" = "NHTSA 召回查询";
+"Type It In" = "手动输入";
+"Check Tire Age" = "检查胎龄";
+"Finding the code" = "如何找到代码";
+"Made" = "生产日期";
+"DOT Code" = "DOT 码";
+"Plant Code" = "工厂代码";

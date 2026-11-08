@@ -298,3 +298,21 @@
 "Search RockAuto for \"%@\"" = "RockAuto で「%@」を検索";
 "Search Amazon for \"%@\"" = "Amazon で「%@」を検索";
 "Cross-Reference" = "互換品番";
+
+/* Tire DOT reader */
+"Tire DOT Reader" = "タイヤDOTリーダー";
+"Read a tire DOT code" = "タイヤのDOTコードを読み取る";
+"Scan the sidewall to see how old a tire is" = "サイドウォールを読み取ってタイヤの製造時期を確認";
+"How old are your tires?" = "タイヤの製造時期は？";
+"Start Scanning" = "スキャン開始";
+"Stop Scanning" = "スキャン停止";
+"Use a Photo Instead" = "写真を使う";
+"Take a Photo" = "写真を撮る";
+"Check for Recalls" = "リコールを確認";
+"NHTSA Recall Search" = "NHTSAリコール検索";
+"Type It In" = "手入力";
+"Check Tire Age" = "製造時期を確認";
+"Finding the code" = "コードの見つけ方";
+"Made" = "製造";
+"DOT Code" = "DOTコード";
+"Plant Code" = "工場コード";

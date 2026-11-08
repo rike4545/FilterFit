@@ -29,6 +29,12 @@ struct SettingsView: View {
                     }
 
                     NavigationLink {
+                        TireDOTScannerView()
+                    } label: {
+                        Label("Tire DOT Reader", systemImage: FilterCategory.tireSymbolName)
+                    }
+
+                    NavigationLink {
                         CrossReferenceView()
                     } label: {
                         Label("Cross-Reference Lookup", systemImage: "arrow.left.arrow.right")

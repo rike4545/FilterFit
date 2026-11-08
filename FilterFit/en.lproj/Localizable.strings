@@ -297,3 +297,21 @@
 "Search RockAuto for \"%@\"" = "Search RockAuto for \"%@\"";
 "Search Amazon for \"%@\"" = "Search Amazon for \"%@\"";
 "Cross-Reference" = "Cross-Reference";
+
+/* Tire DOT reader */
+"Tire DOT Reader" = "Tire DOT Reader";
+"Read a tire DOT code" = "Read a tire DOT code";
+"Scan the sidewall to see how old a tire is" = "Scan the sidewall to see how old a tire is";
+"How old are your tires?" = "How old are your tires?";
+"Start Scanning" = "Start Scanning";
+"Stop Scanning" = "Stop Scanning";
+"Use a Photo Instead" = "Use a Photo Instead";
+"Take a Photo" = "Take a Photo";
+"Check for Recalls" = "Check for Recalls";
+"NHTSA Recall Search" = "NHTSA Recall Search";
+"Type It In" = "Type It In";
+"Check Tire Age" = "Check Tire Age";
+"Finding the code" = "Finding the code";
+"Made" = "Made";
+"DOT Code" = "DOT Code";
+"Plant Code" = "Plant Code";

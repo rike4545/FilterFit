@@ -298,3 +298,21 @@
 "Search RockAuto for \"%@\"" = "Cerca «%@» su RockAuto";
 "Search Amazon for \"%@\"" = "Cerca «%@» su Amazon";
 "Cross-Reference" = "Equivalenze";
+
+/* Tire DOT reader */
+"Tire DOT Reader" = "Lettore DOT pneumatici";
+"Read a tire DOT code" = "Leggi il codice DOT di uno pneumatico";
+"Scan the sidewall to see how old a tire is" = "Inquadra il fianco per sapere quanti anni ha lo pneumatico";
+"How old are your tires?" = "Quanti anni hanno i tuoi pneumatici?";
+"Start Scanning" = "Avvia scansione";
+"Stop Scanning" = "Interrompi scansione";
+"Use a Photo Instead" = "Usa una foto";
+"Take a Photo" = "Scatta una foto";
+"Check for Recalls" = "Verifica richiami";
+"NHTSA Recall Search" = "Ricerca richiami NHTSA";
+"Type It In" = "Inseriscilo a mano";
+"Check Tire Age" = "Verifica età";
+"Finding the code" = "Dove trovare il codice";
+"Made" = "Prodotto";
+"DOT Code" = "Codice DOT";
+"Plant Code" = "Codice stabilimento";

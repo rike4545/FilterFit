@@ -298,3 +298,21 @@
 "Search RockAuto for \"%@\"" = "Найти «%@» на RockAuto";
 "Search Amazon for \"%@\"" = "Найти «%@» на Amazon";
 "Cross-Reference" = "Аналоги";
+
+/* Tire DOT reader */
+"Tire DOT Reader" = "Считыватель DOT шин";
+"Read a tire DOT code" = "Прочитать DOT-код шины";
+"Scan the sidewall to see how old a tire is" = "Отсканируйте боковину, чтобы узнать возраст шины";
+"How old are your tires?" = "Сколько лет вашим шинам?";
+"Start Scanning" = "Начать сканирование";
+"Stop Scanning" = "Остановить сканирование";
+"Use a Photo Instead" = "Использовать фото";
+"Take a Photo" = "Сделать фото";
+"Check for Recalls" = "Проверить отзывы";
+"NHTSA Recall Search" = "Поиск отзывов NHTSA";
+"Type It In" = "Ввести вручную";
+"Check Tire Age" = "Проверить возраст";
+"Finding the code" = "Где найти код";
+"Made" = "Изготовлена";
+"DOT Code" = "DOT-код";
+"Plant Code" = "Код завода";

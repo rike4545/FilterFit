@@ -38,7 +38,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Scan VIN labels to decode vehicle details and show filter recommendations.</string>
+	<string>Scan VIN labels, filter packages and tire DOT codes to find parts and check tire age.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Use your location to show whether today's weather is good for working on your car.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

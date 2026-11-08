@@ -112,6 +112,11 @@ enum ExternalLinks {
     // so it is deliberately not reproduced here.
     static let ntbTires = URL(string: "https://www.kqzyfj.com/click-101570046-15764591")!
 
+    // Tire recall lookups. USTMA's tool searches member recalls by TIN; NHTSA's
+    // search covers tires alongside vehicles and equipment.
+    static let ustmaTireRecallLookup = URL(string: "https://recallinfo.ustires.org/")!
+    static let nhtsaRecalls = URL(string: "https://www.nhtsa.gov/recalls")!
+
     // SimpleTire, carrying a promo code rather than tracking parameters: the
     // code is what attributes the sale, so the URL stays the plain storefront.
     static let simpleTire = URL(string: "https://simpletire.com")!

@@ -273,6 +273,18 @@ struct LookupTabView: View {
             .buttonStyle(.plain)
 
             NavigationLink {
+                TireDOTScannerView()
+            } label: {
+                actionRow(
+                    title: "Read a tire DOT code",
+                    subtitle: "Scan the sidewall to see how old a tire is",
+                    systemImage: FilterCategory.tireSymbolName,
+                    tint: AppColors.mainBlue
+                )
+            }
+            .buttonStyle(.plain)
+
+            NavigationLink {
                 CrossReferenceView()
             } label: {
                 actionRow(

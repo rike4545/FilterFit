@@ -10,6 +10,7 @@ FilterFit is an iOS vehicle-fitment utility for looking up automotive and powers
 - **Wiper and tire tools** with category-specific sizing and retailer lookup flows.
 - **OEM and aftermarket cross-references** where the project has a curated match; unknown matches are sent to the manufacturer's finder rather than guessed.
 - **Part scanning** and VIN-related vehicle lookup workflows.
+- **Tire DOT code reader** that scans the sidewall automatically, decodes the week and year of manufacture, shows the tire's age against published replacement guidance, and links to the USTMA and NHTSA recall lookups.
 - **Garage and maintenance tracking**, including saved vehicles and reminders.
 - **Brand and retailer links** to verify fitment and continue shopping.
 - **Accessibility** including Dynamic Type, VoiceOver-friendly presentation, and an optional dyslexia-friendly font.
