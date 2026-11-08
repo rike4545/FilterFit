@@ -126,4 +126,20 @@ struct TireDOTCodeTests {
         let assessment = TireAgeAssessment(code: code, now: now)
         #expect(assessment.ageDescription == "7 years, 4 months old")
     }
+
+    @Test func describesVeryNewAndPre2000Tires() throws {
+        let fresh = try #require(parse("DOT XB9 R4M2LL 4426"))
+        #expect(TireAgeAssessment(code: fresh, now: now).ageDescription == "Less than 1 month old")
+        let old = try #require(parse("DOT XB 9R 4M2 241"))
+        #expect(TireAgeAssessment(code: old, now: now).ageDescription == "Over 25 years old")
+    }
+
+    @Test func everyVerdictSaysWhatToDo() throws {
+        for text in ["DOT XB9 R4M2LL 0124", "DOT XB9 R4M2LL 0121", "DOT XB9 R4M2LL 2419", "DOT XB9 R4M2LL 0109", "DOT XB 9R 4M2 241"] {
+            let assessment = TireAgeAssessment(code: try #require(parse(text)), now: now)
+            #expect(!assessment.title.isEmpty)
+            #expect(!assessment.meaning.isEmpty)
+            #expect(!assessment.action.isEmpty)
+        }
+    }
 }

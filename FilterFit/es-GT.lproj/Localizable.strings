@@ -313,6 +313,12 @@
 "Type It In" = "Escríbelo";
 "Check Tire Age" = "Revisar antigüedad";
 "Finding the code" = "Cómo encontrar el código";
-"Made" = "Fabricada";
-"DOT Code" = "Código DOT";
-"Plant Code" = "Código de planta";
+"What this means" = "Qué significa";
+"What to do" = "Qué hacer";
+"What the code means" = "Qué significa el código";
+"Code copied. Paste it into the search box on the recall page." = "Código copiado. Pégalo en el buscador de la página de retiros.";
+"Copies your tire's code so you can paste it into the recall search." = "Copia el código de tu llanta para pegarlo en la búsqueda de retiros.";
+"Age is only one part of tire safety. There is no federal age limit — follow your vehicle and tire makers' advice, and check tread and pressure too." = "La antigüedad es solo una parte de la seguridad de las llantas. No hay un límite federal de antigüedad: sigue las recomendaciones del fabricante de tu vehículo y de las llantas, y revisa también el dibujo y la presión.";
+"New" = "Nueva";
+"5 yr" = "5 años";
+"10 yr" = "10 años";

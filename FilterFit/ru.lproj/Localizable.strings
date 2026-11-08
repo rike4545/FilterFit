@@ -313,6 +313,12 @@
 "Type It In" = "Ввести вручную";
 "Check Tire Age" = "Проверить возраст";
 "Finding the code" = "Где найти код";
-"Made" = "Изготовлена";
-"DOT Code" = "DOT-код";
-"Plant Code" = "Код завода";
+"What this means" = "Что это значит";
+"What to do" = "Что делать";
+"What the code means" = "Что означает код";
+"Code copied. Paste it into the search box on the recall page." = "Код скопирован. Вставьте его в поле поиска на странице отзывов.";
+"Copies your tire's code so you can paste it into the recall search." = "Копирует код шины, чтобы вставить его в поиск отзывов.";
+"Age is only one part of tire safety. There is no federal age limit — follow your vehicle and tire makers' advice, and check tread and pressure too." = "Возраст — лишь одна сторона безопасности шин. Федерального ограничения по возрасту нет: следуйте рекомендациям производителей автомобиля и шин и проверяйте также протектор и давление.";
+"New" = "Новая";
+"5 yr" = "5 лет";
+"10 yr" = "10 лет";

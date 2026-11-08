@@ -313,6 +313,12 @@
 "Type It In" = "手入力";
 "Check Tire Age" = "製造時期を確認";
 "Finding the code" = "コードの見つけ方";
-"Made" = "製造";
-"DOT Code" = "DOTコード";
-"Plant Code" = "工場コード";
+"What this means" = "これの意味";
+"What to do" = "次にすること";
+"What the code means" = "コードの意味";
+"Code copied. Paste it into the search box on the recall page." = "コードをコピーしました。リコールページの検索欄に貼り付けてください。";
+"Copies your tire's code so you can paste it into the recall search." = "タイヤのコードをコピーして、リコール検索に貼り付けられるようにします。";
+"Age is only one part of tire safety. There is no federal age limit — follow your vehicle and tire makers' advice, and check tread and pressure too." = "製造からの年数はタイヤの安全性の一部にすぎません。連邦の年数制限はないため、車両メーカーとタイヤメーカーの推奨に従い、溝の深さと空気圧も確認してください。";
+"New" = "新品";
+"5 yr" = "5年";
+"10 yr" = "10年";

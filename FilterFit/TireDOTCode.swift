@@ -310,10 +310,11 @@ struct TireAgeAssessment: Hashable, Sendable {
     }
 
     var ageDescription: String {
-        guard let ageInMonths else { return "Made before 2000" }
+        guard let ageInMonths else { return "Over 25 years old" }
         let years = ageInMonths / 12
         let months = ageInMonths % 12
         switch (years, months) {
+        case (0, 0): return "Less than 1 month old"
         case (0, let m): return m == 1 ? "1 month old" : "\(m) months old"
         case (let y, 0): return y == 1 ? "1 year old" : "\(y) years old"
         default:
@@ -323,28 +324,47 @@ struct TireAgeAssessment: Hashable, Sendable {
         }
     }
 
+    /// The verdict in a few words — the first thing the user reads.
     var title: String {
         switch status {
-        case .good: return "Within normal age"
-        case .inspectAnnually: return "Inspect every year"
-        case .pastSixYears: return "Check replacement age"
-        case .replace: return "Replace this tire"
+        case .good: return "Good — age isn't a concern"
+        case .inspectAnnually: return "Getting older — inspect yearly"
+        case .pastSixYears: return "Over 6 years — consider replacing"
+        case .replace: return "Too old — replace this tire"
         }
     }
 
-    var guidance: String {
+    /// Why the verdict is what it is, in plain words.
+    var meaning: String {
         switch status {
         case .good:
-            return "Age is not a concern yet. Keep checking tread depth, pressure and the sidewall for cracks."
+            return "This tire is well within the age tire and vehicle makers recommend."
         case .inspectAnnually:
-            return "Tire makers recommend a professional inspection every year once a tire passes five years."
+            return "After 5 years, rubber starts to age even when the tread still looks good."
         case .pastSixYears:
-            return "Some vehicle manufacturers say to replace tires six years after they were made, regardless of tread. Check your owner's manual."
+            return "Some carmakers say to replace tires 6 years after they were made, no matter how much tread is left."
         case .replace:
             if ageInMonths == nil {
-                return "A three-digit date code means this tire was made before 2000. If the sidewall shows four digits, scan it again."
+                return "The date on this tire has only 3 digits, which means it was made before 2000."
             }
-            return "Tire makers advise replacing tires no later than ten years after they were made, even with tread left."
+            return "Tire makers say to replace tires no later than 10 years after they were made, even if they look fine."
+        }
+    }
+
+    /// The one thing to do next.
+    var action: String {
+        switch status {
+        case .good:
+            return "Keep checking tread depth and tire pressure."
+        case .inspectAnnually:
+            return "Have a tire shop inspect it once a year."
+        case .pastSixYears:
+            return "Check your owner's manual and plan to replace it soon."
+        case .replace:
+            if ageInMonths == nil {
+                return "Replace this tire. If the code after DOT ends in 4 digits, scan it again."
+            }
+            return "Replace this tire. Aged rubber can fail even when the tread looks good."
         }
     }
 }

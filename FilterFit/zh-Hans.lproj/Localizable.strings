@@ -313,6 +313,12 @@
 "Type It In" = "手动输入";
 "Check Tire Age" = "检查胎龄";
 "Finding the code" = "如何找到代码";
-"Made" = "生产日期";
-"DOT Code" = "DOT 码";
-"Plant Code" = "工厂代码";
+"What this means" = "这意味着什么";
+"What to do" = "接下来怎么做";
+"What the code means" = "代码含义";
+"Code copied. Paste it into the search box on the recall page." = "代码已复制。请粘贴到召回页面的搜索框中。";
+"Copies your tire's code so you can paste it into the recall search." = "复制轮胎代码，方便粘贴到召回查询中。";
+"Age is only one part of tire safety. There is no federal age limit — follow your vehicle and tire makers' advice, and check tread and pressure too." = "胎龄只是轮胎安全的一部分。联邦没有胎龄上限——请遵循车辆和轮胎制造商的建议，并检查花纹深度和胎压。";
+"New" = "新胎";
+"5 yr" = "5 年";
+"10 yr" = "10 年";

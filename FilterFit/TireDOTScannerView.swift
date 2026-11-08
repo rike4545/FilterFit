@@ -178,7 +178,8 @@ struct TireDOTScannerView: View {
         let assessment = TireAgeAssessment(code: code)
         let tint = color(for: assessment.status)
 
-        return VStack(alignment: .leading, spacing: 14) {
+        return VStack(alignment: .leading, spacing: 16) {
+            // 1. The verdict, in one glance.
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: symbol(for: assessment.status))
                     .font(.dyslexic(.title2))
@@ -187,37 +188,52 @@ struct TireDOTScannerView: View {
                     .background(tint.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .accessibilityHidden(true)
 
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: 4) {
                     Text(assessment.title)
                         .font(.dyslexic(.headline))
                         .foregroundStyle(tint)
-                    Text(assessment.ageDescription)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(madeSummary(code))
                         .font(.dyslexic(.title3).weight(.bold))
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(assessment.ageDescription)
+                        .font(.dyslexic(.subheadline))
+                        .foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 0)
             }
             .accessibilityElement(children: .combine)
 
-            Text(assessment.guidance)
-                .font(.dyslexic(.subheadline))
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+            // 2. Where that age sits against the guidance.
+            TireAgeBar(ageInMonths: assessment.ageInMonths)
+
+            // 3. What it means and what to do.
+            explanationRow(title: "What this means", text: assessment.meaning, systemImage: "info.circle")
+            explanationRow(title: "What to do", text: assessment.action, systemImage: "hand.point.right")
+
+            // 4. The code itself, decoded in everyday terms.
+            DisclosureGroup {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(code.displayString)
+                        .font(.partNumber(.title3, weight: .semibold))
+                        .textSelection(.enabled)
+                        .padding(.top, 6)
+
+                    codePart(code.plantCode, meaning: "Factory that made the tire")
+                    if !code.manufacturerCode.isEmpty {
+                        codePart(code.manufacturerCode, meaning: "Tire size and maker's own code")
+                    }
+                    codePart(code.dateCode, meaning: dateMeaning(code))
+                }
+            } label: {
+                Text("What the code means")
+                    .font(.dyslexic(.subheadline).weight(.semibold))
+            }
+            .tint(.primary)
 
             Divider()
 
-            LabeledContent("Made") {
-                Text(madeDescription(code))
-                    .multilineTextAlignment(.trailing)
-            }
-
-            LabeledContent("DOT Code") {
-                Text(code.displayString)
-                    .font(.partNumber(weight: .semibold))
-                    .textSelection(.enabled)
-            }
-
-            LabeledContent("Plant Code", value: code.plantCode)
-
+            // 5. Recalls.
             Button {
                 UIPasteboard.general.string = code.compactTIN
                 didCopy = true
@@ -232,11 +248,12 @@ struct TireDOTScannerView: View {
             .buttonStyle(.borderedProminent)
             .tint(AppColors.mainBlue)
 
-            if didCopy {
-                Text("DOT code copied — paste it into the recall search.")
-                    .font(.dyslexic(.caption))
-                    .foregroundStyle(.secondary)
-            }
+            Text(didCopy
+                 ? LocalizedStringKey("Code copied. Paste it into the search box on the recall page.")
+                 : LocalizedStringKey("Copies your tire's code so you can paste it into the recall search."))
+                .font(.dyslexic(.caption))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
 
             Button {
                 openURL(ExternalLinks.nhtsaRecalls)
@@ -247,24 +264,66 @@ struct TireDOTScannerView: View {
             }
             .buttonStyle(.bordered)
 
-            Text("Age guidance only. There is no federal tire-age limit; follow your vehicle and tire manufacturers' recommendations.")
+            Text("Age is only one part of tire safety. There is no federal age limit — follow your vehicle and tire makers' advice, and check tread and pressure too.")
                 .font(.dyslexic(.caption2))
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(18)
         .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 
-    private func madeDescription(_ code: TireDOTCode) -> String {
-        guard let year = code.year,
-              let start = code.productionWeekStart,
-              let end = code.productionWeekEnd else {
-            return "Week \(code.week), before 2000"
+    private func explanationRow(title: LocalizedStringKey, text: String, systemImage: String) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: systemImage)
+                .font(.dyslexic(.body))
+                .foregroundStyle(.secondary)
+                .frame(width: 22)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.dyslexic(.subheadline).weight(.semibold))
+                Text(text)
+                    .font(.dyslexic(.subheadline))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func codePart(_ symbols: String, meaning: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Text(symbols)
+                .font(.partNumber(.subheadline, weight: .semibold))
+                .frame(minWidth: 72, alignment: .leading)
+            Text(meaning)
+                .font(.dyslexic(.subheadline))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private var utcDateStyle: Date.FormatStyle {
         var style = Date.FormatStyle(date: .abbreviated, time: .omitted)
         style.timeZone = TimeZone(identifier: "UTC")!
-        return "Week \(code.week), \(year)\n\(start.formatted(style)) – \(end.formatted(style))"
+        return style
+    }
+
+    /// "Made in June 2019" — the month that holds most of the production week.
+    private func madeSummary(_ code: TireDOTCode) -> String {
+        guard let start = code.productionWeekStart else { return "Made before 2000" }
+        var style = Date.FormatStyle().month(.wide).year()
+        style.timeZone = TimeZone(identifier: "UTC")!
+        return "Made in \(start.addingTimeInterval(3 * 86_400).formatted(style))"
+    }
+
+    private func dateMeaning(_ code: TireDOTCode) -> String {
+        guard let year = code.year, let start = code.productionWeekStart, let end = code.productionWeekEnd else {
+            return "Week \(code.week) of a year before 2000"
+        }
+        return "Week \(code.week) of \(year) (\(start.formatted(utcDateStyle)) – \(end.formatted(utcDateStyle)))"
     }
 
     private func color(for status: TireAgeAssessment.Status) -> Color {
@@ -451,6 +510,67 @@ struct TireDOTScannerView: View {
             result = nil
             errorText = "That doesn't look like a complete DOT code. It should end with four digits for the week and year, like 2419."
         }
+    }
+}
+
+// MARK: - Age bar
+
+/// A simple 0–12 year scale showing where the tire sits against the 5-, 6-
+/// and 10-year guidance marks.
+private struct TireAgeBar: View {
+    let ageInMonths: Int?
+
+    private let maxMonths = 144.0
+    private let segments: [(upTo: Double, color: Color)] = [
+        (60, AppColors.resultsGreen),
+        (72, AppColors.mainBlue),
+        (120, .orange),
+        (144, .red),
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            GeometryReader { proxy in
+                let width = proxy.size.width
+                ZStack(alignment: .leading) {
+                    HStack(spacing: 2) {
+                        ForEach(Array(segments.enumerated()), id: \.offset) { index, segment in
+                            let from = index == 0 ? 0 : segments[index - 1].upTo
+                            segment.color.opacity(0.85)
+                                .frame(width: max(0, (segment.upTo - from) / maxMonths * width - 2))
+                        }
+                    }
+                    .frame(height: 10)
+                    .clipShape(Capsule())
+
+                    Circle()
+                        .fill(Color(.systemBackground))
+                        .overlay(Circle().stroke(Color.primary, lineWidth: 3))
+                        .frame(width: 20, height: 20)
+                        .offset(x: markerFraction * width - 10)
+                }
+                .frame(height: 20)
+            }
+            .frame(height: 20)
+
+            GeometryReader { proxy in
+                let width = proxy.size.width
+                ZStack(alignment: .leading) {
+                    Text("New").offset(x: 0)
+                    Text("5 yr").offset(x: 60 / maxMonths * width - 12)
+                    Text("10 yr").offset(x: 120 / maxMonths * width - 16)
+                }
+                .font(.dyslexic(.caption2))
+                .foregroundStyle(.secondary)
+            }
+            .frame(height: 16)
+        }
+        .accessibilityHidden(true)
+    }
+
+    private var markerFraction: Double {
+        guard let ageInMonths else { return 1 }
+        return min(1, max(0, Double(ageInMonths) / maxMonths))
     }
 }
 
