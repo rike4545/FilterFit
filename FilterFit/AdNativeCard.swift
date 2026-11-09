@@ -8,9 +8,13 @@ import UIKit
 /// that name — this wraps one.
 ///
 /// Like `AdBannerView`, it occupies no space until an ad has actually loaded,
-/// so an unfilled slot leaves no gap in the list.
+/// so an unfilled slot leaves no gap in the list. If the native request goes
+/// unfilled, the slot falls back to a medium-rectangle banner so it still
+/// earns — an ad is worth more than an empty slot.
 struct AdNativeCard: View {
     let adUnitID: String
+    /// Banner unit tried when the native request comes back unfilled.
+    var fallbackBannerUnitID: String? = AdsManager.AdUnit.banner
 
     @State private var loader = NativeAdLoader()
 
@@ -25,16 +29,20 @@ struct AdNativeCard: View {
                         // that says what this is — reads as an unrelated label.
                         .accessibilityElement(children: .combine)
                         .accessibilityLabel("Advertisement")
+                } else if loader.didFail, let fallbackBannerUnitID {
+                    AdBannerView(adUnitID: fallbackBannerUnitID, style: .mediumRectangle)
                 }
             }
+            // `.task` is cancelled when the card leaves the screen (tab switch,
+            // lazy list scroll-off), so refresh only runs while it is visible.
             .task {
-                await loader.loadIfNeeded(adUnitID: adUnitID)
+                await loader.run(adUnitID: adUnitID)
             }
         }
     }
 }
 
-/// Holds one loaded native ad.
+/// Holds one loaded native ad and refreshes it while it is on screen.
 ///
 /// `NativeAd` has to outlive the request — the SDK reports clicks and
 /// impressions through it — so it is retained here rather than in the
@@ -43,12 +51,55 @@ struct AdNativeCard: View {
 @Observable
 final class NativeAdLoader: NSObject, @preconcurrency NativeAdLoaderDelegate {
     private(set) var nativeAd: NativeAd?
-    private var adLoader: AdLoader?
-    private var hasRequested = false
+    /// True when the latest request failed and no native ad is showing.
+    private(set) var didFail = false
 
-    func loadIfNeeded(adUnitID: String) async {
-        guard !hasRequested else { return }
-        hasRequested = true
+    private var adLoader: AdLoader?
+    private var isLoading = false
+    private var loadedAt: Date?
+
+    /// Loads an ad if none is showing (or the one showing is stale), then
+    /// swaps in a fresh one every `AdsManager.nativeRefreshInterval` until the
+    /// calling task is cancelled.
+    func run(adUnitID: String) async {
+        if nativeAd == nil && !didFail || isStale {
+            load(adUnitID: adUnitID)
+        }
+
+        while !Task.isCancelled {
+            try? await Task.sleep(for: .seconds(AdsManager.nativeRefreshInterval))
+            guard !Task.isCancelled else { return }
+            // Never refresh in the background, and leave a failed slot to its
+            // banner fallback rather than re-requesting native every cycle.
+            guard UIApplication.shared.applicationState == .active,
+                  nativeAd != nil,
+                  isStale else { continue }
+            load(adUnitID: adUnitID)
+        }
+    }
+
+    private var isStale: Bool {
+        guard let loadedAt else { return false }
+        return Date.now.timeIntervalSince(loadedAt) >= AdsManager.nativeRefreshInterval
+    }
+
+    private func load(adUnitID: String) {
+        guard !isLoading else { return }
+        isLoading = true
+
+        // Our "Ad" badge sits top-left, so pin AdChoices to the top-right
+        // explicitly; the default can vary by mediation adapter.
+        let viewOptions = NativeAdViewAdOptions()
+        viewOptions.preferredAdChoicesPosition = .topRightCorner
+
+        // Accept every creative shape; the layout sizes the media view to the
+        // creative's own aspect ratio, and restricting it shrinks demand.
+        let mediaOptions = NativeAdMediaAdLoaderOptions()
+        mediaOptions.mediaAspectRatio = .any
+
+        // Video natives pay more but must not blare in a parts-lookup app.
+        let videoOptions = VideoOptions()
+        videoOptions.shouldStartMuted = true
 
         // rootViewController is documented as optional for a native ad loader;
         // the SDK uses the ad view's own window when it needs to present.
@@ -56,7 +107,7 @@ final class NativeAdLoader: NSObject, @preconcurrency NativeAdLoaderDelegate {
             adUnitID: adUnitID,
             rootViewController: nil,
             adTypes: [.native],
-            options: nil
+            options: [viewOptions, mediaOptions, videoOptions]
         )
         loader.delegate = self
         adLoader = loader
@@ -64,15 +115,22 @@ final class NativeAdLoader: NSObject, @preconcurrency NativeAdLoaderDelegate {
     }
 
     func adLoader(_ adLoader: AdLoader, didReceive nativeAd: NativeAd) {
-        // Google Mobile Ads documents this delegate callback as main-actor
-        // isolated. The preconcurrency conformance bridges SDK versions whose
-        // imported protocol annotations do not express that isolation.
+        // Google Mobile Ads documents these delegate callbacks as main-thread.
+        // The preconcurrency conformance bridges SDK versions whose imported
+        // protocol annotations do not express that isolation.
         self.nativeAd = nativeAd
+        didFail = false
+        isLoading = false
+        loadedAt = .now
     }
 
-    nonisolated func adLoader(_ adLoader: AdLoader, didFailToReceiveAdWithError error: Error) {
-        // Leaving `nativeAd` nil collapses the card, which is the behaviour we
-        // want: no placeholder, no empty space in the list.
+    func adLoader(_ adLoader: AdLoader, didFailToReceiveAdWithError error: Error) {
+        isLoading = false
+        // A failed refresh keeps the ad already on screen. Only an empty slot
+        // switches to the banner fallback.
+        if nativeAd == nil {
+            didFail = true
+        }
         print("Native ad failed to load: \(error.localizedDescription)")
     }
 }
@@ -137,6 +195,13 @@ private struct NativeAdRepresentable: UIViewRepresentable {
         media.contentMode = .scaleAspectFill
         media.clipsToBounds = true
         media.layer.cornerRadius = 10
+        // AdMob requires the media view to be at least 120×120 pt or video
+        // creatives are not served to the slot. Width is always the card's
+        // full width; this floor covers very wide creatives on narrow cards.
+        NSLayoutConstraint.activate([
+            media.heightAnchor.constraint(greaterThanOrEqualToConstant: 120),
+            media.widthAnchor.constraint(greaterThanOrEqualToConstant: 120)
+        ])
 
         let body = UILabel()
         body.font = .preferredFont(forTextStyle: .subheadline)
@@ -225,6 +290,8 @@ private struct NativeAdRepresentable: UIViewRepresentable {
                 equalTo: media.widthAnchor,
                 multiplier: ratio > 0 ? 1 / ratio : 9.0 / 16.0
             )
+            // Just below required so the 120 pt floor wins on wide creatives.
+            constraint.priority = .required - 1
             constraint.isActive = true
             context.coordinator.mediaAspectConstraint = constraint
         }

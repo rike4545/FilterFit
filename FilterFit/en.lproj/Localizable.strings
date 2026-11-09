@@ -297,3 +297,8 @@
 "Search RockAuto for \"%@\"" = "Search RockAuto for \"%@\"";
 "Search Amazon for \"%@\"" = "Search Amazon for \"%@\"";
 "Cross-Reference" = "Cross-Reference";
+
+/* Ads & privacy */
+"Ads & Privacy" = "Ads & Privacy";
+"Ad Privacy Choices" = "Ad Privacy Choices";
+"Review or change how ads use your data." = "Review or change how ads use your data.";

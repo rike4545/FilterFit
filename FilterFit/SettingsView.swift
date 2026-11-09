@@ -182,6 +182,19 @@ struct SettingsView: View {
                     }
                 }
 
+                // Google's EU User Consent Policy requires a way back into the
+                // consent choices wherever the UMP SDK reports it is required.
+                if AdsManager.shared.privacyOptionsRequired {
+                    Section("Ads & Privacy") {
+                        Button {
+                            Task { await AdsManager.shared.presentPrivacyOptions() }
+                        } label: {
+                            Label("Ad Privacy Choices", systemImage: "hand.raised")
+                        }
+                        .accessibilityHint("Review or change how ads use your data.")
+                    }
+                }
+
                 Section("Confirmed Fitment") {
                     if model.fitmentFeedback.isEmpty {
                         Text("Confirmed and rejected parts appear here after you mark them in Results.")
