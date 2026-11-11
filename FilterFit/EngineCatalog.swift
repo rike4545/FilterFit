@@ -189,7 +189,11 @@ enum EngineCatalog {
             (2022...2031, ["2.7L Turbo I4", "5.3L V8", "6.2L V8", "3.0L Duramax Diesel I6"]),
         ],
         "ram|1500": [
-            (2011...2018, ["3.6L V6 (Pentastar)", "5.7L V8 HEMI", "3.0L EcoDiesel V6"]),
+            // The 3.6L Pentastar was first offered for 2013 and the 3.0L EcoDiesel for 2014.
+            // The 2011-2012 lineup is inferred from the 2009-2010 lineup; verify it.
+            (2011...2012, ["3.7L V6", "4.7L V8", "5.7L V8 HEMI"]),
+            (2013...2013, ["3.6L V6 (Pentastar)", "5.7L V8 HEMI"]),
+            (2014...2018, ["3.6L V6 (Pentastar)", "5.7L V8 HEMI", "3.0L EcoDiesel V6"]),
             (2019...2031, ["3.6L V6 (Pentastar)", "5.7L V8 HEMI", "3.0L EcoDiesel V6", "6.2L Supercharged V8 (TRX)"]),
         ],
         "hyundai|tucson": [

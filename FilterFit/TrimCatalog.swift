@@ -201,7 +201,10 @@ enum TrimCatalog {
             (2019...2031, ["Pro", "SLE", "Elevation", "SLT", "AT4", "Denali", "Denali Ultimate"]),
         ],
         "ram|1500": [
-            (2011...2018, ["Tradesman", "Express", "Big Horn", "Laramie", "Rebel", "Laramie Longhorn", "Limited"]),
+            // Approximate: the sources agree on most names, not on every trim.
+            (2011...2012, ["ST", "SLT", "Sport", "Big Horn", "Laramie", "Laramie Longhorn"]),
+            (2013...2017, ["Tradesman", "Express", "SLT", "Big Horn", "Sport", "Laramie", "Laramie Longhorn", "Limited"]),
+            (2018...2018, ["Tradesman", "Express", "SLT", "Big Horn", "Sport", "Laramie", "Laramie Longhorn", "Limited", "Rebel"]),
             (2019...2031, ["Tradesman", "Big Horn", "Laramie", "Rebel", "Limited Longhorn", "Limited", "TRX"]),
         ],
         "hyundai|tucson": [
