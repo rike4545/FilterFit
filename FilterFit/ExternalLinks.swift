@@ -60,6 +60,12 @@ enum ExternalLinks {
     static let motorcycleFilterCrossRef = URL(string: "https://motorcycleinfo.calsci.com/FilterXRef.html")!
     static let pqiaOilTesting = URL(string: "https://pqia.org/")!
 
+    // Third-party archives of factory service manuals. Neither site names its
+    // operator or the license behind the manuals, so these are reference links
+    // only, not endorsements of the sources.
+    static let charmManuals = URL(string: "https://charm.li/")!
+    static let lemonManuals = URL(string: "https://lemon-manuals.la/")!
+
     // MARK: Powersports (motorcycle / ATV / UTV)
     //
     // The automotive finders above do not carry powersports fitment, so a

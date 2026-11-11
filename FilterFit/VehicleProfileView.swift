@@ -30,6 +30,25 @@ struct VehicleProfileView: View {
                 }
             }
 
+            if model.isOilFilterApplicable(for: vehicle) {
+                Section {
+                    if let oil = OilSpecCatalog.spec(for: vehicle) {
+                        LabeledContent("Oil type", value: oil.viscosity)
+                        LabeledContent("Capacity", value: oil.capacityText)
+                    } else {
+                        Text("Oil type and capacity aren't in the app for this engine yet. Your owner's manual lists both.")
+                            .font(.dyslexic(.subheadline))
+                            .foregroundStyle(.secondary)
+                    }
+                } header: {
+                    Text("Engine oil")
+                } footer: {
+                    if let oil = OilSpecCatalog.spec(for: vehicle) {
+                        Text(oil.source)
+                    }
+                }
+            }
+
             Section("Mileage") {
                 TextField("Current mileage", value: $profile.currentMileage, format: .number)
                     .keyboardType(.numberPad)

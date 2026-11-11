@@ -226,8 +226,14 @@ struct SettingsView: View {
                     Link(destination: ExternalLinks.motorcycleFilterCrossRef) {
                         Label("Motorcycle Filter Cross-Reference", systemImage: "bicycle")
                     }
+                    Link(destination: ExternalLinks.charmManuals) {
+                        Label("Service Manual Archive (CHARM)", systemImage: "book.closed.fill")
+                    }
+                    Link(destination: ExternalLinks.lemonManuals) {
+                        Label("Service Manual Archive (LEMON)", systemImage: "book.closed.fill")
+                    }
 
-                    Text("Independent references for filter charts, air-filtration comparisons, motor-oil selection and quality, and motorcycle filters. Always confirm against your owner's manual.")
+                    Text("Independent references for filter charts, air-filtration comparisons, motor-oil selection and quality, motorcycle filters, and service manuals. Always confirm against your owner's manual.")
                         .font(.dyslexic(.caption))
                         .foregroundStyle(.secondary)
                 }
