@@ -51,7 +51,7 @@ private struct BannerRepresentable: UIViewRepresentable {
     }
 
     func makeUIView(context: Context) -> BannerView {
-        let banner = BannerView(adSize: currentOrientationAnchoredAdaptiveBanner(width: width))
+        let banner = BannerView(adSize: largeAnchoredAdaptiveBanner(width: width))
         banner.adUnitID = adUnitID
         banner.delegate = context.coordinator
         banner.load(Request())
@@ -59,7 +59,7 @@ private struct BannerRepresentable: UIViewRepresentable {
     }
 
     func updateUIView(_ banner: BannerView, context: Context) {
-        let size = currentOrientationAnchoredAdaptiveBanner(width: width)
+        let size = largeAnchoredAdaptiveBanner(width: width)
         // Only react when the available width actually changes (e.g. rotation).
         guard banner.adSize.size.width != size.size.width else { return }
 

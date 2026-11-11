@@ -41,7 +41,7 @@ struct AdNativeCard: View {
 /// representable, which SwiftUI may recreate on any state change.
 @MainActor
 @Observable
-final class NativeAdLoader: NSObject, @preconcurrency NativeAdLoaderDelegate {
+final class NativeAdLoader: NSObject, NativeAdLoaderDelegate {
     private(set) var nativeAd: NativeAd?
     private var adLoader: AdLoader?
     private var hasRequested = false
