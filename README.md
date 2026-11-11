@@ -81,4 +81,4 @@ When a number is not supported by a curated reference, FilterFit should say so a
 
 ## License
 
-No license has been specified in this repository yet. Unless and until a license is added, all rights are reserved and reuse is not automatically permitted.
+Licensed under the [Creative Commons Attribution 4.0 International License (CC BY 4.0)](LICENSE).
