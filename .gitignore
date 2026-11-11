@@ -9,3 +9,14 @@ xcuserdata/
 
 # Local service credentials
 FilterFit/GoogleService-Info.plist
+
+# Secrets and signing material: never commit
+.env
+*.p12
+*.p8
+*.mobileprovision
+*.jks
+*.keystore
+*.pem
+.env.*
+!.env.example
