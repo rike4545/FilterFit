@@ -78,6 +78,16 @@ struct MaintenanceView: View {
                         }
                     }
                 }
+
+                Section {
+                    NavigationLink {
+                        TireGuideView()
+                    } label: {
+                        Label("Tire Rotation & Replacement", systemImage: "arrow.triangle.2.circlepath")
+                    }
+                } footer: {
+                    Text("Rotation patterns and replacement rules by drivetrain. Confirm with your owner's manual.")
+                }
             }
             .navigationTitle("Service")
             .safeAreaInset(edge: .bottom, spacing: 0) {
