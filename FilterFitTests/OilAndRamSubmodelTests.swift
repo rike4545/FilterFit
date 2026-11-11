@@ -18,8 +18,20 @@ struct OilSpecCatalogTests {
         #expect(picker == decoded)
     }
 
+    @Test func theTwentyElevenRam1500FiguresComeFromItsManual() async throws {
+        let threeSeven = OilSpecCatalog.spec(make: "Ram", model: "1500", year: 2011, engine: "3.7L V6")
+        #expect(threeSeven?.viscosity == "5W-20")
+        #expect(threeSeven?.quarts == 5)
+
+        let fourSeven = OilSpecCatalog.spec(make: "Ram", model: "1500", year: 2011, engine: "4.7L V8")
+        #expect(fourSeven?.quarts == 6)
+
+        let fiveSeven = OilSpecCatalog.spec(make: "Ram", model: "1500", year: 2011, engine: "5.7L V8 HEMI")
+        #expect(fiveSeven?.quarts == 7)
+    }
+
     @Test func noFigureIsGuessedOutsideTheSourcedYearsAndEngines() async throws {
-        #expect(OilSpecCatalog.spec(make: "Ram", model: "1500", year: 2011, engine: "5.7L V8 HEMI") == nil)
+        #expect(OilSpecCatalog.spec(make: "Ram", model: "1500", year: 2010, engine: "5.7L V8 HEMI") == nil)
         #expect(OilSpecCatalog.spec(make: "Ram", model: "1500", year: 2016, engine: "3.0L EcoDiesel V6") == nil)
         #expect(OilSpecCatalog.spec(make: "Ram", model: "1500", year: 2019, engine: "5.7L V8 HEMI") == nil)
         #expect(OilSpecCatalog.spec(make: "Ram", model: "1500", year: 2016, engine: "Unspecified") == nil)

@@ -52,11 +52,25 @@ enum OilSpecCatalog {
         let spec: OilSpec
     }
 
-    /// Figures from the 2016 Ram 1500 owner's manual ("Engine Oil With Filter").
-    /// Other model years are listed only where third-party guides agree with the
-    /// manual, and each row's source says which.
+    /// Figures from the 2011 and 2016 Ram 1500 owner's manuals ("Engine Oil With Filter").
+    /// Each row's source says which manual it came from. Years outside a row are
+    /// not listed, rather than guessed.
     private static let table: [String: [Row]] = [
         "ram|1500": [
+            Row(
+                displacement: "3.7", years: 2011...2011,
+                spec: OilSpec(
+                    viscosity: "5W-20", quarts: 5, liters: 4.7,
+                    source: "Source: 2011 Ram 1500 owner's manual, 3.7L engine. Confirm for your model year."
+                )
+            ),
+            Row(
+                displacement: "4.7", years: 2011...2011,
+                spec: OilSpec(
+                    viscosity: "5W-20", quarts: 6, liters: 5.7,
+                    source: "Source: 2011 Ram 1500 owner's manual, 4.7L engine. Confirm for your model year."
+                )
+            ),
             Row(
                 displacement: "3.6", years: 2013...2018,
                 spec: OilSpec(
@@ -65,10 +79,10 @@ enum OilSpecCatalog {
                 )
             ),
             Row(
-                displacement: "5.7", years: 2012...2018,
+                displacement: "5.7", years: 2011...2018,
                 spec: OilSpec(
                     viscosity: "5W-20", quarts: 7, liters: 6.6,
-                    source: "Source: 2016 Ram 1500 owner's manual, 5.7L engine. Confirm for your model year."
+                    source: "Source: 2011 and 2016 Ram 1500 owner's manuals, 5.7L engine. Confirm for your model year."
                 )
             ),
         ],
