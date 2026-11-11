@@ -23,6 +23,12 @@ struct ResultsView: View {
                     header
                     disclaimerCard
 
+                    // Tires have no part number to look up, so the rotation and
+                    // replacement rules are the most useful thing on this screen.
+                    if category == .tires {
+                        TireGuidanceCard()
+                    }
+
                     ForEach(displayedRecommendations) { recommendation in
                         VStack(alignment: .leading, spacing: 10) {
                             HStack(alignment: .firstTextBaseline) {
