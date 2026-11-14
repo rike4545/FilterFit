@@ -83,6 +83,7 @@ struct ResultsView: View {
                                 } label: {
                                     HStack(spacing: 10) {
                                         Image(systemName: "cart.fill")
+                                            .accessibilityHidden(true)
                                         VStack(alignment: .leading, spacing: 1) {
                                             Text(buyButtonTitle(for: recommendation))
                                                 .font(.dyslexic(.subheadline).bold())
@@ -93,6 +94,7 @@ struct ResultsView: View {
                                         Spacer()
                                         Image(systemName: "arrow.up.right")
                                             .font(.dyslexic(.caption).bold())
+                                            .accessibilityHidden(true)
                                     }
                                     .foregroundStyle(AppColors.foreground(on: AppColors.mainBlue))
                                     .padding(.horizontal, 14)
@@ -289,6 +291,7 @@ struct ResultsView: View {
                     .foregroundStyle(AppColors.mainBlue)
                 Image(systemName: "arrow.up.right")
                     .font(.dyslexic(.caption2).bold())
+                    .accessibilityHidden(true)
                     .foregroundStyle(AppColors.mainBlue)
             }
         }
@@ -372,7 +375,9 @@ struct ResultsView: View {
         }()
         Label(confidence.label, systemImage: confidence.systemImage)
             .font(.dyslexic(.caption2).weight(.bold))
-            .foregroundStyle(.white)
+            // Derived from the fill. White measured 2.2:1 on the orange
+            // "verify" badge and 3.4:1 on the green "exact" one.
+            .foregroundStyle(AppColors.foreground(on: tint))
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
             .background(tint)
@@ -380,7 +385,7 @@ struct ResultsView: View {
     }
 
     private var header: some View {
-        VStack(spacing: 6) {
+        VStack(alignment: .leading, spacing: 6) {
             Text(category.title)
                 .font(.dyslexic(.title).bold())
                 .foregroundStyle(.white)
@@ -406,7 +411,9 @@ struct ResultsView: View {
     private var disclaimerCard: some View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: "exclamationmark.triangle.fill")
-                .foregroundStyle(.yellow)
+                // System yellow is about 1.5:1 on this white card. This dark amber is about 3.8:1.
+                .foregroundStyle(Color(red: 0.72, green: 0.45, blue: 0.0))
+                .accessibilityHidden(true)
                 .font(.dyslexic(.headline))
             Text("Automatic wizard selections are estimates from web lookup signals. Always confirm exact fitment with the official manufacturer/merchant before purchase or installation.")
                 .font(.dyslexic(.caption))

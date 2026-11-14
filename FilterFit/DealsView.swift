@@ -21,7 +21,9 @@ struct DealsView: View {
                         Text(category.title).tag(category as FilterCategory?)
                     }
                 }
-                .pickerStyle(.segmented)
+                // Eight options, several with long titles. Segments truncate them, so the
+                // menu style keeps every category readable.
+                .pickerStyle(.menu)
                 .accessibilityHint("Filters the deals list by part category.")
 
                 Text("Amazon affiliate links stay first. Other saved deals follow.")
@@ -65,6 +67,9 @@ struct DealsView: View {
                 .font(.partNumber(.subheadline, weight: .semibold))
                 .foregroundStyle(AppColors.textPrimary)
                 .textSelection(.enabled)
+                // Labelled on the code itself. Combining the whole row would fold
+                // the Copy button into one element, out of VoiceOver's reach.
+                .accessibilityLabel("Promo code \(code.map(String.init).joined(separator: " "))")
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
                 .background(tint.opacity(0.14))
@@ -89,8 +94,6 @@ struct DealsView: View {
 
             Spacer(minLength: 0)
         }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("Promo code \(code.map(String.init).joined(separator: " "))")
     }
 
     private func copyToClipboard(_ code: String) {

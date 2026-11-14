@@ -11,6 +11,7 @@ struct SettingsView: View {
     @State private var showLanguageRestartHint = false
     @State private var versionTapCount = 0
     @State private var showOwnerMode = false
+    @State private var confirmingDataClear = false
 
     var body: some View {
         NavigationStack {
@@ -176,9 +177,9 @@ struct SettingsView: View {
                     }
 
                     Button(role: .destructive) {
-                        model.clearUserData()
+                        confirmingDataClear = true
                     } label: {
-                        Label("Clear Saved Garage Data", systemImage: "trash")
+                        Label("Clear Saved Data", systemImage: "trash")
                     }
                 }
 
@@ -265,6 +266,18 @@ struct SettingsView: View {
             .navigationTitle("Settings")
             .sheet(isPresented: $showOwnerMode) {
                 RightToRepairEasterEggView()
+            }
+            .confirmationDialog(
+                "Clear saved data?",
+                isPresented: $confirmingDataClear,
+                titleVisibility: .visible
+            ) {
+                Button("Clear Saved Data", role: .destructive) {
+                    model.clearUserData()
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("This removes brand and retailer preferences, saved parts and deals, confirmed and rejected fitment, and your service log. Garage vehicles and recent lookups are kept. This can't be undone.")
             }
         }
     }
