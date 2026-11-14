@@ -2,18 +2,29 @@
 
 **Find the right filter and maintenance part for your vehicle.**
 
-FilterFit is an iOS vehicle-fitment utility for looking up automotive and powersports filters, comparing part-number cross-references, scanning parts, and keeping maintenance information together. The project is built with SwiftUI and targets modern iOS, with adaptive layouts for iPhone and iPad.
+FilterFit is an iOS app for looking up automotive and powersports filters and maintenance parts by vehicle. It compares part-number cross-references, scans parts with the camera, decodes VINs, and keeps your garage, service records and deals in one place. It is built with SwiftUI for iPhone and iPad.
+
+## Screens
+
+| Tab | What it's for |
+| --- | --- |
+| **Lookup** | Choose a vehicle and browse filters by category. Scan a part, decode a VIN, cross-reference a part, or open deals. |
+| **Garage** | Save vehicles and jump straight to their parts. |
+| **Service** | Oil-change status and due dates for every vehicle, service logging, and tire rotation and replacement guidance. |
+| **Recents** | Revisit past lookups. |
+| **Settings** | Appearance, accessibility options, language, brand and retailer preferences, saved parts, and data export. |
 
 ## Features
 
-- **Vehicle-aware lookups** for oil, engine-air, cabin-air, fuel and transmission filters.
-- **Wiper and tire tools** with category-specific sizing and retailer lookup flows.
-- **OEM and aftermarket cross-references** where the project has a curated match; unknown matches are sent to the manufacturer's finder rather than guessed.
-- **Part scanning** and VIN-related vehicle lookup workflows.
-- **Garage and maintenance tracking**, including saved vehicles and reminders.
-- **Brand and retailer links** to verify fitment and continue shopping.
-- **Accessibility** including Dynamic Type, VoiceOver-friendly presentation, and an optional dyslexia-friendly font.
-- **Responsive UI** designed for iPhone and iPad.
+- **Vehicle-aware lookups** for oil, engine-air, cabin-air, fuel, transmission, wiper-blade and tire categories.
+- **Tire guidance by drivetrain** for front-wheel, rear-wheel and all-wheel drive. It asks for your drivetrain and how many tires you are replacing, then gives rotation and replacement advice.
+- **Engine oil specs** (viscosity and capacity) where the catalog has a figure from the owner's manual. Currently this is Ram 1500 only; other vehicles are directed to their manual.
+- **OEM and aftermarket cross-references** where the project has a curated match. Unknown matches go to the manufacturer's finder instead of being guessed.
+- **Part scanning** and **VIN decoding**.
+- **Garage, service and reminders**: saved vehicles, oil-change tracking, and per-vehicle service reminders.
+- **Brand and retailer links**, some of them affiliate links, to verify fitment and keep shopping.
+- **Accessibility**: Dynamic Type, VoiceOver labels, an optional dyslexia-friendly font, higher contrast, larger tap targets, and system, light and dark display modes.
+- **Adaptive layouts** for iPhone and iPad.
 
 ## Filter brands
 
@@ -47,24 +58,30 @@ K&N is supported for oil-filter and engine-air-filter lookups, and cabin-air-fil
 
 K&N offers oil, engine-air and cabin-air filters, but availability varies by vehicle. A brand appearing in FilterFit does not mean that K&N makes a filter for every vehicle or category.
 
+## Requirements
+
+- Xcode 26 or later, with the iOS 26 SDK.
+- iOS 26 or later on a simulator or device. This is the app's deployment target.
+- Swift 6.
+
 ## Project structure
 
 - `FilterFit/` — SwiftUI app, vehicle/catalog data, fitment and cross-reference logic, views, and integrations.
 - `FilterFitTests/` — unit tests.
 - `FilterFitUITests/` — UI tests.
-- `docs/` — project notes and implementation/readiness documentation.
+- `docs/` — project notes, including the iPhone Duo readiness checklist.
 
 Important catalog and fitment code includes `AppModel.swift`, `FilterInterchange.swift`, `CrossReferenceCatalog.swift`, and the individual brand catalogs. Treat curated data and source notes as part of the fitment contract: do not add a part number merely because its format looks plausible.
 
 ## Build
 
-1. Install a current version of Xcode compatible with the project's deployment target.
+1. Install a current version of Xcode that meets the requirements above.
 2. Clone this repository and open `FilterFit/FilterFit.xcodeproj`.
-3. Allow Swift Package Manager to resolve the project's dependencies.
+3. Allow Swift Package Manager to resolve the project's dependencies, including Google Mobile Ads, Firebase and the ad-mediation adapters.
 4. Select the `FilterFit` scheme and an iOS simulator or connected device.
-5. Build with **Product → Build** (`⌘B`).
+5. Build with **Product → Build** (`⌘B`). Run the tests with **Product → Test** (`⌘U`).
 
-Some integrations, including advertising and Firebase-related features, may require the project's configured SDK setup. Do not commit API keys, signing credentials, provisioning profiles, or other secrets.
+Some integrations, including advertising and Firebase-related features, may require the project's configured SDK setup. The Firebase config file, `FilterFit/GoogleService-Info.plist`, is ignored by git and is not included. Do not commit API keys, signing credentials, provisioning profiles, or other secrets.
 
 ## Fitment and data disclaimer
 
