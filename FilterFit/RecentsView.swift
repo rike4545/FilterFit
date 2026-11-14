@@ -93,7 +93,7 @@ struct RecentsView: View {
             } label: {
                 Label("Edit", systemImage: "pencil")
             }
-            .tint(.blue)
+            .tint(AppColors.mainBlue)
         }
         .contextMenu {
             Button {

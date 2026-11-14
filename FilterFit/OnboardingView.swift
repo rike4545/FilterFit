@@ -100,7 +100,9 @@ struct OnboardingView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(.white)
-                .foregroundStyle(AppColors.mainBlue)
+                // panelBlue, not mainBlue: in Dark mode mainBlue on this white button
+                // measures about 3.2:1. panelBlue clears 10:1 in both modes.
+                .foregroundStyle(AppColors.panelBlue)
             }
             .padding(.horizontal, 24)
             .padding(.top, 48)

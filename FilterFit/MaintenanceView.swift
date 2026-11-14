@@ -168,7 +168,7 @@ struct MaintenanceView: View {
 
                 Text(LocalizedStringKey(plan.urgencyLabel))
                     .font(.dyslexic(.caption2).weight(.bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(AppColors.foreground(on: plan.urgencyColor))
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
                     .background(plan.urgencyColor)
