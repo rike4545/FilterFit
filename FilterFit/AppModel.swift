@@ -1502,7 +1502,9 @@ final class AppModel {
 
             for vehicleType in vehicleTypes {
                 let encodedType = vehicleType.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? vehicleType
-                let url = URL(string: "https://vpic.nhtsa.dot.gov/api/vehicles/GetMakesForVehicleType/\(encodedType)?format=json")!
+                guard let url = URL(string: "https://vpic.nhtsa.dot.gov/api/vehicles/GetMakesForVehicleType/\(encodedType)?format=json") else {
+                    throw URLError(.badURL)
+                }
                 let response: NHTSAMakeResponse = try await fetchJSON(url: url)
                 for make in response.Results {
                     if let name = make.value, !name.isEmpty {
@@ -1550,7 +1552,9 @@ final class AppModel {
 
             for vehicleType in vehicleTypes {
                 let encodedType = vehicleType.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? vehicleType
-                let url = URL(string: "https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMakeYear/make/\(encodedMake)/modelyear/\(year)/vehicletype/\(encodedType)?format=json")!
+                guard let url = URL(string: "https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMakeYear/make/\(encodedMake)/modelyear/\(year)/vehicletype/\(encodedType)?format=json") else {
+                    throw URLError(.badURL)
+                }
                 let response: NHTSAModelResponse = try await fetchJSON(url: url)
                 for model in response.Results {
                     if !model.Model_Name.isEmpty {
@@ -1601,13 +1605,22 @@ final class AppModel {
         let modelHint = remainder.dropFirst().joined(separator: " ").lowercased()
         let make = makeToken.lowercased()
 
+        // Escape the make so a typed value cannot add path segments, a query
+        // or a fragment to the request.
+        let makeSegment = CharacterSet.urlPathAllowed.subtracting(CharacterSet(charactersIn: "/?#"))
+        let encodedMake = make.addingPercentEncoding(withAllowedCharacters: makeSegment) ?? make
+
         let modelNames: [String]
         if let year = parsedYear {
-            let url = URL(string: "https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMakeYear/make/\(make)/modelyear/\(year)?format=json")!
+            guard let url = URL(string: "https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMakeYear/make/\(encodedMake)/modelyear/\(year)?format=json") else {
+                throw URLError(.badURL)
+            }
             let response: NHTSAModelResponse = try await fetchJSON(url: url)
             modelNames = response.Results.map(\.Model_Name)
         } else {
-            let url = URL(string: "https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/\(make)?format=json")!
+            guard let url = URL(string: "https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/\(encodedMake)?format=json") else {
+                throw URLError(.badURL)
+            }
             let response: NHTSAModelResponse = try await fetchJSON(url: url)
             modelNames = response.Results.map(\.Model_Name)
         }
@@ -1735,9 +1748,10 @@ final class AppModel {
     }
 
     private func normalizeVIN(_ vin: String) -> String {
-        vin.uppercased()
-            .replacingOccurrences(of: " ", with: "")
-            .replacingOccurrences(of: "-", with: "")
+        // The VIN becomes part of a request path, so keep ASCII letters and
+        // digits only. Spaces, hyphens and anything that could alter the URL
+        // are dropped.
+        vin.uppercased().filter { $0.isASCII && ($0.isLetter || $0.isNumber) }
     }
 
     private func decodeVINDemoPrefix(_ vin: String) -> VehicleSpec? {
