@@ -33,6 +33,21 @@
 			</array>
 		</dict>
 
+		<!-- Garage weather: approximate location (requested at 3 km accuracy),
+		     sent to the forecast API. Not linked to the user, not used for tracking. -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeCoarseLocation</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+
 		<!-- Free-text note the user can attach to a "Report an Issue" report,
 		     sent with the filter_issue_reported event so catalog errors can be
 		     corrected. -->
