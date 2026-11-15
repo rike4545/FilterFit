@@ -14,7 +14,7 @@ struct DealsView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
+            LazyVStack(alignment: .leading, spacing: 14) {
                 Picker("Category", selection: $selectedCategory) {
                     Text("All").tag(nil as FilterCategory?)
                     ForEach(FilterCategory.allCases) { category in
