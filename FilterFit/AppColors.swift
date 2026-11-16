@@ -34,7 +34,7 @@ enum AppColors {
         dark: (0.08, 0.14, 0.26)
     )
     static let resultsGreen = adaptive(
-        light: (0.12, 0.62, 0.35),
+        light: (0.09, 0.50, 0.28),
         dark: (0.10, 0.40, 0.25)
     )
 

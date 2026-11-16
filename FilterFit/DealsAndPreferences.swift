@@ -374,8 +374,7 @@ extension AppModel {
             "make": vehicle.make,
             "model": vehicle.model,
             "year": vehicle.year,
-            "engine": vehicle.engine,
-            "note": String((trimmedNote ?? "").prefix(90))
+            "engine": vehicle.engine
         ])
     }
 

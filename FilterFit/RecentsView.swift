@@ -32,9 +32,7 @@ struct RecentsView: View {
                             .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
                             .listRowSeparator(.hidden)
                             .listRowBackground(Color.clear)
-                    } header: {
-                        Text("Sponsored")
-                    }
+                    } // No header: the card has its own "Ad" badge, and a header would show alone whenever no ad has loaded.
 
                     if model.recentLookups.count > Self.lookupsBeforeAd {
                         Section("More Recent Lookups") {
@@ -48,6 +46,7 @@ struct RecentsView: View {
                     }
                 }
             }
+            .trackScreen("Recents")
             .navigationTitle("Recents")
             .toolbar {
                 if !model.recentLookups.isEmpty {

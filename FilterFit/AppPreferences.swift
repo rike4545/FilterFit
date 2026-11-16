@@ -164,6 +164,15 @@ extension AppColors {
     static let shadow = adaptiveOverlay(light: (.black, 0.25), dark: (.black, 0.55))
     static let successGreen = adaptive(light: (0.12, 0.62, 0.35), dark: (0.30, 0.78, 0.50))
     static let warningOrange = adaptive(light: (0.90, 0.49, 0.13), dark: (1.00, 0.63, 0.29))
+
+    /// Text-safe shades of the accents above. The fills are too light to read as
+    /// text on white (teal 3.1:1, orange 2.9:1, green 3.4:1), so text uses these.
+    /// In light mode each is at least 4.5:1 on white and on the grouped background.
+    /// Dark mode uses the same lifted shades as the fills.
+    static let successText = adaptive(light: (0.08, 0.46, 0.26), dark: (0.30, 0.78, 0.50))
+    static let warningText = adaptive(light: (0.62, 0.32, 0.00), dark: (1.00, 0.63, 0.29))
+    static let tealText = adaptive(light: (0.03, 0.48, 0.48), dark: (0.26, 0.80, 0.80))
+    static let amberText = adaptive(light: (0.55, 0.36, 0.00), dark: (1.00, 0.76, 0.33))
     static let blueSurface = adaptive(light: (0.91, 0.94, 0.99), dark: (0.11, 0.15, 0.24))
     /// The card fill. In light mode a near-white panel lifts off the grey page;
     /// in dark mode it has to be *lighter* than the page to read as raised,

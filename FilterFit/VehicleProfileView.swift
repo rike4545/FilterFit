@@ -269,6 +269,7 @@ struct VehicleProfileView: View {
         let plan = model.servicePlan(for: vehicle)
         Task {
             guard await NotificationManager.requestAuthorization() else { return }
+            AppEvents.reminderScheduled()
             NotificationManager.scheduleServiceReminder(
                 vehicleID: vehicle.id,
                 title: "Service due soon",

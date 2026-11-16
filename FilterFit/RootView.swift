@@ -77,5 +77,11 @@ struct RootView: View {
                 AdsManager.shared.configureIfNeeded()
             }
         }
+        .sheet(isPresented: Binding(
+            get: { AdsManager.shared.shouldOfferRemoval },
+            set: { AdsManager.shared.shouldOfferRemoval = $0 }
+        )) {
+            AdRemovalPromptView()
+        }
     }
 }

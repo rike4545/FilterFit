@@ -69,6 +69,15 @@ extension ServicePlanSnapshot {
         default: return AppColors.successGreen
         }
     }
+
+    /// The same status as `urgencyColor`, in shades that read as text on white.
+    var urgencyTextColor: Color {
+        switch urgencyLabel {
+        case "Due now": return AppColors.warningText
+        case "Due soon": return AppColors.amberText
+        default: return AppColors.successText
+        }
+    }
 }
 
 extension View {

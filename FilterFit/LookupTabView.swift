@@ -40,6 +40,7 @@ struct LookupTabView: View {
                 .filterFitReadableWidth(960)
             }
             .background(Color(.systemGroupedBackground))
+            .trackScreen("Lookup")
             .navigationTitle("FilterFit")
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
@@ -373,7 +374,7 @@ struct LookupTabView: View {
 
                         Text(LocalizedStringKey(plan.urgencyLabel))
                             .font(.dyslexic(.caption2).weight(.bold))
-                            .foregroundStyle(plan.urgencyColor)
+                            .foregroundStyle(plan.urgencyTextColor)
                     }
 
                     Text(plan.milesRemaining == 0

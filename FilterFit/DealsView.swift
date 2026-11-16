@@ -14,7 +14,7 @@ struct DealsView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
+            LazyVStack(alignment: .leading, spacing: 14) {
                 Picker("Category", selection: $selectedCategory) {
                     Text("All").tag(nil as FilterCategory?)
                     ForEach(FilterCategory.allCases) { category in
@@ -49,6 +49,7 @@ struct DealsView: View {
             .padding(16)
         }
         .background(AppColors.pageBackground.ignoresSafeArea())
+        .trackScreen("Deals")
         .navigationTitle("Deals")
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -145,6 +146,7 @@ struct DealsView: View {
 
             HStack(spacing: 8) {
                 Button {
+                    AppEvents.offerTapped(source: "deals", merchant: deal.merchant)
                     openURL(deal.url)
                 } label: {
                     Label(deal.isAmazonFirst ? "Open Amazon" : "Open Deal", systemImage: "arrow.up.right.square.fill")

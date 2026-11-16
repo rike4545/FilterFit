@@ -79,6 +79,7 @@ struct ResultsView: View {
                             // fastest route to purchase is unmistakable.
                             if let primaryBuy = primaryBuyOffer(for: recommendation) {
                                 Button {
+                                    AppEvents.offerTapped(source: "results_primary", merchant: primaryBuy.merchant)
                                     openURL(primaryBuy.url)
                                 } label: {
                                     HStack(spacing: 10) {
@@ -118,6 +119,7 @@ struct ResultsView: View {
                                     HStack(spacing: 10) {
                                         ForEach(otherOffers) { merchant in
                                             Button {
+                                                AppEvents.offerTapped(source: "results_other", merchant: merchant.merchant)
                                                 openURL(merchant.url)
                                             } label: {
                                                 VStack(alignment: .leading, spacing: 2) {
@@ -156,6 +158,7 @@ struct ResultsView: View {
                 .filterFitReadableWidth(960)
             }
         }
+        .trackScreen("Results")
         .navigationTitle("Results")
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -392,16 +395,16 @@ struct ResultsView: View {
 
             Text(vehicle.displayName)
                 .font(.dyslexic(.headline))
-                .foregroundStyle(.white.opacity(0.92))
+                .foregroundStyle(.white)
 
             Text(vehicle.detailLine)
                 .font(.dyslexic(.subheadline))
-                .foregroundStyle(.white.opacity(0.82))
+                .foregroundStyle(.white)
 
             if !coverageSummary.isEmpty {
                 Text(coverageSummary)
                     .font(.dyslexic(.caption))
-                    .foregroundStyle(.white.opacity(0.8))
+                    .foregroundStyle(.white)
                     .padding(.top, 2)
             }
         }

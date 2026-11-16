@@ -53,7 +53,7 @@ struct OnboardingView: View {
 
                     Text("Find exact filter matches in seconds")
                         .font(.dyslexic(.subheadline))
-                        .foregroundStyle(AppColors.mutedWhite)
+                        .foregroundStyle(.white.opacity(0.92))
                 }
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(.isHeader)
@@ -75,7 +75,7 @@ struct OnboardingView: View {
                                     .foregroundStyle(.white)
                                 Text(item.detail)
                                     .font(.dyslexic(.subheadline))
-                                    .foregroundStyle(AppColors.mutedWhite)
+                                    .foregroundStyle(.white.opacity(0.92))
                                     .fixedSize(horizontal: false, vertical: true)
                             }
 

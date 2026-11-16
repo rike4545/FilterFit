@@ -104,7 +104,7 @@ struct SettingsView: View {
                     if showLanguageRestartHint {
                         Text("Relaunch FilterFit to fully apply the new language.")
                             .font(.dyslexic(.caption).weight(.semibold))
-                            .foregroundStyle(AppColors.warningOrange)
+                            .foregroundStyle(AppColors.warningText)
                     }
                 }
 
@@ -158,7 +158,7 @@ struct SettingsView: View {
                             VStack(alignment: .leading, spacing: 4) {
                                 Label(part.category.title, systemImage: part.category.systemImage)
                                     .font(.dyslexic(.caption).weight(.semibold))
-                                    .foregroundStyle(AppColors.teal)
+                                    .foregroundStyle(AppColors.tealText)
 
                                 Text("\(part.brand) \(part.partNumber ?? String.localized("part.number.pending", defaultValue: "part number pending"))")
                                     .font(.dyslexic(.subheadline).weight(.semibold))
@@ -167,6 +167,33 @@ struct SettingsView: View {
                                     .font(.dyslexic(.caption))
                                     .foregroundStyle(.secondary)
                             }
+                        }
+                    }
+                }
+
+                Section("Ads & Privacy") {
+                    if AdRemovalStore.shared.isAdFree {
+                        Label("Ads are removed", systemImage: "checkmark.seal")
+                            .foregroundStyle(.secondary)
+                    } else if let product = AdRemovalStore.shared.product {
+                        Button {
+                            Task { _ = await AdRemovalStore.shared.purchase() }
+                        } label: {
+                            Label("Remove Ads · \(product.displayPrice)", systemImage: "nosign")
+                        }
+                    }
+
+                    Button {
+                        Task { await AdRemovalStore.shared.restore() }
+                    } label: {
+                        Label("Restore Purchases", systemImage: "arrow.clockwise")
+                    }
+
+                    if AdsManager.shared.privacyOptionsRequired {
+                        Button {
+                            Task { await AdsManager.shared.presentPrivacyOptions() }
+                        } label: {
+                            Label("Ad Privacy Options", systemImage: "hand.raised")
                         }
                     }
                 }
@@ -192,7 +219,7 @@ struct SettingsView: View {
                             VStack(alignment: .leading, spacing: 4) {
                                 Label(record.verdict.label, systemImage: record.verdict.systemImage)
                                     .font(.dyslexic(.subheadline).weight(.semibold))
-                                    .foregroundStyle(record.verdict == .confirmed ? AppColors.successGreen : AppColors.warningOrange)
+                                    .foregroundStyle(record.verdict == .confirmed ? AppColors.successText : AppColors.warningText)
 
                                 Text("\(record.brand) \(record.partNumber ?? String.localized("part.number.pending", defaultValue: "part number pending"))")
                                     .font(.dyslexic(.subheadline))
@@ -263,6 +290,7 @@ struct SettingsView: View {
                     LabeledContent("App", value: "FilterFit")
                 }
             }
+            .trackScreen("Settings")
             .navigationTitle("Settings")
             .sheet(isPresented: $showOwnerMode) {
                 RightToRepairEasterEggView()
