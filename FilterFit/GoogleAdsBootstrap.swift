@@ -7,7 +7,8 @@ import UserMessagingPlatform
 /// Central point for Google Mobile Ads: gathers user consent through the
 /// User Messaging Platform (GDPR / privacy messages configured in AdMob),
 /// asks for App Tracking Transparency permission, then starts the SDK. Ads are
-/// only requested once consent allows it.
+/// only requested once consent allows it, and never for someone who bought
+/// the one-time ad removal.
 @MainActor
 @Observable
 final class AdsManager {
@@ -34,8 +35,23 @@ final class AdsManager {
         }
     }
 
-    /// True once the consent flow has finished and the SDK is started.
-    private(set) var canRequestAds = false
+    /// True once the consent flow allows ads and the SDK has started.
+    private(set) var consentAllowsAds = false
+
+    /// Whether ad views draw. False for anyone who bought the ad removal, even
+    /// when consent allows ads.
+    var canRequestAds: Bool {
+        consentAllowsAds && !AdRemovalStore.shared.isAdFree
+    }
+
+    /// True when UMP says a privacy-options entry point is required, such as in
+    /// the EEA and UK. Settings shows its button only then.
+    private(set) var privacyOptionsRequired = false
+
+    /// Set when the one-time remove-ads prompt should appear.
+    var shouldOfferRemoval = false
+
+    private static let offeredKey = "adRemovalPromptShown_v1"
     private var isConfiguring = false
 
     private init() {}
@@ -44,16 +60,25 @@ final class AdsManager {
     /// then the ATT prompt, then starts the Mobile Ads SDK. Safe to call
     /// repeatedly.
     func configureIfNeeded() {
-        guard !canRequestAds, !isConfiguring else { return }
+        guard !consentAllowsAds, !isConfiguring else { return }
         isConfiguring = true
 
         Task {
+            // Someone who bought the ad removal never sees the consent form or
+            // the tracking prompt.
+            await AdRemovalStore.shared.load()
+            guard !AdRemovalStore.shared.isAdFree else {
+                isConfiguring = false
+                return
+            }
+
             do {
                 try await ConsentInformation.shared.requestConsentInfoUpdate(with: RequestParameters())
                 try await ConsentForm.loadAndPresentIfRequired(from: nil)
             } catch {
                 print("Ads consent flow error: \(error.localizedDescription)")
             }
+            privacyOptionsRequired = ConsentInformation.shared.privacyOptionsRequirementStatus == .required
 
             // ATT runs after the UMP form so the two permission prompts never
             // stack, and before the SDK starts so it picks up the IDFA on the
@@ -62,9 +87,41 @@ final class AdsManager {
 
             if ConsentInformation.shared.canRequestAds {
                 _ = await MobileAds.shared.start()
-                canRequestAds = true
+                consentAllowsAds = true
             }
+
+            offerRemovalIfNeeded()
             isConfiguring = false
+        }
+    }
+
+    /// Opens UMP's privacy options so the user can change their consent choice.
+    /// Only called from the Settings button, which is the entry point UMP expects.
+    func presentPrivacyOptions() async {
+        do {
+            try await ConsentForm.presentPrivacyOptionsForm(from: nil)
+        } catch {
+            print("Privacy options error: \(error.localizedDescription)")
+        }
+        privacyOptionsRequired = ConsentInformation.shared.privacyOptionsRequirementStatus == .required
+    }
+
+    /// Offers the one-time remove-ads prompt when tracking was turned off while
+    /// ads are still running, so the ads being shown are not personalised.
+    private func offerRemovalIfNeeded() {
+        let trackingDenied = [ATTrackingManager.AuthorizationStatus.denied, .restricted]
+            .contains(ATTrackingManager.trackingAuthorizationStatus)
+        let shouldOffer = AdRemoval.shouldOfferPrompt(
+            trackingDenied: trackingDenied,
+            adsAreRunning: consentAllowsAds,
+            alreadyOffered: UserDefaults.standard.bool(forKey: Self.offeredKey),
+            isAdFree: AdRemovalStore.shared.isAdFree,
+            productAvailable: AdRemovalStore.shared.product != nil
+        )
+        if shouldOffer {
+            UserDefaults.standard.set(true, forKey: Self.offeredKey)
+            AppEvents.removeAdsPromptShown()
+            shouldOfferRemoval = true
         }
     }
 
