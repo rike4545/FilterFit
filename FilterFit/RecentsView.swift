@@ -46,6 +46,7 @@ struct RecentsView: View {
                     }
                 }
             }
+            .trackScreen("Recents")
             .navigationTitle("Recents")
             .toolbar {
                 if !model.recentLookups.isEmpty {

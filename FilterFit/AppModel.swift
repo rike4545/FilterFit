@@ -1672,6 +1672,7 @@ final class AppModel {
     // MARK: Garage
 
     func saveToGarage(_ vehicle: VehicleSpec) {
+        AppEvents.vehicleSaved()
         garage.add(vehicle)
         garage.persist(to: defaults)
     }
@@ -1704,6 +1705,7 @@ final class AppModel {
     // MARK: Recents
 
     func recordLookup(vehicle: VehicleSpec, category: FilterCategory, resultCount: Int) {
+        AppEvents.lookup(category: category, resultCount: resultCount)
         let record = LookupRecord(
             id: UUID(),
             timestamp: Date(),

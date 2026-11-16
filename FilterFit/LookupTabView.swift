@@ -40,6 +40,7 @@ struct LookupTabView: View {
                 .filterFitReadableWidth(960)
             }
             .background(Color(.systemGroupedBackground))
+            .trackScreen("Lookup")
             .navigationTitle("FilterFit")
             .navigationBarTitleDisplayMode(.large)
             .toolbar {

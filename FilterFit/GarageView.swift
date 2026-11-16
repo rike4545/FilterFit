@@ -71,6 +71,7 @@ struct GarageView: View {
                     }
                 }
             }
+            .trackScreen("Garage")
             .navigationTitle("Garage")
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 AdBannerView(adUnitID: AdsManager.AdUnit.banner)

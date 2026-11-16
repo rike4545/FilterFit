@@ -89,6 +89,7 @@ struct MaintenanceView: View {
                     Text("Rotation patterns and replacement rules by drivetrain. Confirm with your owner's manual.")
                 }
             }
+            .trackScreen("Service")
             .navigationTitle("Service")
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 AdBannerView(adUnitID: AdsManager.AdUnit.banner)
