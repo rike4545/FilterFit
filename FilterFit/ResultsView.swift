@@ -395,16 +395,16 @@ struct ResultsView: View {
 
             Text(vehicle.displayName)
                 .font(.dyslexic(.headline))
-                .foregroundStyle(.white.opacity(0.92))
+                .foregroundStyle(.white)
 
             Text(vehicle.detailLine)
                 .font(.dyslexic(.subheadline))
-                .foregroundStyle(.white.opacity(0.82))
+                .foregroundStyle(.white)
 
             if !coverageSummary.isEmpty {
                 Text(coverageSummary)
                     .font(.dyslexic(.caption))
-                    .foregroundStyle(.white.opacity(0.8))
+                    .foregroundStyle(.white)
                     .padding(.top, 2)
             }
         }
