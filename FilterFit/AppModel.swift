@@ -1753,7 +1753,7 @@ final class AppModel {
         // The VIN becomes part of a request path, so keep ASCII letters and
         // digits only. Spaces, hyphens and anything that could alter the URL
         // are dropped.
-        vin.uppercased().filter { $0.isASCII && ($0.isLetter || $0.isNumber) }
+        VINInput.normalize(vin)
     }
 
     private func decodeVINDemoPrefix(_ vin: String) -> VehicleSpec? {
