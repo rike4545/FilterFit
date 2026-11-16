@@ -29,7 +29,7 @@ struct RecentsView: View {
                     Section {
                         AdNativeCard(adUnitID: AdsManager.AdUnit.native)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+                            .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
                             .listRowSeparator(.hidden)
                             .listRowBackground(Color.clear)
                     } // No header: the card has its own "Ad" badge, and a header would show alone whenever no ad has loaded.
