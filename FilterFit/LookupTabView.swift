@@ -374,7 +374,7 @@ struct LookupTabView: View {
 
                         Text(LocalizedStringKey(plan.urgencyLabel))
                             .font(.dyslexic(.caption2).weight(.bold))
-                            .foregroundStyle(plan.urgencyColor)
+                            .foregroundStyle(plan.urgencyTextColor)
                     }
 
                     Text(plan.milesRemaining == 0

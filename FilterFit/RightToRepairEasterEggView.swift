@@ -167,7 +167,7 @@ struct RightToRepairEasterEggView: View {
 
                 Image(systemName: "arrow.up.right.square")
             }
-            .foregroundStyle(AppColors.teal)
+            .foregroundStyle(AppColors.tealText)
             .padding(.vertical, 8)
             .padding(.horizontal, 10)
             .frame(maxWidth: .infinity, alignment: .leading)

@@ -104,7 +104,7 @@ struct SettingsView: View {
                     if showLanguageRestartHint {
                         Text("Relaunch FilterFit to fully apply the new language.")
                             .font(.dyslexic(.caption).weight(.semibold))
-                            .foregroundStyle(AppColors.warningOrange)
+                            .foregroundStyle(AppColors.warningText)
                     }
                 }
 
@@ -158,7 +158,7 @@ struct SettingsView: View {
                             VStack(alignment: .leading, spacing: 4) {
                                 Label(part.category.title, systemImage: part.category.systemImage)
                                     .font(.dyslexic(.caption).weight(.semibold))
-                                    .foregroundStyle(AppColors.teal)
+                                    .foregroundStyle(AppColors.tealText)
 
                                 Text("\(part.brand) \(part.partNumber ?? String.localized("part.number.pending", defaultValue: "part number pending"))")
                                     .font(.dyslexic(.subheadline).weight(.semibold))
@@ -219,7 +219,7 @@ struct SettingsView: View {
                             VStack(alignment: .leading, spacing: 4) {
                                 Label(record.verdict.label, systemImage: record.verdict.systemImage)
                                     .font(.dyslexic(.subheadline).weight(.semibold))
-                                    .foregroundStyle(record.verdict == .confirmed ? AppColors.successGreen : AppColors.warningOrange)
+                                    .foregroundStyle(record.verdict == .confirmed ? AppColors.successText : AppColors.warningText)
 
                                 Text("\(record.brand) \(record.partNumber ?? String.localized("part.number.pending", defaultValue: "part number pending"))")
                                     .font(.dyslexic(.subheadline))

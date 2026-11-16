@@ -15,7 +15,7 @@ final class AdsManager {
     static let shared = AdsManager()
 
     enum AdUnit {
-        /// Anchored adaptive banner (Select Vehicle, Garage, and Service screens).
+        /// Anchored adaptive banner (Results, Select Vehicle, Garage, and Service screens).
         static var banner: String {
             #if DEBUG
             // Google's dedicated test unit — never request live ads in development.
