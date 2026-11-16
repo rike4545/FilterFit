@@ -86,7 +86,7 @@ enum ExternalLinks {
     static let rockyMountainATVMC = URL(string: "https://www.rockymountainatvmc.com/")!
 
     // In-app feedback survey
-    static let feedbackSurvey = URL(string: "https://forms.gle/x8MxnGUhsFeUzJb59")!
+    static let feedbackSurvey = URL(string: "https://qualtricsxmm8q5gxrhq.qualtrics.com/jfe/form/SV_1TvkCrIKgaEYHPM")!
     // STP — filters built by Champion Laboratories (First Brands Group).
     static let stpProducts = URL(string: "https://www.stp.com/en-us/products")!
 
