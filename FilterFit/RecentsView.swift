@@ -27,7 +27,7 @@ struct RecentsView: View {
                     }
 
                     Section {
-                        AdNativeCard(adUnitID: AdsManager.AdUnit.native)
+                        AdNativeCard(adUnitID: AdsManager.AdUnit.native, screen: "Recents")
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
                             .listRowSeparator(.hidden)

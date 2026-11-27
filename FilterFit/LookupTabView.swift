@@ -30,7 +30,7 @@ struct LookupTabView: View {
                     // between vehicle selection and filter categories. Avoid
                     // requesting an ad on the first-run empty state.
                     if model.selectedVehicle != nil || !model.garage.vehicles.isEmpty {
-                        AdNativeCard(adUnitID: AdsManager.AdUnit.native)
+                        AdNativeCard(adUnitID: AdsManager.AdUnit.native, screen: "Lookup")
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }

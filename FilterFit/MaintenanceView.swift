@@ -88,12 +88,21 @@ struct MaintenanceView: View {
                 } footer: {
                     Text("Rotation patterns and replacement rules by drivetrain. Confirm with your owner's manual.")
                 }
+
+                // Inline and last, so it never sits over or beside the service rows.
+                // A sticky banner would stay on screen for the whole visit.
+                if !model.garage.vehicles.isEmpty {
+                    Section {
+                        AdNativeCard(adUnitID: AdsManager.AdUnit.native, screen: "Service")
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
+                            .listRowSeparator(.hidden)
+                            .listRowBackground(Color.clear)
+                    }
+                }
             }
             .trackScreen("Service")
             .navigationTitle("Service")
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                AdBannerView(adUnitID: AdsManager.AdUnit.banner)
-            }
             .confirmationDialog(
                 logDialogTitle,
                 isPresented: Binding(

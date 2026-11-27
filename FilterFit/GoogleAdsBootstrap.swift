@@ -15,7 +15,9 @@ final class AdsManager {
     static let shared = AdsManager()
 
     enum AdUnit {
-        /// Anchored adaptive banner (Results, Select Vehicle, Garage, and Service screens).
+        /// Anchored adaptive banner. Not shown on any screen: a sticky banner stays on
+        /// screen for the whole visit, so it inflates ad exposure time. Kept so a
+        /// future placement can reuse it.
         static var banner: String {
             #if DEBUG
             // Google's dedicated test unit — never request live ads in development.
@@ -25,7 +27,8 @@ final class AdsManager {
             #endif
         }
 
-        /// Native advanced, rendered inline in the Deals list ("Native123").
+        /// Native advanced ("Native123"), rendered inline at the end of a list on
+        /// Recents, Lookup, Deals, Garage, Service and Results.
         static var native: String {
             #if DEBUG
             "ca-app-pub-3940256099942544/3986624511"

@@ -153,6 +153,13 @@ struct ResultsView: View {
                     if shouldCollapseUnresolved {
                         otherBrandsCard
                     }
+
+                    // Last, after every result. Inline, so it scrolls away with the
+                    // content instead of staying on screen for the whole visit.
+                    if !recommendations.isEmpty {
+                        AdNativeCard(adUnitID: AdsManager.AdUnit.native, screen: "Results")
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                 }
                 .padding(16)
                 .filterFitReadableWidth(960)
@@ -161,11 +168,6 @@ struct ResultsView: View {
         .trackScreen("Results")
         .navigationTitle("Results")
         .navigationBarTitleDisplayMode(.inline)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            // A single anchored banner below the results — one non-intrusive
-            // ad that collapses to nothing until an ad actually loads.
-            AdBannerView(adUnitID: AdsManager.AdUnit.banner)
-        }
         .task(id: "\(vehicle.id)|\(category.rawValue)") {
             recommendations = model.filterRecommendations(for: vehicle, category: category)
             model.recordLookup(
