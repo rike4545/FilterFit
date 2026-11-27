@@ -11,6 +11,8 @@ import UIKit
 /// so an unfilled slot leaves no gap in the list.
 struct AdNativeCard: View {
     let adUnitID: String
+    /// The screen the card sits on. Only labels the `native_ad_shown` event.
+    let screen: String
 
     @State private var loader = NativeAdLoader()
 
@@ -28,7 +30,7 @@ struct AdNativeCard: View {
                 }
             }
             .task {
-                await loader.loadIfNeeded(adUnitID: adUnitID)
+                await loader.loadIfNeeded(adUnitID: adUnitID, screen: screen)
             }
         }
     }
@@ -45,10 +47,12 @@ final class NativeAdLoader: NSObject, NativeAdLoaderDelegate {
     private(set) var nativeAd: NativeAd?
     private var adLoader: AdLoader?
     private var hasRequested = false
+    private var screen = ""
 
-    func loadIfNeeded(adUnitID: String) async {
+    func loadIfNeeded(adUnitID: String, screen: String) async {
         guard !hasRequested else { return }
         hasRequested = true
+        self.screen = screen
 
         // rootViewController is documented as optional for a native ad loader;
         // the SDK uses the ad view's own window when it needs to present.
@@ -68,6 +72,7 @@ final class NativeAdLoader: NSObject, NativeAdLoaderDelegate {
         // isolated. The preconcurrency conformance bridges SDK versions whose
         // imported protocol annotations do not express that isolation.
         self.nativeAd = nativeAd
+        AppEvents.nativeAdShown(screen: screen)
     }
 
     nonisolated func adLoader(_ adLoader: AdLoader, didFailToReceiveAdWithError error: Error) {

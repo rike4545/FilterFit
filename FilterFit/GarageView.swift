@@ -68,14 +68,21 @@ struct GarageView: View {
                             }
                             .onDelete { model.removeFromGarage(at: $0) }
                         }
+
+                        // Inline, after the vehicles, never a sticky banner: a banner
+                        // stays on screen for the whole visit and counts as ad exposure.
+                        Section {
+                            AdNativeCard(adUnitID: AdsManager.AdUnit.native, screen: "Garage")
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
+                                .listRowSeparator(.hidden)
+                                .listRowBackground(Color.clear)
+                        }
                     }
                 }
             }
             .trackScreen("Garage")
             .navigationTitle("Garage")
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                AdBannerView(adUnitID: AdsManager.AdUnit.banner)
-            }
             .toolbar {
                 if !model.garage.vehicles.isEmpty {
                     ToolbarItem(placement: .topBarLeading) { EditButton() }

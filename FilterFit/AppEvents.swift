@@ -4,7 +4,7 @@ import SwiftUI
 /// Firebase Analytics events for the steps that matter: which screens people
 /// reach, what they look up, where they tap through, and the remove-ads prompt
 /// and purchase. The only details sent are part category, result count, merchant
-/// names and source. No VIN, no vehicle details and no free text.
+/// names, source and screen name. No VIN, no vehicle details and no free text.
 enum AppEvents {
     static func screen(_ name: String) {
         Analytics.logEvent(AnalyticsEventScreenView, parameters: [
@@ -41,6 +41,14 @@ enum AppEvents {
 
     static func removeAdsPurchased() {
         Analytics.logEvent("remove_ads_purchased", parameters: nil)
+    }
+
+    /// A native ad loaded on a screen. Counts ad impressions per screen, so the
+    /// placements can be compared. The screen name is the only detail sent.
+    static func nativeAdShown(screen: String) {
+        Analytics.logEvent("native_ad_shown", parameters: [
+            "screen": screen
+        ])
     }
 }
 
