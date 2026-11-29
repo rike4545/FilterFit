@@ -91,14 +91,14 @@ struct MaintenanceView: View {
 
                 // Inline and last, so it never sits over or beside the service rows.
                 // A sticky banner would stay on screen for the whole visit.
-                if !model.garage.vehicles.isEmpty {
-                    Section {
-                        AdNativeCard(adUnitID: AdsManager.AdUnit.native, screen: "Service")
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
-                            .listRowSeparator(.hidden)
-                            .listRowBackground(Color.clear)
-                    }
+                // Shown with or without vehicles; the first-run case is labelled "(empty)".
+                Section {
+                    AdNativeCard(adUnitID: AdsManager.AdUnit.native,
+                                 screen: model.garage.vehicles.isEmpty ? "Service (empty)" : "Service")
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
                 }
             }
             .trackScreen("Service")

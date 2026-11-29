@@ -18,6 +18,15 @@ struct RecentsView: View {
                         systemImage: "clock",
                         description: Text("Run a lookup to see it here.")
                     )
+
+                    // First-run empty state: one native card under the message.
+                    Section {
+                        AdNativeCard(adUnitID: AdsManager.AdUnit.native, screen: "Recents (empty)")
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
+                            .listRowSeparator(.hidden)
+                            .listRowBackground(Color.clear)
+                    }
                 } else {
                     Section("Recent Lookups") {
                         ForEach(Array(model.recentLookups.prefix(Self.lookupsBeforeAd))) { record in
