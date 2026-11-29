@@ -24,7 +24,7 @@
 
 ## Ads
 - Native cards only, placed inline at the end of a list or after the content. Never a sticky banner (`safeAreaInset`): a banner stays on screen for the whole visit and inflates ad exposure time.
-- First-run empty states (no vehicle, no lookups yet) show their native card only after the screen has been open for 15 seconds (`AdNativeCard.firstRunDelay`, counted by `.firstRunAdTimer` on the screen, not on the card, because lists build the card lazily), and label it with an "(empty)" screen name. No ads inside a selection step such as the vehicle picker.
+- First-run empty states (no vehicle, no lookups yet) show a native card too, with no delay, labelled with an "(empty)" screen name. No ads inside a selection step such as the vehicle picker.
 - No app-open ads. The app-open unit exists in AdMob (`8367140132`), but the code does not use it.
 - Each native card passes its screen name, and the `native_ad_shown` event records it.
 

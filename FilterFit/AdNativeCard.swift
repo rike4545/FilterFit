@@ -13,9 +13,6 @@ struct AdNativeCard: View {
     let adUnitID: String
     /// The screen the card sits on. Only labels the `native_ad_shown` event.
     let screen: String
-    /// How long a first-run empty screen (no vehicle, no lookups yet) must stay
-    /// open before its card is shown. See `firstRunAdTimer(_:)`.
-    static let firstRunDelay: Duration = .seconds(15)
 
     @State private var loader = NativeAdLoader()
 
@@ -35,21 +32,6 @@ struct AdNativeCard: View {
             .task {
                 await loader.loadIfNeeded(adUnitID: adUnitID, screen: screen)
             }
-        }
-    }
-}
-
-extension View {
-    /// Sets `isDue` once this screen has been open for `AdNativeCard.firstRunDelay`.
-    /// Put it on the screen itself, not on the card: lists and lazy stacks only
-    /// build the card when it scrolls into view, so a timer on the card would
-    /// start late. Leaving the screen early cancels the wait; it starts over on
-    /// the next visit until it has fired once.
-    func firstRunAdTimer(_ isDue: Binding<Bool>) -> some View {
-        task {
-            guard !isDue.wrappedValue else { return }
-            try? await Task.sleep(for: AdNativeCard.firstRunDelay)
-            if !Task.isCancelled { isDue.wrappedValue = true }
         }
     }
 }
