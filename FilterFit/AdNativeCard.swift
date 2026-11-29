@@ -13,6 +13,13 @@ struct AdNativeCard: View {
     let adUnitID: String
     /// The screen the card sits on. Only labels the `native_ad_shown` event.
     let screen: String
+    /// How long the screen must stay open before the ad is requested. First-run
+    /// empty screens use `firstRunDelay`, so a new user sees the app before any
+    /// ad; leaving the screen early cancels the request.
+    var delay: Duration = .zero
+
+    /// Wait used on first-run empty screens (no vehicle, no lookups yet).
+    static let firstRunDelay: Duration = .seconds(15)
 
     @State private var loader = NativeAdLoader()
 
@@ -30,6 +37,11 @@ struct AdNativeCard: View {
                 }
             }
             .task {
+                if delay > .zero {
+                    // Cancelled when the screen goes away, so a quick visit never requests an ad.
+                    try? await Task.sleep(for: delay)
+                    guard !Task.isCancelled else { return }
+                }
                 await loader.loadIfNeeded(adUnitID: adUnitID, screen: screen)
             }
         }

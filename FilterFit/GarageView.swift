@@ -10,17 +10,26 @@ struct GarageView: View {
         NavigationStack {
             Group {
                 if model.garage.vehicles.isEmpty {
-                    ContentUnavailableView {
-                        Label("No Saved Vehicles", systemImage: "car")
-                    } description: {
-                        Text("Add a vehicle or save one from Lookup.")
-                    } actions: {
-                        Button {
-                            isAddingVehicle = true
-                        } label: {
-                            Label("Add Vehicle", systemImage: "plus")
+                    VStack(spacing: 0) {
+                        ContentUnavailableView {
+                            Label("No Saved Vehicles", systemImage: "car")
+                        } description: {
+                            Text("Add a vehicle or save one from Lookup.")
+                        } actions: {
+                            Button {
+                                isAddingVehicle = true
+                            } label: {
+                                Label("Add Vehicle", systemImage: "plus")
+                            }
+                            .buttonStyle(.borderedProminent)
                         }
-                        .buttonStyle(.borderedProminent)
+
+                        // First-run empty state: inline under the message, after a 15-second wait.
+                        AdNativeCard(adUnitID: AdsManager.AdUnit.native, screen: "Garage (empty)",
+                                     delay: AdNativeCard.firstRunDelay)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 16)
+                            .padding(.bottom, 16)
                     }
                 } else {
                     List {

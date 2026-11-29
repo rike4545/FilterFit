@@ -27,10 +27,14 @@ struct LookupTabView: View {
 
                     // Keep the Lookup flow useful-first: the native ad sits
                     // after the vehicle/filter actions and curated deals, never
-                    // between vehicle selection and filter categories. Avoid
-                    // requesting an ad on the first-run empty state.
+                    // between vehicle selection and filter categories. On the
+                    // first-run empty state it waits 15 seconds before loading.
                     if model.selectedVehicle != nil || !model.garage.vehicles.isEmpty {
                         AdNativeCard(adUnitID: AdsManager.AdUnit.native, screen: "Lookup")
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    } else {
+                        AdNativeCard(adUnitID: AdsManager.AdUnit.native, screen: "Lookup (empty)",
+                                     delay: AdNativeCard.firstRunDelay)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
