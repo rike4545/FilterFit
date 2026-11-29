@@ -4,6 +4,8 @@ struct RecentsView: View {
     @Environment(AppModel.self) private var model
 
     @State private var recordToEdit: LookupRecord?
+    /// Set by `firstRunAdTimer` 15 seconds after this screen opens; gates the empty-state ad.
+    @State private var firstRunAdDue = false
 
     /// Keep the first few history items uninterrupted; one clearly labeled
     /// native ad follows them, with any remaining history below it.
@@ -19,14 +21,15 @@ struct RecentsView: View {
                         description: Text("Run a lookup to see it here.")
                     )
 
-                    // First-run empty state: the ad waits 15 seconds before loading.
-                    Section {
-                        AdNativeCard(adUnitID: AdsManager.AdUnit.native, screen: "Recents (empty)",
-                                     delay: AdNativeCard.firstRunDelay)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
-                            .listRowSeparator(.hidden)
-                            .listRowBackground(Color.clear)
+                    // First-run empty state: the ad appears once the screen has been open 15 seconds.
+                    if firstRunAdDue {
+                        Section {
+                            AdNativeCard(adUnitID: AdsManager.AdUnit.native, screen: "Recents (empty)")
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
+                                .listRowSeparator(.hidden)
+                                .listRowBackground(Color.clear)
+                        }
                     }
                 } else {
                     Section("Recent Lookups") {
@@ -57,6 +60,7 @@ struct RecentsView: View {
                 }
             }
             .trackScreen("Recents")
+            .firstRunAdTimer($firstRunAdDue)
             .navigationTitle("Recents")
             .toolbar {
                 if !model.recentLookups.isEmpty {

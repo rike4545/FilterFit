@@ -4,6 +4,8 @@ struct LookupTabView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.openURL) private var openURL
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    /// Set by `firstRunAdTimer` 15 seconds after this screen opens; gates the empty-state ad.
+    @State private var firstRunAdDue = false
 
     var body: some View {
         NavigationStack {
@@ -32,9 +34,8 @@ struct LookupTabView: View {
                     if model.selectedVehicle != nil || !model.garage.vehicles.isEmpty {
                         AdNativeCard(adUnitID: AdsManager.AdUnit.native, screen: "Lookup")
                             .frame(maxWidth: .infinity, alignment: .leading)
-                    } else {
-                        AdNativeCard(adUnitID: AdsManager.AdUnit.native, screen: "Lookup (empty)",
-                                     delay: AdNativeCard.firstRunDelay)
+                    } else if firstRunAdDue {
+                        AdNativeCard(adUnitID: AdsManager.AdUnit.native, screen: "Lookup (empty)")
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
@@ -45,6 +46,7 @@ struct LookupTabView: View {
             }
             .background(Color(.systemGroupedBackground))
             .trackScreen("Lookup")
+            .firstRunAdTimer($firstRunAdDue)
             .navigationTitle("FilterFit")
             .navigationBarTitleDisplayMode(.large)
             .toolbar {

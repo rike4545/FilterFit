@@ -5,6 +5,8 @@ struct GarageView: View {
 
     @State private var isAddingVehicle = false
     @State private var vehicleToEdit: VehicleSpec?
+    /// Set by `firstRunAdTimer` 15 seconds after this screen opens; gates the empty-state ad.
+    @State private var firstRunAdDue = false
 
     var body: some View {
         NavigationStack {
@@ -24,12 +26,13 @@ struct GarageView: View {
                             .buttonStyle(.borderedProminent)
                         }
 
-                        // First-run empty state: inline under the message, after a 15-second wait.
-                        AdNativeCard(adUnitID: AdsManager.AdUnit.native, screen: "Garage (empty)",
-                                     delay: AdNativeCard.firstRunDelay)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal, 16)
-                            .padding(.bottom, 16)
+                        // First-run empty state: inline under the message, once the screen has been open 15 seconds.
+                        if firstRunAdDue {
+                            AdNativeCard(adUnitID: AdsManager.AdUnit.native, screen: "Garage (empty)")
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.horizontal, 16)
+                                .padding(.bottom, 16)
+                        }
                     }
                 } else {
                     List {
@@ -91,6 +94,7 @@ struct GarageView: View {
                 }
             }
             .trackScreen("Garage")
+            .firstRunAdTimer($firstRunAdDue)
             .navigationTitle("Garage")
             .toolbar {
                 if !model.garage.vehicles.isEmpty {
