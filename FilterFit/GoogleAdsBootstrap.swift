@@ -15,9 +15,9 @@ final class AdsManager {
     static let shared = AdsManager()
 
     enum AdUnit {
-        /// Inline adaptive banner, the app's only ad format. Shown in the content
-        /// at the end of a list (Recents, Lookup, Deals, Garage, Service and
-        /// Results) and under first-run empty states; never pinned to the screen.
+        /// Anchored adaptive banner, the app's only ad format. Pinned to the
+        /// bottom of Lookup, Garage, Service, Recents, Results and Deals,
+        /// including their first-run empty states.
         static var banner: String {
             #if DEBUG
             // Google's dedicated test unit — never request live ads in development.
