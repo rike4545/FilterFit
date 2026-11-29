@@ -18,7 +18,11 @@ struct AdNativeCard: View {
 
     var body: some View {
         if AdsManager.shared.canRequestAds {
-            Group {
+            ZStack {
+                // A real, zero-height view, so `.task` below always starts. An
+                // empty Group is no view at all: when consent finished after the
+                // screen appeared, the request never ran and no ad ever showed.
+                Color.clear.frame(height: 0)
                 if let ad = loader.nativeAd {
                     NativeAdRepresentable(nativeAd: ad)
                         // The card is one advertisement, not a set of controls.
@@ -139,7 +143,12 @@ private struct NativeAdRepresentable: UIViewRepresentable {
         headerStack.alignment = .center
 
         let media = MediaView()
-        media.contentMode = .scaleAspectFill
+        // Fit, not fill: with the height cap below, filling would crop the creative.
+        media.contentMode = .scaleAspectFit
+        // Caps the media so a square or tall creative can't push the other assets
+        // out of the ad view (AdMob flags assets outside the ad view as an
+        // integration error) or crowd out the screen it sits on.
+        media.heightAnchor.constraint(lessThanOrEqualToConstant: 200).isActive = true
         media.clipsToBounds = true
         media.layer.cornerRadius = 10
 
@@ -230,6 +239,8 @@ private struct NativeAdRepresentable: UIViewRepresentable {
                 equalTo: media.widthAnchor,
                 multiplier: ratio > 0 ? 1 / ratio : 9.0 / 16.0
             )
+            // Below the 200-point cap, which wins for square or tall creatives.
+            constraint.priority = .defaultHigh
             constraint.isActive = true
             context.coordinator.mediaAspectConstraint = constraint
         }
