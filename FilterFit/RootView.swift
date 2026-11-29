@@ -15,6 +15,7 @@ struct RootView: View {
     @AppStorage(AppColorPreference.highContrastKey) private var highContrast = false
     @AppStorage(AppColorPreference.dyslexiaFriendlyKey) private var dyslexiaFriendly = false
     @AppStorage("hasCompletedOnboarding_v1") private var hasCompletedOnboarding = false
+    @Environment(\.scenePhase) private var scenePhase
     @SceneStorage("filterfit.selectedTab") private var selectedTabRawValue = RootTab.lookup.rawValue
 
     private var displayMode: AppDisplayMode {
@@ -77,11 +78,26 @@ struct RootView: View {
                 AdsManager.shared.configureIfNeeded()
             }
         }
-        .sheet(isPresented: Binding(
-            get: { AdsManager.shared.shouldOfferRemoval },
-            set: { AdsManager.shared.shouldOfferRemoval = $0 }
-        )) {
-            AdRemovalPromptView()
+        .task(id: AdRemovalStore.shared.isAdFree) {
+            AdSupportCenter.shared.update(
+                isAdFree: AdRemovalStore.shared.isAdFree,
+                productAvailable: AdRemovalStore.shared.product != nil
+            )
+        }
+        .task(id: AdRemovalStore.shared.product?.id) {
+            AdSupportCenter.shared.update(
+                isAdFree: AdRemovalStore.shared.isAdFree,
+                productAvailable: AdRemovalStore.shared.product != nil
+            )
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { AdSupportCenter.shared.evaluate() }
+        }
+        .sheet(item: Binding(
+            get: { AdSupportCenter.shared.activePrompt },
+            set: { AdSupportCenter.shared.activePrompt = $0 }
+        )) { prompt in
+            AdRemovalPromptView(prompt: prompt)
         }
     }
 }

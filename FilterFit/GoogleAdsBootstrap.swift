@@ -51,10 +51,9 @@ final class AdsManager {
     /// the EEA and UK. Settings shows its button only then.
     private(set) var privacyOptionsRequired = false
 
-    /// Set when the one-time remove-ads prompt should appear.
-    var shouldOfferRemoval = false
-
-    private static let offeredKey = "adRemovalPromptShown_v1"
+    /// Key used before the 30-day reminder existed; carried over so nobody who
+    /// already saw the decline offer sees it again.
+    private static let legacyOfferedKey = "adRemovalPromptShown_v1"
     private var isConfiguring = false
 
     private init() {}
@@ -67,11 +66,16 @@ final class AdsManager {
         isConfiguring = true
 
         Task {
+            if UserDefaults.standard.bool(forKey: Self.legacyOfferedKey) {
+                UserDefaults.standard.set(true, forKey: "adSupport.declineOfferShown.v1")
+            }
+
             // Someone who bought the ad removal never sees the consent form or
             // the tracking prompt.
             await AdRemovalStore.shared.load()
             guard !AdRemovalStore.shared.isAdFree else {
                 isConfiguring = false
+                AdSupportCenter.shared.consentFlowDidFinish()
                 return
             }
 
@@ -93,7 +97,8 @@ final class AdsManager {
                 consentAllowsAds = true
             }
 
-            offerRemovalIfNeeded()
+            // Consent is settled: the decline offer and 30-day reminder may run.
+            AdSupportCenter.shared.consentFlowDidFinish()
             isConfiguring = false
         }
     }
@@ -107,25 +112,6 @@ final class AdsManager {
             print("Privacy options error: \(error.localizedDescription)")
         }
         privacyOptionsRequired = ConsentInformation.shared.privacyOptionsRequirementStatus == .required
-    }
-
-    /// Offers the one-time remove-ads prompt when tracking was turned off while
-    /// ads are still running, so the ads being shown are not personalised.
-    private func offerRemovalIfNeeded() {
-        let trackingDenied = [ATTrackingManager.AuthorizationStatus.denied, .restricted]
-            .contains(ATTrackingManager.trackingAuthorizationStatus)
-        let shouldOffer = AdRemoval.shouldOfferPrompt(
-            trackingDenied: trackingDenied,
-            adsAreRunning: consentAllowsAds,
-            alreadyOffered: UserDefaults.standard.bool(forKey: Self.offeredKey),
-            isAdFree: AdRemovalStore.shared.isAdFree,
-            productAvailable: AdRemovalStore.shared.product != nil
-        )
-        if shouldOffer {
-            UserDefaults.standard.set(true, forKey: Self.offeredKey)
-            AppEvents.removeAdsPromptShown()
-            shouldOfferRemoval = true
-        }
     }
 
     /// Presents Apple's App Tracking Transparency prompt once. Without it the
