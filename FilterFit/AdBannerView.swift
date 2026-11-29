@@ -1,41 +1,41 @@
 import GoogleMobileAds
 import SwiftUI
 
-/// Anchored adaptive banner that takes up no space until an ad has actually
-/// loaded, so the layout never shows an empty placeholder.
+/// An inline adaptive banner, placed in the content (at the end of a list or
+/// under an empty-state message) so it scrolls away with the screen. It is
+/// never pinned to the screen edge: a sticky banner stays on screen for the
+/// whole visit and inflates ad exposure time.
+///
+/// It takes up no space until an ad has actually loaded, so an unfilled slot
+/// leaves no gap.
 struct AdBannerView: View {
     let adUnitID: String
+    /// The screen the banner sits on. Only labels the `banner_ad_shown` event.
+    let screen: String
 
-    /// Buffer held between the ad and the app's own chrome. AdMob asks for
-    /// "appropriate borders and/or sufficient separation from the app content,
-    /// especially from navigational elements such as menu bars" — every screen
-    /// that shows this banner lives in a TabView, so without the clearance the
-    /// ad butts straight against the tab bar and invites accidental taps.
-    private static let chromeClearance: CGFloat = 10
+    /// Tallest creative the slot accepts. Inline adaptive banners can otherwise
+    /// grow to most of the screen height.
+    static let maxHeight: CGFloat = 250
 
     @State private var loadedHeight: CGFloat?
 
     var body: some View {
         if AdsManager.shared.canRequestAds {
-            VStack(spacing: 0) {
-                // Border and clearance only once an ad is actually on screen,
-                // so an unfilled slot still collapses to nothing.
-                if loadedHeight != nil {
-                    Divider()
-                        .padding(.bottom, Self.chromeClearance)
-                }
-
-                GeometryReader { proxy in
+            GeometryReader { proxy in
+                // Wait for a real width, so the first request is sized for the
+                // row it sits in and a resize doesn't bill a second request.
+                if proxy.size.width > 0 {
                     BannerRepresentable(
                         adUnitID: adUnitID,
-                        width: max(proxy.size.width, 320),
+                        screen: screen,
+                        width: proxy.size.width,
                         loadedHeight: $loadedHeight
                     )
                 }
-                .frame(height: loadedHeight ?? 0)
-                .clipped()
             }
-            .padding(.bottom, loadedHeight == nil ? 0 : Self.chromeClearance)
+            .frame(height: loadedHeight ?? 0)
+            .clipped()
+            .accessibilityElement(children: .contain)
             .accessibilityLabel("Advertisement")
         }
     }
@@ -43,15 +43,20 @@ struct AdBannerView: View {
 
 private struct BannerRepresentable: UIViewRepresentable {
     let adUnitID: String
+    let screen: String
     let width: CGFloat
     @Binding var loadedHeight: CGFloat?
 
+    private var size: AdSize {
+        inlineAdaptiveBanner(width: width, maxHeight: AdBannerView.maxHeight)
+    }
+
     func makeCoordinator() -> Coordinator {
-        Coordinator(loadedHeight: $loadedHeight)
+        Coordinator(screen: screen, loadedHeight: $loadedHeight)
     }
 
     func makeUIView(context: Context) -> BannerView {
-        let banner = BannerView(adSize: largeAnchoredAdaptiveBanner(width: width))
+        let banner = BannerView(adSize: size)
         banner.adUnitID = adUnitID
         banner.delegate = context.coordinator
         banner.load(Request())
@@ -59,7 +64,6 @@ private struct BannerRepresentable: UIViewRepresentable {
     }
 
     func updateUIView(_ banner: BannerView, context: Context) {
-        let size = largeAnchoredAdaptiveBanner(width: width)
         // Only react when the available width actually changes (e.g. rotation).
         guard banner.adSize.size.width != size.size.width else { return }
 
@@ -73,14 +77,18 @@ private struct BannerRepresentable: UIViewRepresentable {
     }
 
     final class Coordinator: NSObject, BannerViewDelegate {
+        let screen: String
         @Binding var loadedHeight: CGFloat?
 
-        init(loadedHeight: Binding<CGFloat?>) {
+        init(screen: String, loadedHeight: Binding<CGFloat?>) {
+            self.screen = screen
             _loadedHeight = loadedHeight
         }
 
         func bannerViewDidReceiveAd(_ bannerView: BannerView) {
+            // For an inline adaptive banner the SDK sets the final height here.
             loadedHeight = bannerView.adSize.size.height
+            AppEvents.bannerAdShown(screen: screen)
         }
 
         func bannerView(_ bannerView: BannerView, didFailToReceiveAdWithError error: Error) {

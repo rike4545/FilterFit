@@ -24,8 +24,8 @@ struct GarageView: View {
                             .buttonStyle(.borderedProminent)
                         }
 
-                        // First-run empty state: one native card, inline under the message.
-                        AdNativeCard(adUnitID: AdsManager.AdUnit.native, screen: "Garage (empty)")
+                        // First-run empty state: one banner, inline under the message.
+                        AdBannerView(adUnitID: AdsManager.AdUnit.banner, screen: "Garage (empty)")
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.horizontal, 16)
                             .padding(.bottom, 16)
@@ -80,7 +80,7 @@ struct GarageView: View {
                         // Inline, after the vehicles, never a sticky banner: a banner
                         // stays on screen for the whole visit and counts as ad exposure.
                         Section {
-                            AdNativeCard(adUnitID: AdsManager.AdUnit.native, screen: "Garage")
+                            AdBannerView(adUnitID: AdsManager.AdUnit.banner, screen: "Garage")
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
                                 .listRowSeparator(.hidden)

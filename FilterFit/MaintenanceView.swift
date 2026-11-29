@@ -93,7 +93,7 @@ struct MaintenanceView: View {
                 // A sticky banner would stay on screen for the whole visit.
                 // Shown with or without vehicles; the first-run case is labelled "(empty)".
                 Section {
-                    AdNativeCard(adUnitID: AdsManager.AdUnit.native,
+                    AdBannerView(adUnitID: AdsManager.AdUnit.banner,
                                  screen: model.garage.vehicles.isEmpty ? "Service (empty)" : "Service")
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))

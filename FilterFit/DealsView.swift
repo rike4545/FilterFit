@@ -38,7 +38,7 @@ struct DealsView: View {
                 // interleaved with your own affiliate deals would compete with
                 // them for the same tap, and an ad sitting mid-list reads as
                 // one of the deals the app is vouching for.
-                AdNativeCard(adUnitID: AdsManager.AdUnit.native, screen: "Deals")
+                AdBannerView(adUnitID: AdsManager.AdUnit.banner, screen: "Deals")
                     .background(AppColors.cardSoft)
                     .overlay(
                         RoundedRectangle(cornerRadius: Layout.Radius.card, style: .continuous)

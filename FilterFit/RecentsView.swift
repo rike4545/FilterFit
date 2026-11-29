@@ -6,7 +6,7 @@ struct RecentsView: View {
     @State private var recordToEdit: LookupRecord?
 
     /// Keep the first few history items uninterrupted; one clearly labeled
-    /// native ad follows them, with any remaining history below it.
+    /// banner follows them, with any remaining history below it.
     private static let lookupsBeforeAd = 4
 
     var body: some View {
@@ -19,9 +19,9 @@ struct RecentsView: View {
                         description: Text("Run a lookup to see it here.")
                     )
 
-                    // First-run empty state: one native card under the message.
+                    // First-run empty state: one banner under the message.
                     Section {
-                        AdNativeCard(adUnitID: AdsManager.AdUnit.native, screen: "Recents (empty)")
+                        AdBannerView(adUnitID: AdsManager.AdUnit.banner, screen: "Recents (empty)")
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
                             .listRowSeparator(.hidden)
@@ -36,7 +36,7 @@ struct RecentsView: View {
                     }
 
                     Section {
-                        AdNativeCard(adUnitID: AdsManager.AdUnit.native, screen: "Recents")
+                        AdBannerView(adUnitID: AdsManager.AdUnit.banner, screen: "Recents")
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
                             .listRowSeparator(.hidden)

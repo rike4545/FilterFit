@@ -157,7 +157,7 @@ struct ResultsView: View {
                     // Last, after every result. Inline, so it scrolls away with the
                     // content instead of staying on screen for the whole visit.
                     if !recommendations.isEmpty {
-                        AdNativeCard(adUnitID: AdsManager.AdUnit.native, screen: "Results")
+                        AdBannerView(adUnitID: AdsManager.AdUnit.banner, screen: "Results")
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
