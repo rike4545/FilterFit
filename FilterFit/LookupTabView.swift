@@ -24,18 +24,6 @@ struct LookupTabView: View {
 
                     quickActions
                     dealsCard
-
-                    // Keep the Lookup flow useful-first: the native ad sits
-                    // after the vehicle/filter actions and curated deals, never
-                    // between vehicle selection and filter categories. The
-                    // first-run empty state shows one too, labelled "(empty)".
-                    if model.selectedVehicle != nil || !model.garage.vehicles.isEmpty {
-                        AdNativeCard(adUnitID: AdsManager.AdUnit.native, screen: "Lookup")
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    } else {
-                        AdNativeCard(adUnitID: AdsManager.AdUnit.native, screen: "Lookup (empty)")
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 12)
@@ -43,6 +31,10 @@ struct LookupTabView: View {
                 .filterFitReadableWidth(960)
             }
             .background(Color(.systemGroupedBackground))
+            // Pinned to this screen only, so the pushed vehicle picker shows no
+            // ad. The first-run empty state is labelled "(empty)".
+            .pinnedBanner(screen: model.selectedVehicle != nil || !model.garage.vehicles.isEmpty
+                          ? "Lookup" : "Lookup (empty)")
             .trackScreen("Lookup")
             .navigationTitle("FilterFit")
             .navigationBarTitleDisplayMode(.large)

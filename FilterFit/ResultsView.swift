@@ -153,18 +153,12 @@ struct ResultsView: View {
                     if shouldCollapseUnresolved {
                         otherBrandsCard
                     }
-
-                    // Last, after every result. Inline, so it scrolls away with the
-                    // content instead of staying on screen for the whole visit.
-                    if !recommendations.isEmpty {
-                        AdNativeCard(adUnitID: AdsManager.AdUnit.native, screen: "Results")
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
                 }
                 .padding(16)
                 .filterFitReadableWidth(960)
             }
         }
+        .pinnedBanner(screen: "Results")
         .trackScreen("Results")
         .navigationTitle("Results")
         .navigationBarTitleDisplayMode(.inline)

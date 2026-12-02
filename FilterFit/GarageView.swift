@@ -23,12 +23,6 @@ struct GarageView: View {
                             }
                             .buttonStyle(.borderedProminent)
                         }
-
-                        // First-run empty state: one native card, inline under the message.
-                        AdNativeCard(adUnitID: AdsManager.AdUnit.native, screen: "Garage (empty)")
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal, 16)
-                            .padding(.bottom, 16)
                     }
                 } else {
                     List {
@@ -76,19 +70,10 @@ struct GarageView: View {
                             }
                             .onDelete { model.removeFromGarage(at: $0) }
                         }
-
-                        // Inline, after the vehicles, never a sticky banner: a banner
-                        // stays on screen for the whole visit and counts as ad exposure.
-                        Section {
-                            AdNativeCard(adUnitID: AdsManager.AdUnit.native, screen: "Garage")
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
-                                .listRowSeparator(.hidden)
-                                .listRowBackground(Color.clear)
-                        }
                     }
                 }
             }
+            .pinnedBanner(screen: model.garage.vehicles.isEmpty ? "Garage (empty)" : "Garage")
             .trackScreen("Garage")
             .navigationTitle("Garage")
             .toolbar {

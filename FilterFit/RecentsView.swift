@@ -5,10 +5,6 @@ struct RecentsView: View {
 
     @State private var recordToEdit: LookupRecord?
 
-    /// Keep the first few history items uninterrupted; one clearly labeled
-    /// native ad follows them, with any remaining history below it.
-    private static let lookupsBeforeAd = 4
-
     var body: some View {
         NavigationStack {
             List {
@@ -18,43 +14,16 @@ struct RecentsView: View {
                         systemImage: "clock",
                         description: Text("Run a lookup to see it here.")
                     )
-
-                    // First-run empty state: one native card under the message.
-                    Section {
-                        AdNativeCard(adUnitID: AdsManager.AdUnit.native, screen: "Recents (empty)")
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
-                            .listRowSeparator(.hidden)
-                            .listRowBackground(Color.clear)
-                    }
                 } else {
                     Section("Recent Lookups") {
-                        ForEach(Array(model.recentLookups.prefix(Self.lookupsBeforeAd))) { record in
+                        ForEach(model.recentLookups) { record in
                             recentRow(record)
                         }
                         .onDelete { model.removeRecents(at: $0) }
                     }
-
-                    Section {
-                        AdNativeCard(adUnitID: AdsManager.AdUnit.native, screen: "Recents")
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
-                            .listRowSeparator(.hidden)
-                            .listRowBackground(Color.clear)
-                    } // No header: the card has its own "Ad" badge, and a header would show alone whenever no ad has loaded.
-
-                    if model.recentLookups.count > Self.lookupsBeforeAd {
-                        Section("More Recent Lookups") {
-                            ForEach(Array(model.recentLookups.dropFirst(Self.lookupsBeforeAd))) { record in
-                                recentRow(record)
-                            }
-                            .onDelete { offsets in
-                                model.removeRecents(at: IndexSet(offsets.map { $0 + Self.lookupsBeforeAd }))
-                            }
-                        }
-                    }
                 }
             }
+            .pinnedBanner(screen: model.recentLookups.isEmpty ? "Recents (empty)" : "Recents")
             .trackScreen("Recents")
             .navigationTitle("Recents")
             .toolbar {

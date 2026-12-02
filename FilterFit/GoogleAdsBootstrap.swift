@@ -15,25 +15,15 @@ final class AdsManager {
     static let shared = AdsManager()
 
     enum AdUnit {
-        /// Anchored adaptive banner. Not shown on any screen: a sticky banner stays on
-        /// screen for the whole visit, so it inflates ad exposure time. Kept so a
-        /// future placement can reuse it.
+        /// Anchored adaptive banner, the app's only ad format. Pinned to the
+        /// bottom of Lookup, Garage, Service, Recents, Results and Deals,
+        /// including their first-run empty states.
         static var banner: String {
             #if DEBUG
             // Google's dedicated test unit — never request live ads in development.
             "ca-app-pub-3940256099942544/2435281174"
             #else
             "ca-app-pub-9917450718827221/3190212333"
-            #endif
-        }
-
-        /// Native advanced ("Native123"), rendered inline at the end of a list on
-        /// Recents, Lookup, Deals, Garage, Service and Results.
-        static var native: String {
-            #if DEBUG
-            "ca-app-pub-3940256099942544/3986624511"
-            #else
-            "ca-app-pub-9917450718827221/6577657182"
             #endif
         }
     }
