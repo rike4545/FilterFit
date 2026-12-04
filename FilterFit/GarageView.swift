@@ -10,7 +10,9 @@ struct GarageView: View {
         NavigationStack {
             Group {
                 if model.garage.vehicles.isEmpty {
-                    VStack(spacing: 0) {
+                    // A list scrolls, so Add Vehicle stays reachable above the
+                    // banner at any text size.
+                    List {
                         ContentUnavailableView {
                             Label("No Saved Vehicles", systemImage: "car")
                         } description: {

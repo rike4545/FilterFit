@@ -414,7 +414,7 @@ struct ResultsView: View {
                 .foregroundStyle(Color(red: 0.72, green: 0.45, blue: 0.0))
                 .accessibilityHidden(true)
                 .font(.dyslexic(.headline))
-            Text("Automatic wizard selections are estimates from web lookup signals. Always confirm exact fitment with the official manufacturer/merchant before purchase or installation.")
+            Text("These matches are estimates. Confirm the exact fit with the manufacturer or seller before you buy or install.")
                 .font(.dyslexic(.caption))
                 .foregroundStyle(.black.opacity(0.85))
         }

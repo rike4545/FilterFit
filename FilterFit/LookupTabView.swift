@@ -9,8 +9,6 @@ struct LookupTabView: View {
         NavigationStack {
             ScrollView {
                 LazyVStack(spacing: 18) {
-                    hero
-
                     if let vehicle = model.selectedVehicle {
                         currentVehicleCard(vehicle)
                         if model.isOilFilterApplicable(for: vehicle) {
@@ -26,8 +24,8 @@ struct LookupTabView: View {
                     dealsCard
                 }
                 .padding(.horizontal, 16)
-                .padding(.top, 12)
-                .padding(.bottom, 28)
+                .padding(.top, 8)
+                .padding(.bottom, 16)
                 .filterFitReadableWidth(960)
             }
             .background(Color(.systemGroupedBackground))
@@ -49,33 +47,6 @@ struct LookupTabView: View {
                 }
             }
         }
-    }
-
-    private var hero: some View {
-        HStack(alignment: .center, spacing: 14) {
-            Image(systemName: "line.3.horizontal.decrease.circle.fill")
-                .font(.system(size: 34, weight: .semibold))
-                .symbolRenderingMode(.hierarchical)
-                .foregroundStyle(AppColors.mainBlue)
-                .frame(width: 54, height: 54)
-                .background(AppColors.mainBlue.opacity(0.12), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                .accessibilityHidden(true)
-
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Find the right part faster")
-                    .font(.dyslexic(.headline))
-                    .foregroundStyle(.primary)
-
-                Text("Vehicle fitment, cross-references, scanning, service and deals in one place.")
-                    .font(.dyslexic(.subheadline))
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-
-            Spacer(minLength: 0)
-        }
-        .padding(18)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 
     private func currentVehicleCard(_ vehicle: VehicleSpec) -> some View {
@@ -223,7 +194,7 @@ struct LookupTabView: View {
         ContentUnavailableView {
             Label("No Vehicle Selected", systemImage: "car.circle")
         } description: {
-            Text("Choose a vehicle once and FilterFit can personalize parts, service and recent lookups.")
+            Text("Choose a vehicle to see the filters and parts that fit it, with service reminders and deals.")
         } actions: {
             NavigationLink {
                 VehiclePickerView()
