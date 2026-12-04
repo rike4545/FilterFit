@@ -49,6 +49,9 @@ struct AdBannerView: View {
                             width: proxy.size.width,
                             loadedHeight: $loadedHeight
                         )
+                        // Fixed 320x50 banner, centred in the strip.
+                        .frame(width: AdSizeBanner.size.width, height: AdSizeBanner.size.height)
+                        .frame(maxWidth: .infinity)
                     }
                 }
                 .frame(height: loadedHeight ?? 0)
@@ -69,7 +72,7 @@ private struct BannerRepresentable: UIViewRepresentable {
     let width: CGFloat
     @Binding var loadedHeight: CGFloat?
 
-    private var size: AdSize { largeAnchoredAdaptiveBanner(width: width) }
+    private var size: AdSize { AdSizeBanner }
 
     func makeCoordinator() -> Coordinator {
         Coordinator(screen: screen, loadedHeight: $loadedHeight)
