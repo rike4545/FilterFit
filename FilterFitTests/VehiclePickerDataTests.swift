@@ -70,3 +70,34 @@ struct VehiclePickerDataTests {
         #expect(purolator.allSatisfy { !($0.filterModel ?? "").contains("(alts:") })
     }
 }
+
+/// Fails every request as if the device had no connection.
+private final class OfflineURLProtocol: URLProtocol {
+    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+    override func startLoading() {
+        client?.urlProtocol(self, didFailWithError: URLError(.notConnectedToInternet))
+    }
+    override func stopLoading() {}
+}
+
+@MainActor
+struct VINDecodeOfflineTests {
+
+    private func makeOfflineModel(_ suite: String) throws -> AppModel {
+        let defaults = try #require(UserDefaults(suiteName: "VINDecodeOfflineTests.\(suite)"))
+        defaults.removePersistentDomain(forName: "VINDecodeOfflineTests.\(suite)")
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [OfflineURLProtocol.self]
+        return AppModel(defaults: defaults, session: URLSession(configuration: configuration))
+    }
+
+    /// These prefixes used to return a fixed demo vehicle when NHTSA could not
+    /// be reached, whatever the VIN's real year and engine were.
+    @Test(arguments: ["1FTFW1E50JFA12345", "1HGCM82633A004352", "5YJ3E1EA7KF317000"])
+    func offlineDecodeNamesNoVehicle(vin: String) async throws {
+        let model = try makeOfflineModel("offline")
+        #expect(await model.decodeVINDetailed(vin) == nil)
+        #expect(await model.decodeVIN(vin) == nil)
+    }
+}

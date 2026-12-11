@@ -1,0 +1,93 @@
+name: iOS Build and Tests
+
+# Builds the app for the iOS Simulator and runs the FilterFitTests unit tests
+# on a macOS runner, so a pull request shows a real compile and test result
+# instead of relying on a local Xcode run. UI tests are not run here.
+#
+# macOS runners cost more Actions minutes than Linux on a private repo; on a
+# public repo standard runners are not billed. Runs only on pull requests that
+# touch app code, the Xcode project or this workflow, and on demand.
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "FilterFit/**"
+      - "FilterFitTests/**"
+      - ".github/workflows/ios-build-test.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-build-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select the newest Xcode 26
+        run: |
+          ls -d /Applications/Xcode*.app
+          XCODE=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          echo "Using $XCODE"
+          sudo xcode-select -s "$XCODE/Contents/Developer"
+          xcodebuild -version
+
+      - name: Cache Swift packages
+        uses: actions/cache@v4
+        with:
+          path: .spm
+          key: spm-${{ runner.os }}-${{ hashFiles('FilterFit/FilterFit.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+          restore-keys: spm-${{ runner.os }}-
+
+      - name: List schemes
+        run: xcodebuild -list -project FilterFit/FilterFit.xcodeproj
+
+      - name: Pick an iPhone simulator
+        id: sim
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          data = json.load(sys.stdin)["devices"]
+          runtimes = sorted((r for r in data if "iOS" in r), key=lambda r: [int(x) for x in r.rsplit("iOS-", 1)[1].split("-")])
+          for runtime in reversed(runtimes):
+              for d in data[runtime]:
+                  if d["name"].startswith("iPhone"):
+                      print(d["udid"]); sys.exit(0)
+          sys.exit("no iPhone simulator found")
+          ')
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+          xcrun simctl list devices available | grep "$UDID"
+
+      - name: Build and run unit tests
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project FilterFit/FilterFit.xcodeproj \
+            -scheme FilterFit \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -only-testing:FilterFitTests \
+            -clonedSourcePackagesDirPath .spm \
+            -skipPackagePluginValidation \
+            -skipMacroValidation \
+            -resultBundlePath TestResults.xcresult \
+            CODE_SIGNING_ALLOWED=NO \
+            | tee xcodebuild.log | grep -E "error:|warning: unused|Test (Suite|Case|run)|✔|✘|◇|\*\* (BUILD|TEST)" || true
+          # grep can end the pipe early; rely on xcodebuild's own result.
+          grep -q "\*\* TEST SUCCEEDED \*\*" xcodebuild.log
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: |
+            TestResults.xcresult
+            xcodebuild.log
+          retention-days: 7

@@ -11,8 +11,13 @@ final class AppModel {
     /// whole target failed to compile and none of its tests could run.
     private let defaults: UserDefaults
 
-    init(defaults: UserDefaults = .standard) {
+    /// The session used for NHTSA requests. Injectable so tests can simulate
+    /// an offline device without touching the network.
+    private let session: URLSession
+
+    init(defaults: UserDefaults = .standard, session: URLSession = .shared) {
         self.defaults = defaults
+        self.session = session
         self.garage = GarageStore.load(from: defaults)
     }
 
@@ -1512,7 +1517,7 @@ final class AppModel {
     private func fetchJSON<T: Decodable>(url: URL) async throws -> T {
         var request = URLRequest(url: url)
         request.timeoutInterval = 20
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await session.data(for: request)
         guard let http = response as? HTTPURLResponse, 200..<300 ~= http.statusCode else {
             throw URLError(.badServerResponse)
         }
