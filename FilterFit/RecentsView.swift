@@ -50,13 +50,20 @@ struct RecentsView: View {
         NavigationLink {
             ResultsView(vehicle: record.vehicle, category: record.category)
         } label: {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("\(record.vehicle.displayName) • \(record.category.title)")
-                    .font(.dyslexic(.headline))
-                Text(record.vehicle.detailLine)
-                    .font(.dyslexic(.subheadline))
-                    .foregroundStyle(.secondary)
+            HStack(spacing: 14) {
+                IconTile(systemImage: record.category.systemImage, tint: record.category.tint, size: 40)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("\(record.vehicle.displayName) • \(record.category.title)")
+                        .font(.dyslexic(.headline))
+                    Text(record.vehicle.detailLine)
+                        .font(.dyslexic(.subheadline))
+                        .foregroundStyle(.secondary)
+                    Text(record.timestamp, format: .relative(presentation: .named))
+                        .font(.dyslexic(.caption))
+                        .foregroundStyle(.tertiary)
+                }
             }
+            .padding(.vertical, 2)
         }
         .swipeActions(edge: .trailing) {
             Button(role: .destructive) {

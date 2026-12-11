@@ -27,32 +27,32 @@ struct PurolatorBaseResolutionTests {
     // MARK: Resolution comes from the OEM number
 
     @Test func anOEMNumberOnFileResolvesToItsPublishedBase() async throws {
-        #expect(PurolatorCatalog.baseNumber(
+        #expect(PurolatorPartResolver.baseNumber(
             for: vehicle(make: "Toyota", model: "Camry"),
             category: .oilFilter,
             oemNumber: "90915-YZZF2"
         ) == "14476")
 
-        #expect(PurolatorCatalog.baseNumber(
+        #expect(PurolatorPartResolver.baseNumber(
             for: vehicle(make: "Toyota", model: "Camry", engine: "3.5L V6"),
             category: .oilFilter,
             oemNumber: "04152-YZZA1"
         ) == "25608")
 
         // Published Purolator interchanges also resolve for engine-air and cabin filters.
-        #expect(PurolatorCatalog.baseNumber(
+        #expect(PurolatorPartResolver.baseNumber(
             for: vehicle(make: "Honda", model: "Civic"),
             category: .engineAirFilter,
             oemNumber: "17220-5BA-A00"
         ) == "29151")
 
-        #expect(PurolatorCatalog.baseNumber(
+        #expect(PurolatorPartResolver.baseNumber(
             for: vehicle(make: "Toyota", model: "Camry"),
             category: .cabinAirFilter,
             oemNumber: "87139-06030"
         ) == "35479")
 
-        #expect(PurolatorCatalog.baseNumber(
+        #expect(PurolatorPartResolver.baseNumber(
             for: vehicle(make: "Toyota", model: "Camry"),
             category: .cabinAirFilter,
             oemNumber: "87139-50100"
@@ -62,12 +62,12 @@ struct PurolatorBaseResolutionTests {
     @Test func theSameModelResolvesDifferentlyPerEngine() async throws {
         // This is the whole reason the make/model table had to go: one key
         // cannot be right for both engines.
-        let fourCylinder = PurolatorCatalog.baseNumber(
+        let fourCylinder = PurolatorPartResolver.baseNumber(
             for: vehicle(make: "Toyota", model: "Camry", engine: "2.5L I4"),
             category: .oilFilter,
             oemNumber: "90915-YZZF2"
         )
-        let v6 = PurolatorCatalog.baseNumber(
+        let v6 = PurolatorPartResolver.baseNumber(
             for: vehicle(make: "Toyota", model: "Camry", engine: "3.5L V6"),
             category: .oilFilter,
             oemNumber: "04152-YZZA1"
@@ -93,7 +93,7 @@ struct PurolatorBaseResolutionTests {
         ]
         for (make, model, category) in cases {
             #expect(
-                PurolatorCatalog.baseNumber(
+                PurolatorPartResolver.baseNumber(
                     for: vehicle(make: make, model: model),
                     category: category,
                     oemNumber: nil
@@ -131,7 +131,7 @@ struct PurolatorBaseResolutionTests {
     }
 
     @Test func anUnknownOEMNumberYieldsNoBase() async throws {
-        #expect(PurolatorCatalog.baseNumber(
+        #expect(PurolatorPartResolver.baseNumber(
             for: vehicle(make: "Toyota", model: "Camry"),
             category: .oilFilter,
             oemNumber: "NOT-A-REAL-NUMBER"
@@ -143,7 +143,7 @@ struct PurolatorBaseResolutionTests {
         // number must not resolve to anything.
         for number in ["WL10010", "51394", "PH4967", "S4967", "CH9972"] {
             #expect(
-                PurolatorCatalog.baseNumber(
+                PurolatorPartResolver.baseNumber(
                     for: vehicle(make: "Toyota", model: "Camry"),
                     category: .oilFilter,
                     oemNumber: number
@@ -160,7 +160,7 @@ struct PurolatorBaseResolutionTests {
         // assigned to four different bases. Removed, so the tier is silent.
         for base in ["14476", "25608", "22500", "14612"] {
             #expect(
-                PurolatorCatalog.formattedPartNumber(
+                PurolatorPartResolver.formattedPartNumber(
                     tier: .twentyK, category: .oilFilter, base: base
                 ) == nil,
                 "20K must not offer a number for base \(base)"
@@ -170,14 +170,14 @@ struct PurolatorBaseResolutionTests {
 
     @Test func theOtherTiersStillBuildFromTheBase() async throws {
         // Removing the LX map must not have disturbed the prefix-based tiers.
-        let classic = PurolatorCatalog.formattedPartNumber(
+        let classic = PurolatorPartResolver.formattedPartNumber(
             tier: .classic, category: .oilFilter, base: "14476"
         )
         #expect(classic == "L14476")
 
         // Every non-20K oil tier yields a number ending in the base.
         for tier in PurolatorTier.allCases where tier != .twentyK {
-            let number = PurolatorCatalog.formattedPartNumber(
+            let number = PurolatorPartResolver.formattedPartNumber(
                 tier: tier, category: .oilFilter, base: "14476"
             )
             #expect(number?.hasSuffix("14476") == true, "\(tier) should build from the base")
@@ -186,7 +186,7 @@ struct PurolatorBaseResolutionTests {
 
     @Test func aNilBaseProducesNoPartNumberForAnyTier() async throws {
         for tier in PurolatorTier.allCases {
-            #expect(PurolatorCatalog.formattedPartNumber(
+            #expect(PurolatorPartResolver.formattedPartNumber(
                 tier: tier, category: .oilFilter, base: nil
             ) == nil)
         }
@@ -207,7 +207,7 @@ struct PurolatorBaseResolutionTests {
         ]
         for (number, base) in expected {
             #expect(
-                PurolatorCatalog.base(fromPurolatorNumber: number) == base,
+                PurolatorPartResolver.base(fromPurolatorNumber: number) == base,
                 "\(number) should reduce to \(base)"
             )
         }

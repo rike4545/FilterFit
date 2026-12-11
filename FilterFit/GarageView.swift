@@ -23,7 +23,8 @@ struct GarageView: View {
                             } label: {
                                 Label("Add Vehicle", systemImage: "plus")
                             }
-                            .buttonStyle(.borderedProminent)
+                            .buttonStyle(.glassProminent)
+                            .tint(AppColors.mainBlue)
                         }
                     }
                 } else {
@@ -33,10 +34,18 @@ struct GarageView: View {
                                 NavigationLink {
                                     CategoryPickerView(vehicle: v)
                                 } label: {
-                                    VStack(alignment: .leading, spacing: 4) {
-                                        Text(v.displayName).font(.dyslexic(.headline))
-                                        Text(v.detailLine).font(.dyslexic(.subheadline)).foregroundStyle(.secondary)
+                                    HStack(spacing: 14) {
+                                        IconTile(
+                                            systemImage: v.type.systemImage,
+                                            tint: model.selectedVehicle?.id == v.id ? AppColors.mainBlue : Color(.systemGray),
+                                            size: 40
+                                        )
+                                        VStack(alignment: .leading, spacing: 3) {
+                                            Text(v.displayName).font(.dyslexic(.headline))
+                                            Text(v.detailLine).font(.dyslexic(.subheadline)).foregroundStyle(.secondary)
+                                        }
                                     }
+                                    .padding(.vertical, 2)
                                 }
                                 .swipeActions(edge: .trailing) {
                                     Button(role: .destructive) {

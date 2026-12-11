@@ -297,3 +297,16 @@
 "Search RockAuto for \"%@\"" = "Search RockAuto for \"%@\"";
 "Search Amazon for \"%@\"" = "Search Amazon for \"%@\"";
 "Cross-Reference" = "Cross-Reference";
+
+/* Lookup and Results redesign */
+"Tools" = "Tools";
+"Change" = "Change";
+"Find the right filter in seconds" = "Find the right filter in seconds";
+"Pick your vehicle once. FilterFit shows the oil, air and cabin filters that fit it, plus service reminders." = "Pick your vehicle once. FilterFit shows the oil, air and cabin filters that fit it, plus service reminders.";
+"Choose Vehicle" = "Choose Vehicle";
+"Use a VIN instead" = "Use a VIN instead";
+"Finding parts that fit…" = "Finding parts that fit…";
+"Best match" = "Best match";
+"No matches yet" = "No matches yet";
+"FilterFit has no part numbers for this vehicle and part yet. Try a VIN lookup, or check the brand's own finder." = "FilterFit has no part numbers for this vehicle and part yet. Try a VIN lookup, or check the brand's own finder.";
+"Look up by VIN" = "Look up by VIN";

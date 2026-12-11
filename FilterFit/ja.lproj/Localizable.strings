@@ -298,3 +298,16 @@
 "Search RockAuto for \"%@\"" = "RockAuto で「%@」を検索";
 "Search Amazon for \"%@\"" = "Amazon で「%@」を検索";
 "Cross-Reference" = "互換品番";
+
+/* Lookup and Results redesign */
+"Tools" = "ツール";
+"Change" = "変更";
+"Find the right filter in seconds" = "最適なフィルターをすぐに見つける";
+"Pick your vehicle once. FilterFit shows the oil, air and cabin filters that fit it, plus service reminders." = "車両を一度選ぶだけで、FilterFit が適合するオイル・エア・キャビンフィルターと整備リマインダーを表示します。";
+"Choose Vehicle" = "車両を選択";
+"Use a VIN instead" = "VIN で調べる";
+"Finding parts that fit…" = "適合部品を検索中…";
+"Best match" = "おすすめ";
+"No matches yet" = "まだ結果がありません";
+"FilterFit has no part numbers for this vehicle and part yet. Try a VIN lookup, or check the brand's own finder." = "この車両と部品の品番はまだありません。VIN で調べるか、ブランド公式の検索ページを確認してください。";
+"Look up by VIN" = "VIN で検索";

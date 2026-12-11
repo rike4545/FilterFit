@@ -267,6 +267,22 @@ enum FilterInterchange {
             ]
         ),
         FilterInterchangeGroup(
+            // GM 1.4L turbo engine air, Chevrolet Trax and Buick Encore
+            // 2013–2022. Source: FRAM CA11501 product page and its interchange
+            // table (ACDelco A3184C, GM 95021102, Purolator A26319, WIX WA10255,
+            // STP SA11501), https://www.fram.com/fram-extra-guard-air-filter-flex-panel-ca11501
+            oem: "95021102",
+            category: .engineAirFilter,
+            application: "GM 1.4L turbo engine air (Chevrolet Trax, Buick Encore 2013–2022)",
+            parts: [
+                "fram": "CA11501",
+                "acdelco": "A3184C",
+                "purolator": "A26319",
+                "wix": "WA10255",
+                "stp": "SA11501"
+            ]
+        ),
+        FilterInterchangeGroup(
             oem: "17220-5BA-A00",
             category: .engineAirFilter,
             application: "Honda Civic engine air (2016–2018 catalog application)",

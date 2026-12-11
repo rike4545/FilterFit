@@ -87,21 +87,44 @@ enum CrossReferenceCatalog {
             years: 2015...2031
         ),
         PartCrossReference(
+            // WIX's own catalog lists 57047 for the 2GR-FE in the Camry XV40
+            // (2006–2011) and XV50 (2011–2017), Avalon, Highlander and Lexus
+            // ES/RX — the same cartridge the later 2GR-FKS takes. Kept apart
+            // from the group above so its years don't stretch back over the
+            // 2GR-FSE, which that catalog doesn't confirm.
+            application: "Toyota / Lexus 3.5L V6 2GR-FE cartridge (Camry, Avalon, Highlander, Sienna, RAV4, ES 350, RX 350)",
+            category: .oilFilter,
+            parts: [
+                CrossRefPart(brand: "OEM (Toyota)", partNumber: "04152-YZZA1"),
+                CrossRefPart(brand: "FRAM", partNumber: "CH9972"),
+                CrossRefPart(brand: "WIX", partNumber: "57047"),
+                CrossRefPart(brand: "Mobil 1", partNumber: "M1C-251A"),
+                CrossRefPart(brand: "Purolator", partNumber: "PL25608"),
+                CrossRefPart(brand: "WIX XP", partNumber: "57047XP"),
+                CrossRefPart(brand: "NAPA Gold", partNumber: "7047"),
+                CrossRefPart(brand: "NAPA Platinum", partNumber: "47047")
+            ],
+            makes: ["toyota", "lexus"],
+            engineIncludes: ["2gr-fe"],
+            engineExcludes: ["hybrid"],
+            years: 2005...2018
+        ),
+        PartCrossReference(
             application: "Honda / Acura gas spin-on (Civic, Accord, CR-V, Pilot, TLX, etc.)",
             category: .oilFilter,
             parts: [
                 CrossRefPart(brand: "OEM (Honda)", partNumber: "15400-PLM-A02"),
                 CrossRefPart(brand: "FRAM", partNumber: "PH7317"),
-                CrossRefPart(brand: "WIX", partNumber: "51365"),
+                CrossRefPart(brand: "WIX", partNumber: "51356"),
                 CrossRefPart(brand: "Purolator", partNumber: "L14610"),
                 CrossRefPart(brand: "Bosch", partNumber: "3330"),
                 CrossRefPart(brand: "Mobil 1", partNumber: "M1-110A"),
                 CrossRefPart(brand: "STP", partNumber: "S7317"),
                 CrossRefPart(brand: "Premium Guard", partNumber: "PG4612"),
                 CrossRefPart(brand: "ECOGARD", partNumber: "X4612"),
-                CrossRefPart(brand: "WIX XP", partNumber: "51365XP"),
-                CrossRefPart(brand: "NAPA Gold", partNumber: "1365"),
-                CrossRefPart(brand: "NAPA Platinum", partNumber: "41365")
+                CrossRefPart(brand: "WIX XP", partNumber: "57356XP"),
+                CrossRefPart(brand: "NAPA Gold", partNumber: "1356"),
+                CrossRefPart(brand: "NAPA Platinum", partNumber: "41356")
             ],
             makes: ["honda", "acura"],
             engineExcludes: ["hybrid", "electric"],
@@ -408,10 +431,26 @@ enum CrossReferenceCatalog {
             engineExcludes: ["duratec", "hybrid", "ecoboost", "diesel"],
             years: 2010...2012
         ),
+        // First-generation GM 1.4L turbo cartridges (Trax, Encore, Sonic,
+        // 2011–2015 Cruze). Manual lookup only: the housing decides which one a
+        // vehicle takes, so the results screen asks about the cap instead of
+        // matching either group. See GMTurboOilHousing for sources.
+        PartCrossReference(
+            application: "GM 1.4L turbo cartridge, Hengst housing (black smooth cap): Trax, Encore, Sonic, Cruze",
+            category: .oilFilter,
+            parts: GMTurboOilHousing.hengst.parts
+        ),
+        PartCrossReference(
+            application: "GM 1.4L turbo cartridge, UFI housing (dark brown ribbed cap): Trax, Encore, Sonic, Cruze",
+            category: .oilFilter,
+            parts: GMTurboOilHousing.ufi.parts
+        ),
         PartCrossReference(
             // GM Ecotec turbo (1.4/1.5/2.0L). OEM only. The 1.2/1.3L turbo I3 uses a
-            // different filter and is not matched.
-            application: "GM Ecotec 1.4–2.0L turbo (Malibu, Cruze, Equinox, Terrain, Encore)",
+            // different filter and is not matched. Nor is the first-generation
+            // 1.4L turbo in the Trax, Encore, Sonic and 2011–2015 Cruze, which
+            // takes a cartridge (GMTurboOilHousing), not this spin-on.
+            application: "GM Ecotec 1.4–2.0L turbo (Malibu, Cruze, Equinox, Terrain)",
             category: .oilFilter,
             parts: [
                 CrossRefPart(brand: "OEM (ACDelco)", partNumber: "PF64")
@@ -556,6 +595,11 @@ enum CrossReferenceCatalog {
     /// platform, or nil when we have no confident match (caller defers to the
     /// official finder rather than guessing).
     static func oilFitment(make: String, model: String, engine: String, year: Int) -> PartCrossReference? {
+        // The first-generation 1.4L turbo takes one of two cartridges depending
+        // on its housing, which no engine string can settle.
+        if GMTurboOilHousing.applies(make: make, model: model, engine: engine, year: year) {
+            return nil
+        }
         let m = make.lowercased()
         let e = engine.lowercased()
         return groups.first { g in
