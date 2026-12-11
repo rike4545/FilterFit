@@ -220,7 +220,7 @@ struct LookupTabView: View {
             } label: {
                 actionRow(
                     title: "Scan a filter or part",
-                    subtitle: "Use the camera and on-device intelligence",
+                    subtitle: "Point the camera at the box or label",
                     systemImage: "barcode.viewfinder",
                     tint: AppColors.mainBlue
                 )
@@ -232,9 +232,9 @@ struct LookupTabView: View {
             } label: {
                 actionRow(
                     title: "Decode a VIN",
-                    subtitle: "Identify vehicle, trim and engine details",
+                    subtitle: "Fill in year, make, model and engine for you",
                     systemImage: "viewfinder.circle",
-                    tint: AppColors.resultsGreen
+                    tint: AppColors.mainBlue
                 )
             }
             .buttonStyle(.plain)
@@ -244,9 +244,9 @@ struct LookupTabView: View {
             } label: {
                 actionRow(
                     title: "Cross-reference a part",
-                    subtitle: "Compare known equivalents across brands",
+                    subtitle: "Find the same filter from other brands",
                     systemImage: "arrow.left.arrow.right.circle",
-                    tint: .orange
+                    tint: AppColors.mainBlue
                 )
             }
             .buttonStyle(.plain)
