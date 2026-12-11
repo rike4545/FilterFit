@@ -160,7 +160,7 @@ struct PurolatorBaseResolutionTests {
         // assigned to four different bases. Removed, so the tier is silent.
         for base in ["14476", "25608", "22500", "14612"] {
             #expect(
-                PurolatorCatalog.formattedPartNumber(
+                PurolatorPartResolver.formattedPartNumber(
                     tier: .twentyK, category: .oilFilter, base: base
                 ) == nil,
                 "20K must not offer a number for base \(base)"
@@ -170,14 +170,14 @@ struct PurolatorBaseResolutionTests {
 
     @Test func theOtherTiersStillBuildFromTheBase() async throws {
         // Removing the LX map must not have disturbed the prefix-based tiers.
-        let classic = PurolatorCatalog.formattedPartNumber(
+        let classic = PurolatorPartResolver.formattedPartNumber(
             tier: .classic, category: .oilFilter, base: "14476"
         )
         #expect(classic == "L14476")
 
         // Every non-20K oil tier yields a number ending in the base.
         for tier in PurolatorTier.allCases where tier != .twentyK {
-            let number = PurolatorCatalog.formattedPartNumber(
+            let number = PurolatorPartResolver.formattedPartNumber(
                 tier: tier, category: .oilFilter, base: "14476"
             )
             #expect(number?.hasSuffix("14476") == true, "\(tier) should build from the base")
@@ -186,7 +186,7 @@ struct PurolatorBaseResolutionTests {
 
     @Test func aNilBaseProducesNoPartNumberForAnyTier() async throws {
         for tier in PurolatorTier.allCases {
-            #expect(PurolatorCatalog.formattedPartNumber(
+            #expect(PurolatorPartResolver.formattedPartNumber(
                 tier: tier, category: .oilFilter, base: nil
             ) == nil)
         }
@@ -207,7 +207,7 @@ struct PurolatorBaseResolutionTests {
         ]
         for (number, base) in expected {
             #expect(
-                PurolatorCatalog.base(fromPurolatorNumber: number) == base,
+                PurolatorPartResolver.base(fromPurolatorNumber: number) == base,
                 "\(number) should reduce to \(base)"
             )
         }
