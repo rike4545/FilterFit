@@ -19,7 +19,9 @@ Nothing here is a bug report. These are unbuilt features.
 `moreEngineSensitiveSubmodelTablesNarrowFilterRelevantEngines`,
 `truckTrimEngineTablesDriveOilFilterSpecificity`
 
-Needed: `AppModel.trimOptions(year:make:model:)`, and year/trim/engine tables
+`AppModel.trimOptions(year:make:model:)` now exists and reads `TrimCatalog`
+only; the four-vehicle demo catalog that used to override it is gone. Still
+needed: year/trim/engine tables
 covering roughly fifteen manufacturers — e.g. that a 2018 F-150 Raptor offers
 only the 3.5L High Output EcoBoost, a 2020 CR-V LX only the 2.4L, a 2022 Ram
 1500 TRX only the 6.2L supercharged HEMI.
@@ -81,9 +83,10 @@ These expect one card with `brand == "Purolator"` and
 `PurolatorPartResolver` supersedes this: it returns one card per tier
 (Classic / ONE / BOSS / 20K), so no card is named plain "Purolator" and the
 alternates appear as separate results instead of parenthesised text. The tests
-would need rewriting to the tiered shape, not restoring — and
-`AppModel.authoritativeFilterModel`'s Purolator branch is now unreachable for
-the same reason, which is worth cleaning up.
+would need rewriting to the tiered shape, not restoring. The unreachable
+Purolator branch in `AppModel.authoritativeFilterModel` has been removed, and
+`VehiclePickerDataTests` checks that no Purolator card carries parenthesised
+alternates.
 
 ## Other
 

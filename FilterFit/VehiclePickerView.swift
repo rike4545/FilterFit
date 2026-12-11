@@ -192,15 +192,6 @@ struct VehiclePickerView: View {
 
     private var engineOptions: [String] {
         guard !selectedMake.isEmpty, !effectiveModel.isEmpty else { return ["Unspecified"] }
-
-        // Prefer engines specific to the chosen trim when the catalog has them.
-        if !selectedTrim.isEmpty {
-            let trimEngines = model.availableEngines(
-                year: selectedYear, make: selectedMake, model: effectiveModel, trim: selectedTrim
-            )
-            if !trimEngines.isEmpty { return trimEngines }
-        }
-
         return model.engineOptions(year: selectedYear, make: selectedMake, model: effectiveModel)
     }
 

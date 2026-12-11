@@ -4,9 +4,6 @@ import Observation
 @MainActor
 @Observable
 final class AppModel {
-    // Data
-    private(set) var catalog: PartsCatalog = PartsCatalog.sample()
-
     /// Where this model reads and writes its stored state.
     ///
     /// Injectable because the test target already assumed it was: three test
@@ -48,20 +45,6 @@ final class AppModel {
 
     // MARK: Vehicle pickers
 
-    func availableYears() -> [Int] {
-        Array(Set(catalog.vehicles.map { $0.year })).sorted()
-    }
-
-    func availableMakes(year: Int) -> [String] {
-        Array(Set(catalog.vehicles.filter { $0.year == year }.map { $0.make }))
-            .sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
-    }
-
-    func availableModels(year: Int, make: String) -> [String] {
-        Array(Set(catalog.vehicles.filter { $0.year == year && $0.make == make }.map { $0.model }))
-            .sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
-    }
-
     func engineOptions(year: Int, make: String, model: String) -> [String] {
         let mapped = mappedEngineOptions(year: year, make: make, model: model)
         if !mapped.isEmpty {
@@ -70,21 +53,9 @@ final class AppModel {
 
         // Curated real-world engines for the make/model, with "Unspecified" kept
         // as a final option for buyers who aren't sure which engine they have.
-        // Checked before the seeded demo rows below: `PartsCatalog.sample()` holds
-        // four placeholder vehicles with a single engine each, and letting those
-        // win meant a 2018 F-150 offered only "3.5 EcoBoost" instead of its five
-        // real engines — which also blocked any engine-aware filter match.
         if let curated = EngineCatalog.engines(make: make, model: model, year: year), !curated.isEmpty {
             return curated + ["Unspecified"]
         }
-
-        let seeded = Array(Set(catalog.vehicles.filter {
-            $0.year == year && $0.make.caseInsensitiveCompare(make) == .orderedSame &&
-            $0.model.caseInsensitiveCompare(model) == .orderedSame
-        }.map { $0.engine }))
-        .sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
-
-        if !seeded.isEmpty { return seeded }
 
         return ["Unspecified"]
     }
@@ -101,26 +72,12 @@ final class AppModel {
         }
     }
 
-    func availableTrims(year: Int, make: String, model: String) -> [String] {
-        Array(Set(catalog.vehicles.filter { $0.year == year && $0.make == make && $0.model == model }.map { $0.trim }))
-            .sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
-    }
-
-    /// Trim options for the picker: demo-catalog trims first (when present), then
-    /// the curated real-world trim lineup for this make/model. Returns an empty
-    /// array only when we have nothing — the caller then shows a generic list.
-    /// Curated trims keep their authored order (e.g. LX → Sport → Touring).
+    /// Trim options for the picker: the curated real-world trim lineup for this
+    /// make/model/year. Returns an empty array only when we have nothing — the
+    /// caller then shows a generic list. Curated trims keep their authored order
+    /// (e.g. LX → Sport → Touring).
     func trimOptions(year: Int, make: String, model: String) -> [String] {
-        let catalogTrims = availableTrims(year: year, make: make, model: model)
-        if !catalogTrims.isEmpty { return catalogTrims }
-        return TrimCatalog.trims(make: make, model: model, year: year) ?? []
-    }
-
-    func availableEngines(year: Int, make: String, model: String, trim: String) -> [String] {
-        Array(Set(catalog.vehicles.filter {
-            $0.year == year && $0.make == make && $0.model == model && $0.trim == trim
-        }.map { $0.engine }))
-        .sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
+        TrimCatalog.trims(make: make, model: model, year: year) ?? []
     }
 
     /// NHTSA returns submodels (e.g. "Civic Si", "Mustang Mach-E") as flat
@@ -175,16 +132,6 @@ final class AppModel {
             let submodels = Array(Set(groups[base] ?? [base]))
                 .sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
             return (base: base, submodels: submodels)
-        }
-    }
-
-    func allVehicles() -> [VehicleSpec] {
-        catalog.vehicles.sorted {
-            if $0.year != $1.year { return $0.year > $1.year }
-            if $0.make != $1.make { return $0.make < $1.make }
-            if $0.model != $1.model { return $0.model < $1.model }
-            if $0.trim != $1.trim { return $0.trim < $1.trim }
-            return $0.engine < $1.engine
         }
     }
 
@@ -584,15 +531,6 @@ final class AppModel {
             brandKey.contains("mobil") &&
             (engine.contains("3.5") || engine.contains("v6") || engine.contains("2gr")) {
             return "M1C-251A"
-        }
-
-        // User-provided Purolator options for same platform/engine.
-        if vehicle.year == 2011 &&
-            make == "toyota" &&
-            model == "camry" &&
-            brandKey.contains("purolator") &&
-            (engine.contains("3.5") || engine.contains("v6") || engine.contains("2gr")) {
-            return "PL25608 (alts: PBL25608, L25608)"
         }
 
         return nil
@@ -1053,77 +991,6 @@ final class AppModel {
         }
 
         return offers
-    }
-
-    func parts(for vehicle: VehicleSpec, category: FilterCategory) -> [PartFitment] {
-        // Exact vehicle/category fitments first.
-        let exact = catalog.fitments
-            .filter { $0.vehicleID == vehicle.id && $0.category == category }
-        if !exact.isEmpty {
-            return sortedPriority(exact)
-        }
-
-        // Fallback: same make/model in catalog, nearest year/trim/engine.
-        let compatibleVehicles = catalog.vehicles.filter {
-            $0.make.caseInsensitiveCompare(vehicle.make) == .orderedSame &&
-            $0.model.caseInsensitiveCompare(vehicle.model) == .orderedSame
-        }
-        guard !compatibleVehicles.isEmpty else { return [] }
-
-        let fallbackVehicle = compatibleVehicles.min {
-            fallbackScore(candidate: $0, selected: vehicle) < fallbackScore(candidate: $1, selected: vehicle)
-        }
-        guard let fallbackVehicle else { return [] }
-
-        let fallbackFitments = catalog.fitments.filter {
-            $0.vehicleID == fallbackVehicle.id && $0.category == category
-        }
-        let annotated = fallbackFitments.enumerated().map { index, item in
-            PartFitment(
-                id: "\(item.id)|fallback|\(vehicle.id)|\(index)",
-                vehicleID: vehicle.id,
-                category: item.category,
-                rank: item.rank,
-                brand: item.brand,
-                partNumber: item.partNumber,
-                oemNumber: item.oemNumber,
-                notes: appendedApproximationNote(existing: item.notes, fallbackVehicle: fallbackVehicle),
-                confidence: .verify
-            )
-        }
-        return sortedPriority(annotated)
-    }
-
-    private func sortedPriority(_ items: [PartFitment]) -> [PartFitment] {
-        let pri = items.filter { $0.isPriorityBrand }.sorted { $0.rank < $1.rank }
-        let rest = items.filter { !$0.isPriorityBrand }.sorted { $0.rank < $1.rank }
-        return pri + rest
-    }
-
-    private func fallbackScore(candidate: VehicleSpec, selected: VehicleSpec) -> Int {
-        var score = abs(candidate.year - selected.year) * 4
-
-        if candidate.trim.caseInsensitiveCompare(selected.trim) == .orderedSame {
-            score -= 3
-        } else if candidate.trim.lowercased().contains(selected.trim.lowercased()) ||
-                    selected.trim.lowercased().contains(candidate.trim.lowercased()) {
-            score -= 1
-        }
-
-        if candidate.engine.caseInsensitiveCompare(selected.engine) == .orderedSame {
-            score -= 3
-        } else if candidate.engine.lowercased().contains(selected.engine.lowercased()) ||
-                    selected.engine.lowercased().contains(candidate.engine.lowercased()) {
-            score -= 1
-        }
-
-        return score
-    }
-
-    private func appendedApproximationNote(existing: String?, fallbackVehicle: VehicleSpec) -> String {
-        let prefix = "Closest catalog match used: \(fallbackVehicle.displayName) • \(fallbackVehicle.detailLine). Verify before purchase."
-        guard let existing, !existing.isEmpty else { return prefix }
-        return "\(existing) \(prefix)"
     }
 
     func oilLookupSources(for vehicle: VehicleSpec) -> [LiveLookupSource] {
@@ -1756,19 +1623,6 @@ final class AppModel {
         VINInput.normalize(vin)
     }
 
-    private func decodeVINDemoPrefix(_ vin: String) -> VehicleSpec? {
-        if vin.hasPrefix("1HGCM") {
-            return catalog.vehicles.first(where: { $0.make == "Honda" && $0.model == "Accord" })
-        }
-        if vin.hasPrefix("5YJ3E") {
-            return catalog.vehicles.first(where: { $0.make == "Tesla" && $0.model == "Model 3" })
-        }
-        if vin.hasPrefix("1FTFW") {
-            return catalog.vehicles.first(where: { $0.make == "Ford" && $0.model == "F-150" })
-        }
-        return nil
-    }
-
     /// Decodes a VIN via NHTSA vPIC and returns the resolved vehicle plus a
     /// labeled breakdown of the trim/engine attributes worth surfacing. Field
     /// labels come from the vPIC data dictionary (GetVehicleVariableList).
@@ -1780,7 +1634,7 @@ final class AppModel {
             let url = URL(string: "https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinExtended/\(normalized)?format=json"),
             let response: NHTSAVinExtendedResponse = try? await fetchJSON(url: url)
         else {
-            return decodeVINDemoPrefix(normalized).map { VINDecodeResult(vehicle: $0, attributes: []) }
+            return nil
         }
 
         // Index non-empty decoded values by both variable name and id.
@@ -1797,7 +1651,7 @@ final class AppModel {
         let rawMake = valueByName["Make"] ?? ""
         let rawModel = valueByName["Model"] ?? ""
         guard !rawMake.isEmpty || !rawModel.isEmpty else {
-            return decodeVINDemoPrefix(normalized).map { VINDecodeResult(vehicle: $0, attributes: []) }
+            return nil
         }
 
         let make = rawMake.isEmpty ? "Unknown" : rawMake.capitalized

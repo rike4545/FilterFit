@@ -140,7 +140,7 @@ struct VINDecodeView: View {
             decoded = result
         } else {
             decoded = nil
-            errorText = "Couldn't decode that VIN. Check the characters and try again."
+            errorText = "Couldn't decode that VIN. Check the characters and your internet connection, then try again."
         }
     }
 
