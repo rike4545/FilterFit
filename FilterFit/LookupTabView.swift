@@ -20,6 +20,8 @@ struct LookupTabView: View {
                         emptyVehicleCard
                     }
 
+                    SectionLabel("Tools")
+                        .padding(.top, 4)
                     quickActions
                     dealsCard
                 }
@@ -51,13 +53,8 @@ struct LookupTabView: View {
 
     private func currentVehicleCard(_ vehicle: VehicleSpec) -> some View {
         VStack(alignment: .leading, spacing: 16) {
-            HStack(alignment: .top, spacing: 12) {
-                Image(systemName: "car.fill")
-                    .font(.dyslexic(.title2))
-                    .foregroundStyle(AppColors.mainBlue)
-                    .frame(width: 46, height: 46)
-                    .background(AppColors.mainBlue.opacity(0.12), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    .accessibilityHidden(true)
+            HStack(alignment: .center, spacing: 14) {
+                IconTile(systemImage: vehicle.type.systemImage, tint: AppColors.mainBlue, size: 52)
 
                 VStack(alignment: .leading, spacing: 3) {
                     Text("CURRENT VEHICLE")
@@ -65,7 +62,7 @@ struct LookupTabView: View {
                         .foregroundStyle(.secondary)
 
                     Text(vehicle.displayName)
-                        .font(.dyslexic(.title3).weight(.semibold))
+                        .font(.dyslexic(.title2).weight(.bold))
                         .foregroundStyle(.primary)
 
                     Text(vehicle.detailLine)
@@ -82,24 +79,23 @@ struct LookupTabView: View {
                 Button {
                     model.saveToGarage(vehicle)
                 } label: {
-                    Label("Save", systemImage: "plus.circle")
+                    Label("Save", systemImage: "bookmark")
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.glass)
+                .controlSize(.large)
 
                 NavigationLink {
-                    CategoryPickerView(vehicle: vehicle)
+                    VehiclePickerView()
                 } label: {
-                    Label("All Parts", systemImage: "square.grid.2x2")
+                    Label("Change", systemImage: "arrow.left.arrow.right")
                         .frame(maxWidth: .infinity)
-                        .foregroundStyle(AppColors.foreground(on: AppColors.mainBlue))
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(AppColors.mainBlue)
+                .buttonStyle(.glass)
+                .controlSize(.large)
             }
         }
-        .padding(18)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .ffCard(padding: 18, cornerRadius: 24)
         .accessibilityElement(children: .contain)
     }
 
@@ -115,10 +111,8 @@ struct LookupTabView: View {
                 NavigationLink {
                     ResultsView(vehicle: vehicle, category: category)
                 } label: {
-                    VStack(alignment: .leading, spacing: 9) {
-                        Image(systemName: category.systemImage)
-                            .font(.dyslexic(.headline))
-                            .foregroundStyle(AppColors.mainBlue)
+                    VStack(alignment: .leading, spacing: 10) {
+                        IconTile(systemImage: category.systemImage, tint: category.tint, size: 34)
 
                         Text(category.title)
                             .font(.dyslexic(.subheadline).weight(.semibold))
@@ -126,9 +120,10 @@ struct LookupTabView: View {
                             .lineLimit(2)
                             .minimumScaleFactor(0.85)
                     }
-                    .frame(maxWidth: .infinity, minHeight: 76, alignment: .leading)
+                    .frame(maxWidth: .infinity, minHeight: 84, alignment: .leading)
                     .padding(12)
                     .background(Color(.tertiarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("\(category.title) results for \(vehicle.displayName)")
@@ -146,10 +141,7 @@ struct LookupTabView: View {
                     model.selectedVehicle = vehicle
                 } label: {
                     HStack(spacing: 12) {
-                        Image(systemName: "car.fill")
-                            .foregroundStyle(AppColors.mainBlue)
-                            .frame(width: 38, height: 38)
-                            .background(AppColors.mainBlue.opacity(0.10), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                        IconTile(systemImage: vehicle.type.systemImage, tint: AppColors.mainBlue, size: 38)
 
                         VStack(alignment: .leading, spacing: 2) {
                             Text(vehicle.displayName)
@@ -181,40 +173,52 @@ struct LookupTabView: View {
                 VehiclePickerView()
             } label: {
                 Label("Add another vehicle", systemImage: "plus")
-                    .foregroundStyle(AppColors.foreground(on: AppColors.mainBlue))
+                    .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.glassProminent)
+            .controlSize(.large)
             .tint(AppColors.mainBlue)
         }
-        .padding(18)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .ffCard(padding: 18, cornerRadius: 24)
     }
 
     private var emptyVehicleCard: some View {
-        ContentUnavailableView {
-            Label("No Vehicle Selected", systemImage: "car.circle")
-        } description: {
-            Text("Choose a vehicle to see the filters and parts that fit it, with service reminders and deals.")
-        } actions: {
+        VStack(spacing: 14) {
+            IconTile(systemImage: "car.fill", tint: AppColors.mainBlue, size: 64)
+
+            Text("Find the right filter in seconds")
+                .font(.dyslexic(.title2).weight(.bold))
+                .multilineTextAlignment(.center)
+
+            Text("Pick your vehicle once. FilterFit shows the oil, air and cabin filters that fit it, plus service reminders.")
+                .font(.dyslexic(.subheadline))
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+
             NavigationLink {
                 VehiclePickerView()
             } label: {
-                Label("Select Vehicle", systemImage: "car.fill")
-                    .foregroundStyle(AppColors.foreground(on: AppColors.mainBlue))
+                Label("Choose Vehicle", systemImage: "car.fill")
+                    .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.glassProminent)
+            .controlSize(.large)
             .tint(AppColors.mainBlue)
+
+            NavigationLink {
+                VINDecodeView()
+            } label: {
+                Label("Use a VIN instead", systemImage: "barcode")
+                    .font(.dyslexic(.subheadline).weight(.semibold))
+            }
         }
-        .padding(.vertical, 8)
+        .padding(.vertical, 12)
         .frame(maxWidth: .infinity)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .ffCard(padding: 20, cornerRadius: 24)
     }
 
     private var quickActions: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Quick Actions")
-                .font(.dyslexic(.headline))
-
+        VStack(alignment: .leading, spacing: 4) {
             NavigationLink {
                 PartScannerView()
             } label: {
@@ -233,8 +237,8 @@ struct LookupTabView: View {
                 actionRow(
                     title: "Decode a VIN",
                     subtitle: "Fill in year, make, model and engine for you",
-                    systemImage: "viewfinder.circle",
-                    tint: AppColors.mainBlue
+                    systemImage: "barcode",
+                    tint: .indigo
                 )
             }
             .buttonStyle(.plain)
@@ -245,24 +249,18 @@ struct LookupTabView: View {
                 actionRow(
                     title: "Cross-reference a part",
                     subtitle: "Find the same filter from other brands",
-                    systemImage: "arrow.left.arrow.right.circle",
-                    tint: AppColors.mainBlue
+                    systemImage: "arrow.left.arrow.right",
+                    tint: .orange
                 )
             }
             .buttonStyle(.plain)
         }
-        .padding(18)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .ffCard(padding: 14, cornerRadius: 24)
     }
 
     private func actionRow(title: String, subtitle: String, systemImage: String, tint: Color) -> some View {
         HStack(spacing: 13) {
-            Image(systemName: systemImage)
-                .font(.dyslexic(.title3))
-                .foregroundStyle(tint)
-                .frame(width: 42, height: 42)
-                .background(tint.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .accessibilityHidden(true)
+            IconTile(systemImage: systemImage, tint: tint, size: 38)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
@@ -279,7 +277,7 @@ struct LookupTabView: View {
                 .foregroundStyle(.tertiary)
                 .accessibilityHidden(true)
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, 6)
         .contentShape(Rectangle())
     }
 
@@ -289,11 +287,7 @@ struct LookupTabView: View {
             DealsView()
         } label: {
             HStack(spacing: 14) {
-                Image(systemName: "tag.fill")
-                    .font(.dyslexic(.title3))
-                    .foregroundStyle(AppColors.foreground(on: AppColors.mainBlue))
-                    .frame(width: 46, height: 46)
-                    .background(AppColors.mainBlue, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                IconTile(systemImage: "tag.fill", tint: .pink, size: 44)
 
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Deals & Savings")
@@ -310,8 +304,7 @@ struct LookupTabView: View {
                 Image(systemName: "chevron.right")
                     .foregroundStyle(.tertiary)
             }
-            .padding(18)
-            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .ffCard(padding: 18, cornerRadius: 24)
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
@@ -326,11 +319,7 @@ struct LookupTabView: View {
             VehicleProfileView(vehicle: vehicle)
         } label: {
             HStack(spacing: 14) {
-                Image(systemName: "wrench.and.screwdriver.fill")
-                    .font(.dyslexic(.title3))
-                    .foregroundStyle(plan.urgencyColor)
-                    .frame(width: 46, height: 46)
-                    .background(plan.urgencyColor.opacity(0.12), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                IconTile(systemImage: "wrench.and.screwdriver.fill", tint: plan.urgencyColor, size: 44)
 
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 8) {
@@ -346,7 +335,7 @@ struct LookupTabView: View {
                     Text(plan.milesRemaining == 0
                          ? "Due now"
                          : "\(plan.milesRemaining.formatted(.number.grouping(.automatic))) mi remaining")
-                        .font(.dyslexic(.headline))
+                        .font(.dyslexic(.title3).weight(.bold))
                         .foregroundStyle(.primary)
 
                     Text("Around \(plan.nextDueDate.formatted(date: .abbreviated, time: .omitted)) • \(plan.nextDueMileage.formatted(.number.grouping(.automatic))) mi")
@@ -359,8 +348,7 @@ struct LookupTabView: View {
                 Image(systemName: "chevron.right")
                     .foregroundStyle(.tertiary)
             }
-            .padding(18)
-            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .ffCard(padding: 18, cornerRadius: 24)
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)

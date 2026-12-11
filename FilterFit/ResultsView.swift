@@ -9,6 +9,7 @@ struct ResultsView: View {
     @State private var recommendations: [FilterRecommendation] = []
     @State private var reportingRecommendation: FilterRecommendation?
     @State private var confirmedRecommendationIDs: Set<String> = []
+    @State private var hasLoaded = false
 
     var body: some View {
         ScrollView {
@@ -26,8 +27,26 @@ struct ResultsView: View {
                     TireGuidanceCard()
                 }
 
+                if !hasLoaded {
+                    ProgressView("Finding parts that fit…")
+                        .font(.dyslexic(.subheadline))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 32)
+                } else if recommendations.isEmpty && category != .tires {
+                    emptyState
+                }
+
                 ForEach(displayedRecommendations) { recommendation in
-                    VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 12) {
+                        if recommendation.id == bestMatchID {
+                            Label("Best match", systemImage: "star.fill")
+                                .font(.dyslexic(.caption).weight(.bold))
+                                .foregroundStyle(AppColors.foreground(on: AppColors.resultsGreen))
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 4)
+                                .background(AppColors.resultsGreen, in: Capsule())
+                        }
+
                         HStack(alignment: .firstTextBaseline) {
                             VStack(alignment: .leading, spacing: 2) {
                                 if recommendation.isAdvisory {
@@ -58,15 +77,18 @@ struct ResultsView: View {
                         }
 
                         if let filterModel = recommendation.filterModel {
-                            HStack(spacing: 8) {
-                                Text("\(partLabel):")
-                                    .font(.dyslexic(.subheadline).weight(.semibold))
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(partLabel)
+                                    .font(.dyslexic(.caption).weight(.semibold))
                                     .foregroundStyle(.secondary)
                                 Text(filterModel)
-                                    .font(.dyslexic(.title3).bold().monospacedDigit())
+                                    .font(.partNumber(.title, weight: .bold))
                                     .foregroundStyle(.primary)
+                                    .minimumScaleFactor(0.7)
+                                    .lineLimit(1)
                                     .textSelection(.enabled)
                             }
+                            .accessibilityElement(children: .combine)
                         } else if !recommendation.isAdvisory {
                             Label("Confirm the exact \(partNoun) using a source below.", systemImage: "arrow.down.circle")
                                 .font(.dyslexic(.subheadline).weight(.semibold))
@@ -94,21 +116,18 @@ struct ResultsView: View {
                                             .font(.dyslexic(.subheadline).bold())
                                         Text("on \(primaryBuy.merchant)")
                                             .font(.dyslexic(.caption2))
-                                            .foregroundStyle(AppColors.foreground(on: AppColors.mainBlue).opacity(0.85))
+                                            .opacity(0.85)
                                     }
                                     Spacer()
                                     Image(systemName: "arrow.up.right")
                                         .font(.dyslexic(.caption).bold())
                                         .accessibilityHidden(true)
                                 }
-                                .foregroundStyle(AppColors.foreground(on: AppColors.mainBlue))
-                                .padding(.horizontal, 14)
-                                .padding(.vertical, 12)
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                                .background(AppColors.mainBlue)
-                                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.glassProminent)
+                            .controlSize(.large)
+                            .tint(AppColors.mainBlue)
                             .padding(.top, 2)
                         }
 
@@ -136,7 +155,7 @@ struct ResultsView: View {
                                             .padding(.horizontal, 12)
                                             .padding(.vertical, 10)
                                             .background(merchant.isAffiliate ? Color(.label) : AppColors.mainBlue)
-                                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                                         }
                                         .buttonStyle(.plain)
                                     }
@@ -148,14 +167,13 @@ struct ResultsView: View {
                             feedbackRow(for: recommendation)
                         }
                     }
-                    .padding(14)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .ffCard()
                     .overlay {
                         // Guidance cards carry a blue outline so the
                         // question they ask is seen before the brands.
                         if recommendation.isAdvisory {
-                            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            RoundedRectangle(cornerRadius: 20, style: .continuous)
                                 .strokeBorder(AppColors.mainBlue, lineWidth: 1.5)
                         }
                     }
@@ -175,6 +193,7 @@ struct ResultsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .task(id: "\(vehicle.id)|\(category.rawValue)") {
             recommendations = model.filterRecommendations(for: vehicle, category: category)
+            hasLoaded = true
             model.recordLookup(
                 vehicle: vehicle,
                 category: category,
@@ -283,9 +302,8 @@ struct ResultsView: View {
                 }
             }
         }
-        .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .ffCard()
     }
 
     private func otherBrandRow(brand: String, detail: String?) -> some View {
@@ -306,6 +324,31 @@ struct ResultsView: View {
         }
         .padding(.vertical, 5)
         .contentShape(Rectangle())
+    }
+
+    /// The first card with a confirmed number that isn't a "verify" guess. The
+    /// list is already ranked, so this is the one to buy if they buy one.
+    private var bestMatchID: String? {
+        guard resolvedRecommendations.count > 1 else { return nil }
+        return resolvedRecommendations.first { $0.confidence != .verify }?.id
+    }
+
+    private var emptyState: some View {
+        ContentUnavailableView {
+            Label("No matches yet", systemImage: "magnifyingglass")
+        } description: {
+            Text("FilterFit has no part numbers for this vehicle and part yet. Try a VIN lookup, or check the brand's own finder.")
+        } actions: {
+            NavigationLink {
+                VINDecodeView()
+            } label: {
+                Label("Look up by VIN", systemImage: "barcode")
+            }
+            .buttonStyle(.glassProminent)
+            .tint(AppColors.mainBlue)
+        }
+        .frame(maxWidth: .infinity)
+        .ffCard()
     }
 
     @ViewBuilder
@@ -394,14 +437,20 @@ struct ResultsView: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(category.title)
-                .font(.dyslexic(.title).bold())
-                .foregroundStyle(.primary)
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 14) {
+                IconTile(systemImage: category.systemImage, tint: category.tint, size: 52)
 
-            Text(vehicle.displayName)
-                .font(.dyslexic(.headline))
-                .foregroundStyle(.primary)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(category.title)
+                        .font(.dyslexic(.title).bold())
+                        .foregroundStyle(.primary)
+
+                    Text(vehicle.displayName)
+                        .font(.dyslexic(.headline))
+                        .foregroundStyle(.secondary)
+                }
+            }
 
             Text(vehicle.detailLine)
                 .font(.dyslexic(.subheadline))
@@ -429,8 +478,7 @@ struct ResultsView: View {
                 .font(.dyslexic(.caption))
                 .foregroundStyle(.secondary)
         }
-        .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .ffCard(padding: 12, cornerRadius: 16)
     }
 }

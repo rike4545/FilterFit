@@ -298,3 +298,16 @@
 "Search RockAuto for \"%@\"" = "Cerca «%@» su RockAuto";
 "Search Amazon for \"%@\"" = "Cerca «%@» su Amazon";
 "Cross-Reference" = "Equivalenze";
+
+/* Lookup and Results redesign */
+"Tools" = "Strumenti";
+"Change" = "Cambia";
+"Find the right filter in seconds" = "Trova il filtro giusto in pochi secondi";
+"Pick your vehicle once. FilterFit shows the oil, air and cabin filters that fit it, plus service reminders." = "Scegli il veicolo una volta. FilterFit mostra i filtri olio, aria e abitacolo compatibili, oltre ai promemoria di manutenzione.";
+"Choose Vehicle" = "Scegli veicolo";
+"Use a VIN instead" = "Usa il VIN";
+"Finding parts that fit…" = "Ricerca dei ricambi compatibili…";
+"Best match" = "Scelta migliore";
+"No matches yet" = "Ancora nessun risultato";
+"FilterFit has no part numbers for this vehicle and part yet. Try a VIN lookup, or check the brand's own finder." = "FilterFit non ha ancora codici ricambio per questo veicolo e questo pezzo. Prova con il VIN o controlla il catalogo ufficiale della marca.";
+"Look up by VIN" = "Cerca per VIN";
