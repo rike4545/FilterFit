@@ -164,6 +164,18 @@ final class AppModel {
         }
 
         let brands = recommendedBrands(for: category, vehicle: vehicle)
+
+        // The first-generation GM 1.4L turbo (Trax, Encore, Sonic, early Cruze)
+        // takes one of two cartridges depending on its oil filter housing, and
+        // GM says the VIN can't tell which. Show both, keyed to the cap.
+        if category == .oilFilter,
+           GMTurboOilHousing.applies(
+               make: vehicle.make, model: vehicle.model, engine: vehicle.engine, year: vehicle.year,
+               offeredEngines: engineOptions(year: vehicle.year, make: vehicle.make, model: vehicle.model)
+           ) {
+            return rankedResults(gmTurboHousingResults(for: vehicle, brands: brands))
+        }
+
         let mileageSuffix = mileageQuerySuffix(for: vehicle)
         let oemNumber = knownOEMNumber(for: vehicle, category: category)
         let profile = serviceProfile(for: vehicle)
@@ -468,6 +480,75 @@ final class AppModel {
             merchants: [],
             isAdvisory: true
         )
+    }
+
+    /// The housing question first, then one card per brand that names its
+    /// number for each cap. No card carries a single part number, because
+    /// either one could be wrong for this car.
+    private func gmTurboHousingResults(for vehicle: VehicleSpec, brands: [String]) -> [FilterRecommendation] {
+        let category = FilterCategory.oilFilter
+        let housingLines = GMTurboOilHousing.housings.map { housing -> String in
+            let parts = housing.parts.map { "\($0.brand) \($0.partNumber)" }.joined(separator: ", ")
+            return "• \(housing.cap): \(parts)"
+        }
+        var body = """
+        This 1.4L turbo was built with one of two oil filter housings, and they take \
+        different cartridges that are not interchangeable. GM says the VIN can't \
+        tell them apart, so look at the cap on the filter housing:
+        """
+        body += "\n\n" + housingLines.joined(separator: "\n")
+        body += "\n\nWIX says its 57674 fits the black cap only. The Mobil 1 number comes from FRAM's cross-reference; confirm it on Mobil's finder."
+        if GMTurboOilHousing.isBeyondBulletin(year: vehicle.year) {
+            body += " GM's bulletin covers 2013–2020 models, so confirm a \(vehicle.year) on the official finder too."
+        }
+
+        let advisory = FilterRecommendation(
+            id: "\(vehicle.id)|\(category.rawValue)|gm-1.4t-housing",
+            brand: "Check the oil filter cap",
+            filterModel: nil,
+            oemReference: nil,
+            confidence: .verify,
+            note: body,
+            merchants: [
+                MerchantOffer(id: "fram-finder", merchant: "FRAM Part Finder",
+                              subtitle: "Official — confirm fitment", url: ExternalLinks.framFinder, isAffiliate: false),
+                MerchantOffer(id: "purolator-finder", merchant: "Purolator Part Finder",
+                              subtitle: "Official — confirm fitment", url: ExternalLinks.purolatorFinder, isAffiliate: false),
+                MerchantOffer(id: "mobil-finder", merchant: "Mobil 1 Finder",
+                              subtitle: "Official — confirm fitment", url: ExternalLinks.mobilOilFinder, isAffiliate: false)
+            ],
+            isAdvisory: true
+        )
+
+        let cards = brands.map { brand -> FilterRecommendation in
+            let black = GMTurboOilHousing.part(in: GMTurboOilHousing.hengst, brand: brand)
+            let brown = GMTurboOilHousing.part(in: GMTurboOilHousing.ufi, brand: brand)
+            let note: String
+            switch (black, brown) {
+            case let (black?, brown?):
+                note = "Black cap: \(black). Brown cap: \(brown). Check your cap before buying."
+            case let (black?, nil):
+                note = "Black cap: \(black). No \(brand) number on file for the brown cap; use the official finder."
+            case let (nil, brown?):
+                note = "Brown cap: \(brown). No \(brand) number on file for the black cap; use the official finder."
+            case (nil, nil):
+                note = "Depends on your oil filter cap. Use the \(brand) finder below with the cap color in hand."
+            }
+            let query = [String(vehicle.year), vehicle.make, vehicle.model, "1.4L turbo", category.searchTerm, brand]
+                .joined(separator: " ")
+            return FilterRecommendation(
+                id: "\(vehicle.id)|\(category.rawValue)|\(brand.lowercased())",
+                brand: brand,
+                filterModel: nil,
+                oemReference: nil,
+                confidence: .verify,
+                note: note,
+                merchants: merchantLinksForRecommendation(
+                    query: query, category: category, brand: brand, vehicle: vehicle
+                )
+            )
+        }
+        return [advisory] + cards
     }
 
     private func electricNotApplicable(for vehicle: VehicleSpec, category: FilterCategory) -> FilterRecommendation {
@@ -1667,7 +1748,8 @@ final class AppModel {
             displacementL: valueByName["Displacement (L)"],
             cylinders: valueByName["Engine Number of Cylinders"],
             configuration: valueByName["Engine Configuration"],
-            engineModel: valueByName["Engine Model"]
+            engineModel: valueByName["Engine Model"],
+            isTurbo: valueByName["Turbo"]?.caseInsensitiveCompare("Yes") == .orderedSame
         ) ?? "Unspecified"
 
         let vehicle = VehicleSpec(
@@ -1738,11 +1820,18 @@ final class AppModel {
         "Other Engine Info"
     ]
 
-    private func formatEngine(displacementL: String?, cylinders: String?, configuration: String?, engineModel: String?) -> String? {
+    /// Formats a decoded engine the way the picker writes it ("1.4L Turbo I4"),
+    /// so a VIN-decoded car matches the same turbo-specific filter data as one
+    /// picked by hand. Without the turbo flag a Trax's 1.4L turbo read as a
+    /// plain "1.4L I4" and matched nothing.
+    private func formatEngine(displacementL: String?, cylinders: String?, configuration: String?, engineModel: String?, isTurbo: Bool = false) -> String? {
         var parts: [String] = []
 
         if let raw = displacementL, let liters = Double(raw) {
             parts.append(String(format: "%.1fL", liters))
+        }
+        if isTurbo {
+            parts.append("Turbo")
         }
 
         let cyl = cylinders?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""

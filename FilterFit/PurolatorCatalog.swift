@@ -205,6 +205,14 @@ struct PurolatorPartResolver {
             return [engineAirFinderGuidance(for: vehicle, oemNumber: oemNumber)]
         }
 
+        // A published Purolator engine-air number (A prefix) is shown as the
+        // one part it is. The tier prefixes are not derived from it: no
+        // published BOSS or ONE engine-air number is on file to back that up.
+        if category == .engineAirFilter,
+           let exact = FilterInterchange.partNumber(brand: "purolator", oem: oemNumber, category: category) {
+            return [publishedEngineAirRecommendation(partNumber: exact, vehicle: vehicle, oemNumber: oemNumber)]
+        }
+
         // 20K is oil-only; skip it for other categories.
         let tiers: [PurolatorTier] = category == .oilFilter
             ? PurolatorTier.allCases
@@ -233,6 +241,45 @@ struct PurolatorPartResolver {
                     merchant: "Purolator Part Finder",
                     subtitle: "Official — confirm engine-air fitment",
                     url: ExternalLinks.purolatorFinder,
+                    isAffiliate: false
+                )
+            ]
+        )
+    }
+
+    private static func publishedEngineAirRecommendation(
+        partNumber: String,
+        vehicle: VehicleSpec,
+        oemNumber: String?
+    ) -> FilterRecommendation {
+        let query = "\(vehicle.year) \(vehicle.make) \(vehicle.model) Purolator \(partNumber) engine air filter"
+        return FilterRecommendation(
+            id: "\(vehicle.id)|\(FilterCategory.engineAirFilter.rawValue)|purolator_published",
+            brand: "Purolator",
+            filterModel: partNumber,
+            oemReference: oemNumber,
+            confidence: .likely,
+            note: "Published Purolator engine-air interchange for this OEM number. Confirm the year and engine in Purolator's official finder before buying.",
+            merchants: [
+                MerchantOffer(
+                    id: "purolator-finder-engine-air",
+                    merchant: "Purolator Part Finder",
+                    subtitle: "Official — confirm engine-air fitment",
+                    url: ExternalLinks.purolatorFinder,
+                    isAffiliate: false
+                ),
+                MerchantOffer(
+                    id: "amazon-purolator-air",
+                    merchant: "Amazon",
+                    subtitle: "Search \(partNumber)",
+                    url: ExternalLinks.amazonSearch("Purolator \(partNumber)"),
+                    isAffiliate: true
+                ),
+                MerchantOffer(
+                    id: "autozone-purolator-air",
+                    merchant: "AutoZone",
+                    subtitle: "Search part number",
+                    url: ExternalLinks.sourceSearch(domain: "autozone.com", query: query),
                     isAffiliate: false
                 )
             ]

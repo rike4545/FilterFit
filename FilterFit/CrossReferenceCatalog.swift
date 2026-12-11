@@ -408,10 +408,26 @@ enum CrossReferenceCatalog {
             engineExcludes: ["duratec", "hybrid", "ecoboost", "diesel"],
             years: 2010...2012
         ),
+        // First-generation GM 1.4L turbo cartridges (Trax, Encore, Sonic,
+        // 2011–2015 Cruze). Manual lookup only: the housing decides which one a
+        // vehicle takes, so the results screen asks about the cap instead of
+        // matching either group. See GMTurboOilHousing for sources.
+        PartCrossReference(
+            application: "GM 1.4L turbo cartridge, Hengst housing (black smooth cap): Trax, Encore, Sonic, Cruze",
+            category: .oilFilter,
+            parts: GMTurboOilHousing.hengst.parts
+        ),
+        PartCrossReference(
+            application: "GM 1.4L turbo cartridge, UFI housing (dark brown ribbed cap): Trax, Encore, Sonic, Cruze",
+            category: .oilFilter,
+            parts: GMTurboOilHousing.ufi.parts
+        ),
         PartCrossReference(
             // GM Ecotec turbo (1.4/1.5/2.0L). OEM only. The 1.2/1.3L turbo I3 uses a
-            // different filter and is not matched.
-            application: "GM Ecotec 1.4–2.0L turbo (Malibu, Cruze, Equinox, Terrain, Encore)",
+            // different filter and is not matched. Nor is the first-generation
+            // 1.4L turbo in the Trax, Encore, Sonic and 2011–2015 Cruze, which
+            // takes a cartridge (GMTurboOilHousing), not this spin-on.
+            application: "GM Ecotec 1.4–2.0L turbo (Malibu, Cruze, Equinox, Terrain)",
             category: .oilFilter,
             parts: [
                 CrossRefPart(brand: "OEM (ACDelco)", partNumber: "PF64")
@@ -556,6 +572,11 @@ enum CrossReferenceCatalog {
     /// platform, or nil when we have no confident match (caller defers to the
     /// official finder rather than guessing).
     static func oilFitment(make: String, model: String, engine: String, year: Int) -> PartCrossReference? {
+        // The first-generation 1.4L turbo takes one of two cartridges depending
+        // on its housing, which no engine string can settle.
+        if GMTurboOilHousing.applies(make: make, model: model, engine: engine, year: year) {
+            return nil
+        }
         let m = make.lowercased()
         let e = engine.lowercased()
         return groups.first { g in
