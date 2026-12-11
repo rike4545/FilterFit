@@ -99,3 +99,35 @@ community reference" rationale in `confidence(for:vehicle:)`. Cheap to add.
 offer on every EcoGard card, and EcoGard in the oil and engine-air brand lists
 (it is cabin-only today). Note `PremiumGuardPartResolver` already emits the
 ECOGARD number for an application, so some of this is half-built.
+
+## WIX XP, STP Extended Life and Premium Guard result lines
+
+From `oilResultsCoverEveryResolvedBrandFamily` and
+`oilLookupSourcesCoverTheBrandsTheAppResolves`, trimmed when these tests first
+ran (December 2026).
+
+Expected: oil results for a 2017 Camry 2.5L include cards named `WIX XP`,
+`STP Extended Life` and `Premium Guard`, and `oilLookupSources` includes the ids
+`stp`, `premium-guard` and `napa-gold`.
+
+`WIXPartResolver`, `STPPartResolver` and `PremiumGuardPartResolver` still exist
+and are tested on their own in `FilterBrandCatalogTests`, but the commit
+"Stabilize merged FilterFit build" took their wiring out of
+`AppModel.filterRecommendations` and dropped Premium Guard from the oil brand
+list. Results show one plain `WIX` and `STP` card instead. Restoring this means
+routing those brands through their resolvers again (the removed block is in that
+commit's diff) and adding the three lookup sources.
+
+## Tire retailers on tire cards
+
+`tireResultsLeadWithTheFittingPartner`, removed when these tests first ran
+(December 2026).
+
+Expected: the first merchant on a tire card is `ntb-tires` (an affiliate), and
+no filter-parts retailer such as `rockauto` appears on a tire card.
+
+The same commit removed `tireMerchantLinks`, so tire cards now carry the generic
+parts retailers (Amazon, eBay, AutoZone, O'Reilly, RockAuto, Walmart). The NTB
+link is an affiliate arrangement, so restoring it needs the account's own link.
+The factory tire sizes and the door-jamb placard advice were restored at the
+same time these tests were fixed.

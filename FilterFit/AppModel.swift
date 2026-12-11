@@ -222,7 +222,13 @@ final class AppModel {
                 oemReference: match.oemReference,
                 confidence: match.confidence,
                 note: match.note,
-                merchants: merchants
+                merchants: merchants,
+                // Every other brand's number for the same application, so a
+                // card (and the Shortcuts result built from it) can answer
+                // "what else fits?" without another lookup.
+                crossReferences: FilterInterchange.crossReferenceList(
+                    excludingBrand: brand, oem: match.oemReference ?? oemNumber, category: category
+                )
             ))
         }
         return rankedResults(results)
@@ -324,6 +330,19 @@ final class AppModel {
                     note: entry.note ?? "Standard blade lengths for this generation. Confirm the rear wiper and clip/arm type before buying."
                 )
             }
+            if category == .tires, let tire = entry.tire {
+                var lines = ["Factory sizes for this generation."]
+                if let note = entry.note { lines.append(note) }
+                lines.append(placardAdvice)
+                return ResolvedModel(
+                    model: tire.display,
+                    oemReference: nil,
+                    // Never better than "likely": the size follows the wheel,
+                    // and only the car itself says which wheel it has.
+                    confidence: .likely,
+                    note: lines.joined(separator: "\n")
+                )
+            }
             if brand == "OEM", let oem = entry.oem {
                 return ResolvedModel(
                     model: oem,
@@ -369,6 +388,14 @@ final class AppModel {
         }
 
         // 5. No confident number — defer to the official finder instead of guessing.
+        if category == .tires {
+            return ResolvedModel(
+                model: nil,
+                oemReference: nil,
+                confidence: .verify,
+                note: "No factory size on file for this vehicle yet. \(placardAdvice)"
+            )
+        }
         return ResolvedModel(
             model: nil,
             oemReference: oemNumber,
@@ -377,6 +404,12 @@ final class AppModel {
                 ? "No confirmed \(brand) number yet. Use the official finder below to confirm fitment."
                 : "Cross-reference \(brand) against OEM \(oemNumber ?? "") on the official finder below."
         )
+    }
+
+    /// The only authority for tire size and pressure, and the answer the app
+    /// can always give even with no data on file.
+    private var placardAdvice: String {
+        "Check the placard on the driver's door jamb — it lists the exact size your car left the factory with, and the pressures those sizes are rated at."
     }
 
     private func knownOEMNumber(for vehicle: VehicleSpec, category: FilterCategory) -> String? {
@@ -633,7 +666,7 @@ final class AppModel {
             "15400-PLM-A02": [
                 "mobil": "M1-110A",
                 "fram": "PH7317",
-                "wix": "51365",
+                "wix": "51356",
                 "purolator": "L14610"
             ],
             // Ford EcoBoost / 5.0L Coyote (others omitted pending verification)

@@ -328,8 +328,11 @@ struct ResultsView: View {
 
     /// The first card with a confirmed number that isn't a "verify" guess. The
     /// list is already ranked, so this is the one to buy if they buy one.
+    /// Only for part-numbered categories: wiper lengths and tire sizes are
+    /// the same on every brand's card, so ranking one brand above the rest
+    /// would be a pick with nothing behind it.
     private var bestMatchID: String? {
-        guard resolvedRecommendations.count > 1 else { return nil }
+        guard category.isPartNumbered, resolvedRecommendations.count > 1 else { return nil }
         return resolvedRecommendations.first { $0.confidence != .verify }?.id
     }
 
