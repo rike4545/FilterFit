@@ -171,25 +171,8 @@ struct SettingsView: View {
                     }
                 }
 
-                Section("Ads & Privacy") {
-                    if AdRemovalStore.shared.isAdFree {
-                        Label("Ads are removed", systemImage: "checkmark.seal")
-                            .foregroundStyle(.secondary)
-                    } else if let product = AdRemovalStore.shared.product {
-                        Button {
-                            Task { _ = await AdRemovalStore.shared.purchase() }
-                        } label: {
-                            Label("Remove Ads · \(product.displayPrice)", systemImage: "nosign")
-                        }
-                    }
-
-                    Button {
-                        Task { await AdRemovalStore.shared.restore() }
-                    } label: {
-                        Label("Restore Purchases", systemImage: "arrow.clockwise")
-                    }
-
-                    if AdsManager.shared.privacyOptionsRequired {
+                if AdsManager.shared.privacyOptionsRequired {
+                    Section("Ads & Privacy") {
                         Button {
                             Task { await AdsManager.shared.presentPrivacyOptions() }
                         } label: {

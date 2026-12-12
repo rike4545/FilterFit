@@ -2,3 +2,6 @@
 "NSCameraUsageDescription" = "Сканируйте таблички VIN, чтобы расшифровать данные автомобиля и получить рекомендации по фильтрам.";
 "NSPhotoLibraryUsageDescription" = "Выберите фото VIN из галереи, чтобы расшифровать данные автомобиля.";
 "NSLocationWhenInUseUsageDescription" = "Используйте своё местоположение, чтобы узнать, подходит ли сегодняшняя погода для детейлинга или работы с автомобилем на улице.";
+
+/* Localization review: UI strings and format keys. */
+"NSUserTrackingUsageDescription" = "Этот идентификатор будет использоваться, чтобы показывать вам более релевантную рекламу.";

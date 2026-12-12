@@ -2,9 +2,9 @@ import FirebaseAnalytics
 import SwiftUI
 
 /// Firebase Analytics events for the steps that matter: which screens people
-/// reach, what they look up, where they tap through, and the remove-ads prompt
-/// and purchase. The only details sent are part category, result count, merchant
-/// names, source and screen name. No VIN, no vehicle details and no free text.
+/// reach, what they look up, where they tap through, and which ads load. The
+/// only details sent are part category, result count, merchant names, source and
+/// screen name. No VIN, no vehicle details and no free text.
 enum AppEvents {
     static func screen(_ name: String) {
         Analytics.logEvent(AnalyticsEventScreenView, parameters: [
@@ -33,14 +33,6 @@ enum AppEvents {
 
     static func reminderScheduled() {
         Analytics.logEvent("reminder_scheduled", parameters: nil)
-    }
-
-    static func removeAdsPromptShown() {
-        Analytics.logEvent("remove_ads_prompt_shown", parameters: nil)
-    }
-
-    static func removeAdsPurchased() {
-        Analytics.logEvent("remove_ads_purchased", parameters: nil)
     }
 
     /// A banner ad loaded on a screen. Counts ad impressions per screen, so the
