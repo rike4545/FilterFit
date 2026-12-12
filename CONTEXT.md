@@ -13,6 +13,7 @@ Keep it under ~40 lines. Update it at the end of every working session. This rep
 - Display name, category, version match the App Store (PR #36).
 - Trim lists are year-scoped. Years before 2015 get a list only from a year-specific entry; otherwise the picker shows Unspecified.
 - Every user-facing string is in all 12 `Localizable.strings` tables. Strings built in Swift use dotted `String.localized` keys.
+- "Other brands" rows link to the brand's own page only, never a retailer. AutoZone was the default before.
 
 ## Verify (run before calling anything done)
 ```bash
@@ -40,6 +41,7 @@ Expected: `** BUILD SUCCEEDED **` and `** TEST SUCCEEDED **`. UI tests are not p
 - Count strings: singular forms still read as plural ("1 brands", "Delete 1 searches?"). Arabic plural forms need a plural helper.
 - English-only text: "mi remaining" on Lookup, catalog data, String-built explanations.
 - UI tests (`FilterFitUITests`) are not in CI.
+- Retailer preferences in Settings are not saved between launches and do not change the order of offers. Brand favorites have no control that sets them, though Settings says they tune rankings.
 
 ## Pick up here
 Check CI on the open draft PR (discount copy and Impala trims), then take the next make from the trim list above (Chevrolet Trailblazer first).
