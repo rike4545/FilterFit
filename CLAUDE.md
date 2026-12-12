@@ -1,10 +1,10 @@
 # FilterFit: notes for Claude
 
 ## Repo map
-- SwiftUI screens live in `FilterFit/*View.swift`, for example `ResultsView.swift`, `RecentsView.swift`, `DealsView.swift`, `SettingsView.swift` and `AdRemovalPromptView.swift`.
+- SwiftUI screens live in `FilterFit/*View.swift`, for example `ResultsView.swift`, `RecentsView.swift`, `DealsView.swift`, `SettingsView.swift` and `GarageView.swift`.
 - Every outbound link is in `FilterFit/ExternalLinks.swift`. The in-app feedback survey is `ExternalLinks.feedbackSurvey`.
 - Update checker: `FilterFit/UpdateChecker.swift`. It asks the App Store lookup once a day and offers each version once. Settings has a manual check.
-- Ads and purchases: `FilterFit/AdRemoval.swift` (the one-time Remove Ads product) and `FilterFit/GoogleAdsBootstrap.swift` (consent and ad setup).
+- Ads: `FilterFit/GoogleAdsBootstrap.swift` (consent, the tracking prompt and ad setup). There are no in-app purchases.
 - Localisation tables: `FilterFit/<language>.lproj/Localizable.strings`.
 - Tests: `FilterFitTests/`.
 - The app and test folders are Xcode synchronised folders, so a new `.swift` file in them joins the target without editing `project.pbxproj`.

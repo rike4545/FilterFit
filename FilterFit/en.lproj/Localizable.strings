@@ -322,7 +322,6 @@
 "Adds extra letter and line spacing to make text easier to read." = "Adds extra letter and line spacing to make text easier to read.";
 "Ads" = "Ads";
 "Ads & Privacy" = "Ads & Privacy";
-"Ads are removed" = "Ads are removed";
 "Advertisement" = "Advertisement";
 "Air Filtration Guides" = "Air Filtration Guides";
 "All" = "All";
@@ -377,7 +376,6 @@
 "Missing a filter type or vehicle? Tell us in a 1-minute survey and we'll prioritize it." = "Missing a filter type or vehicle? Tell us in a 1-minute survey and we'll prioritize it.";
 "Motor Oil Quality Testing (PQIA)" = "Motor Oil Quality Testing (PQIA)";
 "Motorcycle Filter Cross-Reference" = "Motorcycle Filter Cross-Reference";
-"Not Now" = "Not Now";
 "Not sure? Badges such as AWD, 4WD, 4x4, xDrive, quattro or 4MATIC mean all-wheel drive. Your owner's manual confirms it." = "Not sure? Badges such as AWD, 4WD, 4x4, xDrive, quattro or 4MATIC mean all-wheel drive. Your owner's manual confirms it.";
 "Oil Charts & Calculators" = "Oil Charts & Calculators";
 "Oil type" = "Oil type";
@@ -396,11 +394,8 @@
 "Reason" = "Reason";
 "Recognition is performed on device when supported." = "Recognition is performed on device when supported.";
 "Relaunch FilterFit to fully apply the new language." = "Relaunch FilterFit to fully apply the new language.";
-"Remove Ads" = "Remove Ads";
 "Replacing tires" = "Replacing tires";
 "Reset Colors" = "Reset Colors";
-"Restore Purchase" = "Restore Purchase";
-"Restore Purchases" = "Restore Purchases";
 "Restores the default FilterFit interface colors." = "Restores the default FilterFit interface colors.";
 "Right to Repair" = "Right to Repair";
 "Right to repair is the plain idea that owners and independent shops should have fair access to parts, diagnostics, service information, and tools. FilterFit is built around that same instinct: make maintenance less gated, less mysterious, and easier to do on your terms." = "Right to repair is the plain idea that owners and independent shops should have fair access to parts, diagnostics, service information, and tools. FilterFit is built around that same instinct: make maintenance less gated, less mysterious, and easier to do on your terms.";
@@ -454,8 +449,6 @@
 "Confirm the exact %@ using a source below." = "Confirm the exact %@ using a source below.";
 "on %@" = "on %@";
 "FilterFit %@ is on the App Store." = "FilterFit %@ is on the App Store.";
-"Remove Ads · %@" = "Remove Ads · %@";
-"Remove Ads – %@" = "Remove Ads – %@";
 "%@ • %@" = "%@ • %@";
 "%@ — %@" = "%@ — %@";
 "%@ %@" = "%@ %@";

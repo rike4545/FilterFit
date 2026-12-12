@@ -31,19 +31,15 @@ final class AdsManager {
     /// True once the consent flow allows ads and the SDK has started.
     private(set) var consentAllowsAds = false
 
-    /// Whether ad views draw. False for anyone who bought the ad removal, even
-    /// when consent allows ads.
+    /// Whether ad views draw: true once the consent flow allows ads.
     var canRequestAds: Bool {
-        consentAllowsAds && !AdRemovalStore.shared.isAdFree
+        consentAllowsAds
     }
 
     /// True when UMP says a privacy-options entry point is required, such as in
     /// the EEA and UK. Settings shows its button only then.
     private(set) var privacyOptionsRequired = false
 
-    /// Key used before the 30-day reminder existed; carried over so nobody who
-    /// already saw the decline offer sees it again.
-    private static let legacyOfferedKey = "adRemovalPromptShown_v1"
     private var isConfiguring = false
 
     private init() {}
@@ -56,19 +52,6 @@ final class AdsManager {
         isConfiguring = true
 
         Task {
-            if UserDefaults.standard.bool(forKey: Self.legacyOfferedKey) {
-                UserDefaults.standard.set(true, forKey: "adSupport.declineOfferShown.v1")
-            }
-
-            // Someone who bought the ad removal never sees the consent form or
-            // the tracking prompt.
-            await AdRemovalStore.shared.load()
-            guard !AdRemovalStore.shared.isAdFree else {
-                isConfiguring = false
-                AdSupportCenter.shared.consentFlowDidFinish()
-                return
-            }
-
             do {
                 try await ConsentInformation.shared.requestConsentInfoUpdate(with: RequestParameters())
                 try await ConsentForm.loadAndPresentIfRequired(from: nil)
@@ -87,8 +70,6 @@ final class AdsManager {
                 consentAllowsAds = true
             }
 
-            // Consent is settled: the decline offer and 30-day reminder may run.
-            AdSupportCenter.shared.consentFlowDidFinish()
             isConfiguring = false
         }
     }

@@ -323,7 +323,6 @@
 "Adds extra letter and line spacing to make text easier to read." = "Añade más espacio entre letras y líneas para leer con más facilidad.";
 "Ads" = "Anuncios";
 "Ads & Privacy" = "Anuncios y privacidad";
-"Ads are removed" = "Los anuncios están eliminados";
 "Advertisement" = "Anuncio";
 "Air Filtration Guides" = "Guías de filtración de aire";
 "All" = "Todo";
@@ -378,7 +377,6 @@
 "Missing a filter type or vehicle? Tell us in a 1-minute survey and we'll prioritize it." = "¿Falta un tipo de filtro o un vehículo? Cuéntanoslo en una encuesta de 1 minuto y lo priorizaremos.";
 "Motor Oil Quality Testing (PQIA)" = "Pruebas de calidad del aceite de motor (PQIA)";
 "Motorcycle Filter Cross-Reference" = "Referencias cruzadas de filtros para motos";
-"Not Now" = "Ahora no";
 "Not sure? Badges such as AWD, 4WD, 4x4, xDrive, quattro or 4MATIC mean all-wheel drive. Your owner's manual confirms it." = "¿No estás seguro? Insignias como AWD, 4WD, 4x4, xDrive, quattro o 4MATIC indican tracción total. El manual del propietario lo confirma.";
 "Oil Charts & Calculators" = "Tablas y calculadoras de aceite";
 "Oil type" = "Tipo de aceite";
@@ -397,11 +395,8 @@
 "Reason" = "Motivo";
 "Recognition is performed on device when supported." = "El reconocimiento se realiza en el dispositivo cuando es compatible.";
 "Relaunch FilterFit to fully apply the new language." = "Reinicia FilterFit para aplicar por completo el nuevo idioma.";
-"Remove Ads" = "Eliminar anuncios";
 "Replacing tires" = "Cambio de neumáticos";
 "Reset Colors" = "Restablecer colores";
-"Restore Purchase" = "Restaurar compra";
-"Restore Purchases" = "Restaurar compras";
 "Restores the default FilterFit interface colors." = "Restaura los colores predeterminados de la interfaz de FilterFit.";
 "Right to Repair" = "Derecho a reparar";
 "Right to repair is the plain idea that owners and independent shops should have fair access to parts, diagnostics, service information, and tools. FilterFit is built around that same instinct: make maintenance less gated, less mysterious, and easier to do on your terms." = "El derecho a reparar es una idea sencilla: los propietarios y los talleres independientes deberían tener acceso justo a piezas, diagnósticos, información de servicio y herramientas. FilterFit se basa en ese mismo principio: hacer el mantenimiento menos restringido, menos misterioso y más fácil de hacer a tu manera.";
@@ -455,8 +450,6 @@
 "Confirm the exact %@ using a source below." = "Confirma el número exacto de %@ con una de las fuentes de abajo.";
 "on %@" = "en %@";
 "FilterFit %@ is on the App Store." = "FilterFit %@ está en la App Store.";
-"Remove Ads · %@" = "Eliminar anuncios · %@";
-"Remove Ads – %@" = "Eliminar anuncios – %@";
 "%@ • %@" = "%@ • %@";
 "%@ — %@" = "%@ — %@";
 "%@ %@" = "%@ %@";

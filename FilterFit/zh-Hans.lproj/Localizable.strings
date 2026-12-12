@@ -323,7 +323,6 @@
 "Adds extra letter and line spacing to make text easier to read." = "增加字间距和行距，让文字更易阅读。";
 "Ads" = "广告";
 "Ads & Privacy" = "广告与隐私";
-"Ads are removed" = "广告已移除";
 "Advertisement" = "广告";
 "Air Filtration Guides" = "空气滤清器指南";
 "All" = "全部";
@@ -378,7 +377,6 @@
 "Missing a filter type or vehicle? Tell us in a 1-minute survey and we'll prioritize it." = "没有找到需要的滤清器类型或车辆？请花 1 分钟填写问卷告诉我们，我们会优先处理。";
 "Motor Oil Quality Testing (PQIA)" = "发动机机油质量检测（PQIA）";
 "Motorcycle Filter Cross-Reference" = "摩托车滤清器交叉参考";
-"Not Now" = "暂不";
 "Not sure? Badges such as AWD, 4WD, 4x4, xDrive, quattro or 4MATIC mean all-wheel drive. Your owner's manual confirms it." = "不确定？AWD、4WD、4x4、xDrive、quattro 或 4MATIC 等标识表示全轮驱动。可在车主手册中确认。";
 "Oil Charts & Calculators" = "机油图表与计算器";
 "Oil type" = "机油类型";
@@ -397,11 +395,8 @@
 "Reason" = "原因";
 "Recognition is performed on device when supported." = "在支持的情况下，识别在设备本地完成。";
 "Relaunch FilterFit to fully apply the new language." = "重新启动 FilterFit 以完全应用新语言。";
-"Remove Ads" = "移除广告";
 "Replacing tires" = "更换轮胎";
 "Reset Colors" = "重置颜色";
-"Restore Purchase" = "恢复购买";
-"Restore Purchases" = "恢复购买";
 "Restores the default FilterFit interface colors." = "恢复 FilterFit 默认的界面颜色。";
 "Right to Repair" = "维修权";
 "Right to repair is the plain idea that owners and independent shops should have fair access to parts, diagnostics, service information, and tools. FilterFit is built around that same instinct: make maintenance less gated, less mysterious, and easier to do on your terms." = "维修权的核心很简单：车主和独立维修店应当公平获得零件、诊断、维修信息和工具。FilterFit 秉持同样的理念：让保养少一些限制、少一些神秘感，并更容易按照您的方式完成。";
@@ -455,8 +450,6 @@
 "Confirm the exact %@ using a source below." = "请通过下方的来源确认准确的%@。";
 "on %@" = "在 %@";
 "FilterFit %@ is on the App Store." = "FilterFit %@ 已在 App Store 上架。";
-"Remove Ads · %@" = "移除广告 · %@";
-"Remove Ads – %@" = "移除广告 – %@";
 "%@ • %@" = "%@ • %@";
 "%@ — %@" = "%@ — %@";
 "%@ %@" = "%@ %@";

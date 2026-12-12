@@ -323,7 +323,6 @@
 "Adds extra letter and line spacing to make text easier to read." = "Добавляет межбуквенный и межстрочный интервал, чтобы текст было легче читать.";
 "Ads" = "Реклама";
 "Ads & Privacy" = "Реклама и конфиденциальность";
-"Ads are removed" = "Реклама отключена";
 "Advertisement" = "Реклама";
 "Air Filtration Guides" = "Руководства по воздушным фильтрам";
 "All" = "Все";
@@ -378,7 +377,6 @@
 "Missing a filter type or vehicle? Tell us in a 1-minute survey and we'll prioritize it." = "Не нашли нужный тип фильтра или автомобиль? Расскажите об этом в опросе на 1 минуту, и мы поставим это в приоритет.";
 "Motor Oil Quality Testing (PQIA)" = "Проверка качества моторных масел (PQIA)";
 "Motorcycle Filter Cross-Reference" = "Перекрёстные ссылки фильтров для мотоциклов";
-"Not Now" = "Не сейчас";
 "Not sure? Badges such as AWD, 4WD, 4x4, xDrive, quattro or 4MATIC mean all-wheel drive. Your owner's manual confirms it." = "Не уверены? Обозначения AWD, 4WD, 4x4, xDrive, quattro или 4MATIC означают полный привод. Подтвердить можно в руководстве владельца.";
 "Oil Charts & Calculators" = "Таблицы и калькуляторы масел";
 "Oil type" = "Тип масла";
@@ -397,11 +395,8 @@
 "Reason" = "Причина";
 "Recognition is performed on device when supported." = "Распознавание выполняется на устройстве, если оно поддерживается.";
 "Relaunch FilterFit to fully apply the new language." = "Перезапустите FilterFit, чтобы полностью применить новый язык.";
-"Remove Ads" = "Убрать рекламу";
 "Replacing tires" = "Замена шин";
 "Reset Colors" = "Сбросить цвета";
-"Restore Purchase" = "Восстановить покупку";
-"Restore Purchases" = "Восстановить покупки";
 "Restores the default FilterFit interface colors." = "Возвращает стандартные цвета интерфейса FilterFit.";
 "Right to Repair" = "Право на ремонт";
 "Right to repair is the plain idea that owners and independent shops should have fair access to parts, diagnostics, service information, and tools. FilterFit is built around that same instinct: make maintenance less gated, less mysterious, and easier to do on your terms." = "Право на ремонт — простая идея: владельцы и независимые мастерские должны иметь справедливый доступ к запчастям, диагностике, сервисной информации и инструментам. FilterFit построен на том же принципе: сделать обслуживание менее закрытым, менее таинственным и проще — на ваших условиях.";
@@ -455,8 +450,6 @@
 "Confirm the exact %@ using a source below." = "Проверьте точный %@ по одному из источников ниже.";
 "on %@" = "на %@";
 "FilterFit %@ is on the App Store." = "FilterFit %@ доступен в App Store.";
-"Remove Ads · %@" = "Убрать рекламу · %@";
-"Remove Ads – %@" = "Убрать рекламу – %@";
 "%@ • %@" = "%@ • %@";
 "%@ — %@" = "%@ — %@";
 "%@ %@" = "%@ %@";

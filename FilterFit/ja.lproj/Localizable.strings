@@ -323,7 +323,6 @@
 "Adds extra letter and line spacing to make text easier to read." = "文字と行の間隔を広げて、読みやすくします。";
 "Ads" = "広告";
 "Ads & Privacy" = "広告とプライバシー";
-"Ads are removed" = "広告は削除済みです";
 "Advertisement" = "広告";
 "Air Filtration Guides" = "エアフィルターのガイド";
 "All" = "すべて";
@@ -378,7 +377,6 @@
 "Missing a filter type or vehicle? Tell us in a 1-minute survey and we'll prioritize it." = "フィルターの種類や車両が見つかりませんか？1分のアンケートでお知らせください。優先して対応します。";
 "Motor Oil Quality Testing (PQIA)" = "エンジンオイルの品質試験（PQIA）";
 "Motorcycle Filter Cross-Reference" = "バイク用フィルター互換表";
-"Not Now" = "今はしない";
 "Not sure? Badges such as AWD, 4WD, 4x4, xDrive, quattro or 4MATIC mean all-wheel drive. Your owner's manual confirms it." = "わからない場合は、AWD、4WD、4x4、xDrive、quattro、4MATIC などの表記が全輪駆動を意味します。取扱説明書で確認できます。";
 "Oil Charts & Calculators" = "オイル表と計算ツール";
 "Oil type" = "オイルの種類";
@@ -397,11 +395,8 @@
 "Reason" = "理由";
 "Recognition is performed on device when supported." = "対応している場合は、認識は端末内で行われます。";
 "Relaunch FilterFit to fully apply the new language." = "新しい言語を完全に反映するには、FilterFit を再起動してください。";
-"Remove Ads" = "広告を削除";
 "Replacing tires" = "タイヤの交換";
 "Reset Colors" = "配色をリセット";
-"Restore Purchase" = "購入を復元";
-"Restore Purchases" = "購入を復元";
 "Restores the default FilterFit interface colors." = "FilterFit の初期の画面配色に戻します。";
 "Right to Repair" = "修理する権利";
 "Right to repair is the plain idea that owners and independent shops should have fair access to parts, diagnostics, service information, and tools. FilterFit is built around that same instinct: make maintenance less gated, less mysterious, and easier to do on your terms." = "修理する権利とは、所有者と独立系の整備工場が、部品、診断、整備情報、工具に公正にアクセスできるべきだという、単純な考え方です。FilterFit も同じ考えに基づいています。整備を、制限が少なく、分かりやすく、自分のペースで行いやすくすることです。";
@@ -455,8 +450,6 @@
 "Confirm the exact %@ using a source below." = "下の情報源で正確な %@ を確認してください。";
 "on %@" = "%@ で";
 "FilterFit %@ is on the App Store." = "FilterFit %@ が App Store で公開されています。";
-"Remove Ads · %@" = "広告を削除 · %@";
-"Remove Ads – %@" = "広告を削除 – %@";
 "%@ • %@" = "%@ • %@";
 "%@ — %@" = "%@ — %@";
 "%@ %@" = "%@ %@";
