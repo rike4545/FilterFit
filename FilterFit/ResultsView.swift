@@ -301,16 +301,10 @@ struct ResultsView: View {
     }
 
     /// The brand's own lookup page — the only useful thing left to offer when
-    /// the catalog has no number for it.
+    /// the catalog has no number for it. A retailer is never used here; see
+    /// `BrandPageOffer`.
     private func finderOffer(for recommendation: FilterRecommendation) -> MerchantOffer? {
-        // OEM's official page is the genuine-parts store. A retailer link is not a
-        // stand-in for it, so OEM gets no link when that store is not known.
-        if recommendation.brand == "OEM" {
-            return recommendation.merchants.first { $0.id == "oem-parts" }
-        }
-        return recommendation.merchants.first { $0.id.contains("finder") }
-            ?? recommendation.merchants.first { !$0.isAffiliate }
-            ?? recommendation.merchants.first
+        BrandPageOffer.pick(from: recommendation.merchants, brand: recommendation.brand)
     }
 
     /// Every unresolved brand folded into one compact card. Oil lookups always

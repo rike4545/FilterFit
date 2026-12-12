@@ -5,7 +5,7 @@ Keep it under ~40 lines. Update it at the end of every working session. This rep
 
 ## Current focus
 - Vehicle filter / maintenance-part lookup app; verify part data against official manufacturer finders.
-- Saved Parts Shelf (PR #49) is merged. Trim increments go in draft PRs; merge only when the owner asks.
+- Saved Parts Shelf (PR #49) and Spark trims (PR #50) are merged. Trim increments go in draft PRs; merge only when the owner asks.
 
 ## Decisions locked
 - Banner ads only, fixed 320x50 (PRs #33, #41); no native or app-open ads. Each top-level tab screen shows one, Settings included.
@@ -13,6 +13,7 @@ Keep it under ~40 lines. Update it at the end of every working session. This rep
 - Display name, category, version match the App Store (PR #36).
 - Trim lists are year-scoped. Years before 2015 get a list only from a year-specific entry; otherwise the picker shows Unspecified.
 - Every user-facing string is in all 12 `Localizable.strings` tables. Strings built in Swift use dotted `String.localized` keys.
+- "Other brands" rows link to the brand's own page only, never a retailer. AutoZone was the default before.
 
 ## Verify (run before calling anything done)
 ```bash
@@ -29,8 +30,8 @@ Expected: `** BUILD SUCCEEDED **` and `** TEST SUCCEEDED **`. UI tests are not p
 
 ## Trim increments
 - One make per increment. Two sources per model-year range, a test that pins the ranges, and the sources in the commit body.
-- Done: Chevrolet Trax (2015 on), Chevrolet Sonic (2015–2020; no 2021 lineup), Chevrolet Spark (2015–2022; no 2023 lineup).
-- Next, from year-agnostic lists with no generation split, highest-volume makes first: Chevrolet (Impala, Trailblazer), Nissan (Sentra, Quest, Kicks), Honda (Passport), Hyundai (Accent, Palisade, Venue), Kia (Telluride, Seltos), Jeep (Renegade, Liberty), Toyota (C-HR, Venza), Subaru (Impreza), Mazda (CX-30, CX-50).
+- Done: Chevrolet Trax (2015 on), Chevrolet Sonic (2015–2020; no 2021 lineup), Chevrolet Spark (2015–2022; no 2023 lineup), Chevrolet Impala (2015–2020; no 2021 lineup).
+- Next, from year-agnostic lists with no generation split, highest-volume makes first: Chevrolet (Trailblazer), Nissan (Sentra, Quest, Kicks), Honda (Passport), Hyundai (Accent, Palisade, Venue), Kia (Telluride, Seltos), Jeep (Renegade, Liberty), Toyota (C-HR, Venza), Subaru (Impreza), Mazda (CX-30, CX-50).
 - Not started: lineups before 2015. 2013–2014 Canada/Mexico lineups are not added (no verified list).
 
 ## Open questions / deferred
@@ -40,8 +41,9 @@ Expected: `** BUILD SUCCEEDED **` and `** TEST SUCCEEDED **`. UI tests are not p
 - Count strings: singular forms still read as plural ("1 brands", "Delete 1 searches?"). Arabic plural forms need a plural helper.
 - English-only text: "mi remaining" on Lookup, catalog data, String-built explanations.
 - UI tests (`FilterFitUITests`) are not in CI.
+- Retailer preferences in Settings are not saved between launches and do not change the order of offers. Brand favorites have no control that sets them, though Settings says they tune rankings.
 
 ## Pick up here
-Check CI on the open trims PR, then take the next make from the trim list above (Chevrolet Impala first).
+Check CI on the open draft PR (discount copy and Impala trims), then take the next make from the trim list above (Chevrolet Trailblazer first).
 
 _Last updated: 2026-12-12_

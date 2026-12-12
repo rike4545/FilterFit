@@ -443,6 +443,15 @@ enum TrimCatalog {
             (2017...2022, ["LS", "1LT", "2LT", "ACTIV"]),
             (2023...2031, []),
         ],
+        "chevrolet|impala": [
+            // 2015 and 2016: LS, LT and LTZ. From 2017 the LTZ was renamed Premier.
+            // The LS was dropped for 2020, which left LT and Premier. Production ended
+            // in February 2020, so no 2021 lineup is offered.
+            (2015...2016, ["LS", "LT", "LTZ"]),
+            (2017...2019, ["LS", "LT", "Premier"]),
+            (2020...2020, ["LT", "Premier"]),
+            (2021...2031, []),
+        ],
         "chevrolet|suburban": [
             (2007...2014, ["LS", "LT", "LTZ"]),
             (2015...2020, ["LS", "LT", "Z71", "Premier"]),
