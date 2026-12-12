@@ -9,6 +9,12 @@
 - Tests: `FilterFitTests/`.
 - The app and test folders are Xcode synchronised folders, so a new `.swift` file in them joins the target without editing `project.pbxproj`.
 
+## Localization
+- Every user-facing string needs an entry in all six `Localizable.strings` files: `en`, `es-GT`, `it`, `ja`, `ru` and `zh-Hans`. SwiftUI looks up literal text by the English text itself, so a missing key shows English in every language.
+- Format keys must match the key SwiftUI generates: `%@` for a String and `%lld` for an Int, in the same order in every language.
+- Permission text lives in `InfoPlist.strings`, in all six languages.
+- The tables don't cover plain Swift strings (catalog data, and tire and fitment explanations built as String values) or `LabeledContent` values. Those need code changes before they can be localized.
+
 ## Finding copy
 - Search the Swift files and the `.lproj` tables before saying text does not exist. Search case-insensitively for key words, not only the exact phrase.
 - Some copy is not in this repo. The App Store purchase sheet shows the product name and description from App Store Connect, which a session cannot edit. Say so, and list the places you searched.

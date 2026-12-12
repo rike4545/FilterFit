@@ -2,3 +2,6 @@
 "NSCameraUsageDescription" = "Escanea etiquetas VIN para decodificar los detalles del vehículo y mostrar recomendaciones de filtros.";
 "NSPhotoLibraryUsageDescription" = "Selecciona fotos del VIN desde tu biblioteca para decodificar los detalles del vehículo.";
 "NSLocationWhenInUseUsageDescription" = "Usa tu ubicación para mostrar si el clima de hoy es bueno para detallar o trabajar afuera en tu carro.";
+
+/* Localization review: UI strings and format keys. */
+"NSUserTrackingUsageDescription" = "Este identificador se usará para mostrarte anuncios más relevantes para ti.";
