@@ -134,8 +134,6 @@ struct FilterFitTests {
     }
 
     @Test func oilResultsCoverEveryResolvedBrandFamily() async throws {
-        // The WIX XP, STP Extended Life and Premium Guard lines are listed in
-        // PendingSpecs.md: their resolvers exist but aren't wired into results.
         let model = try makeModel("brandCoverage")
         let results = model.filterRecommendations(for: camry(year: 2017, engine: "2.5L I4 (2AR-FE)"), category: .oilFilter)
 
@@ -143,14 +141,18 @@ struct FilterFitTests {
             let card = try #require(results.first { $0.brand == brand }, "\(brand) should have a card")
             #expect(card.filterModel != nil, "\(brand) should resolve a number for a 2AR-FE Camry")
         }
+        // WIX, STP and Premium Guard each list their consumer lines by name.
+        let brands = results.map(\.brand)
+        for line in ["WIX XP", "STP Extended Life", "Premium Guard"] {
+            #expect(brands.contains(line), "\(line) should be listed")
+        }
     }
 
     @Test func oilLookupSourcesCoverTheBrandsTheAppResolves() async throws {
         let model = try makeModel("lookupSources")
         let ids = Set(model.oilLookupSources(for: camry(year: 2017, engine: "2.5L I4 (2AR-FE)")).map(\.id))
 
-        // STP, Premium Guard and NAPA Gold sources are listed in PendingSpecs.md.
-        for id in ["mobil1", "purolator", "fram", "wix", "crossref"] {
+        for id in ["mobil1", "purolator", "fram", "wix", "stp", "premium-guard", "napa-gold", "crossref"] {
             #expect(ids.contains(id), "missing lookup source \(id)")
         }
     }

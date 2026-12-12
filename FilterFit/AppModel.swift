@@ -209,6 +209,47 @@ final class AppModel {
                 continue
             }
 
+            // For oil filters, WIX, STP and Premium Guard list one card per
+            // consumer line (WIX XP, STP Extended Life, Premium Guard Extended
+            // and Ultimate Synthetic), each with its own number. Their resolvers
+            // build those cards, so they skip the single-card path below.
+            if category == .oilFilter {
+                let brandKey = brand.lowercased()
+                if brandKey == "wix" {
+                    results.append(contentsOf: WIXPartResolver.recommendations(
+                        for: vehicle,
+                        category: category,
+                        oemNumber: oemNumber,
+                        knownWIXNumber: resolveModel(
+                            for: vehicle, category: category, brand: brand, oemNumber: oemNumber
+                        ).model,
+                        isHighMileage: isHighMileage,
+                        drivingPattern: profile.drivingPattern
+                    ))
+                    continue
+                }
+                if brandKey == "stp" {
+                    results.append(contentsOf: STPPartResolver.recommendations(
+                        for: vehicle,
+                        category: category,
+                        oemNumber: oemNumber,
+                        isHighMileage: isHighMileage,
+                        drivingPattern: profile.drivingPattern
+                    ))
+                    continue
+                }
+                if brandKey == "premium guard" {
+                    results.append(contentsOf: PremiumGuardPartResolver.recommendations(
+                        for: vehicle,
+                        category: category,
+                        oemNumber: oemNumber,
+                        isHighMileage: isHighMileage,
+                        drivingPattern: profile.drivingPattern
+                    ))
+                    continue
+                }
+            }
+
             let match = resolveModel(for: vehicle, category: category, brand: brand, oemNumber: oemNumber)
             let query = [
                 String(vehicle.year), vehicle.make, vehicle.model, vehicle.engine,
@@ -609,7 +650,7 @@ final class AppModel {
     private func recommendedBrands(for category: FilterCategory, vehicle: VehicleSpec) -> [String] {
         switch category {
         case .oilFilter:
-            let brands = ["OEM", "Mobil 1", "Purolator", "FRAM", "WIX", "K&N", "ACDelco", "AMSOIL", "NAPA", "Pennzoil", "STP"]
+            let brands = ["OEM", "Mobil 1", "Purolator", "FRAM", "WIX", "K&N", "ACDelco", "AMSOIL", "NAPA", "Pennzoil", "STP", "Premium Guard"]
             // Motorcraft is a Ford-family OE brand, not a universal aftermarket
             // brand. Show it only where its official catalog is relevant.
             let make = vehicle.make.lowercased()
@@ -1166,6 +1207,24 @@ final class AppModel {
                 title: "WIX",
                 subtitle: "Search WIX with this exact vehicle",
                 url: ExternalLinks.sourceSearch(domain: "wixfilters.com", query: query)
+            ),
+            LiveLookupSource(
+                id: "stp",
+                title: "STP",
+                subtitle: "Search STP with this exact vehicle",
+                url: ExternalLinks.sourceSearch(domain: "stp.com", query: query)
+            ),
+            LiveLookupSource(
+                id: "premium-guard",
+                title: "Premium Guard",
+                subtitle: "Search Premium Guard with this exact vehicle",
+                url: ExternalLinks.sourceSearch(domain: "pgfilters.com", query: query)
+            ),
+            LiveLookupSource(
+                id: "napa-gold",
+                title: "NAPA Gold",
+                subtitle: "Search NAPA Gold with this exact vehicle",
+                url: ExternalLinks.sourceSearch(domain: "napaonline.com", query: query)
             ),
             LiveLookupSource(
                 id: "crossref",
