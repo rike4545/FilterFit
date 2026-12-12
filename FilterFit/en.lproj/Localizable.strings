@@ -492,3 +492,33 @@
 "Weather is unavailable right now." = "Weather is unavailable right now.";
 "Vision Recognition" = "Vision Recognition";
 "Apple Intelligence Ready" = "Apple Intelligence Ready";
+
+/* Search history: labels, filters and editing. */
+"No Matching Searches" = "No Matching Searches";
+"Try a different search or filter." = "Try a different search or filter.";
+"Saved" = "Saved";
+"Recent" = "Recent";
+"Search saved and recent searches" = "Search saved and recent searches";
+"Filter" = "Filter";
+"Saved only" = "Saved only";
+"All Categories" = "All Categories";
+"All Labels" = "All Labels";
+"Label" = "Label";
+"Work" = "Work";
+"Project" = "Project";
+"Personal" = "Personal";
+"Custom…" = "Custom…";
+"No Label" = "No Label";
+"Custom Label" = "Custom Label";
+"Label name" = "Label name";
+"Clear Recents" = "Clear Recents";
+"Clear recent searches?" = "Clear recent searches?";
+"Saved searches are kept." = "Saved searches are kept.";
+"Delete (%lld)" = "Delete (%lld)";
+"Delete %lld searches?" = "Delete %lld searches?";
+"Edit Search" = "Edit Search";
+"Save Search" = "Save Search";
+"Unpin" = "Unpin";
+"New Search" = "New Search";
+"Add a vehicle in Garage first." = "Add a vehicle in Garage first.";
+"Edit Vehicle Details" = "Edit Vehicle Details";

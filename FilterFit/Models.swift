@@ -323,12 +323,16 @@ enum FitConfidence: String, Codable, CaseIterable {
     }
 }
 
-struct LookupRecord: Identifiable, Hashable {
+struct LookupRecord: Identifiable, Hashable, Codable {
     let id: UUID
     let timestamp: Date
     let vehicle: VehicleSpec
     let category: FilterCategory
     let resultCount: Int
+    /// Saved searches are kept until removed. Recent ones are trimmed to the limit.
+    var isPinned: Bool = false
+    /// An optional label such as Work, Project or Personal, or a typed name.
+    var label: SearchLabel? = nil
 }
 
 struct LiveLookupSource: Identifiable, Hashable {

@@ -19,11 +19,15 @@ final class AppModel {
         self.defaults = defaults
         self.session = session
         self.garage = GarageStore.load(from: defaults)
+        self.recentLookups = SearchHistory.load(from: defaults)
     }
 
     // State
     var garage: GarageStore
-    var recentLookups: [LookupRecord] = []
+    /// Recent and saved searches. Written to the device on every change.
+    var recentLookups: [LookupRecord] = [] {
+        didSet { SearchHistory.save(recentLookups, to: defaults) }
+    }
     var selectedVehicle: VehicleSpec? = nil
     var shouldAutoOpenOilResults = false
     var liveVehicleMatches: [VehicleSpec] = []
@@ -1699,34 +1703,58 @@ final class AppModel {
             category: category,
             resultCount: resultCount
         )
-        recentLookups.removeAll { $0.vehicle.id == vehicle.id && $0.category == category }
-        recentLookups.insert(record, at: 0)
-        if recentLookups.count > 25 { recentLookups = Array(recentLookups.prefix(25)) }
+        recentLookups = SearchHistory.recording(record, in: recentLookups)
+    }
+
+    /// Saves a search without running it, for a vehicle and category the person picked.
+    func addSearch(vehicle: VehicleSpec, category: FilterCategory, label: SearchLabel?) {
+        let record = LookupRecord(
+            id: UUID(),
+            timestamp: Date(),
+            vehicle: vehicle,
+            category: category,
+            resultCount: 0,
+            isPinned: true,
+            label: label
+        )
+        recentLookups = SearchHistory.recording(record, in: recentLookups)
+    }
+
+    /// Keeps a search, or moves a saved one back to the recent list.
+    func togglePinned(_ record: LookupRecord) {
+        guard let index = recentLookups.firstIndex(where: { $0.id == record.id }) else { return }
+        recentLookups[index].isPinned.toggle()
+        recentLookups = SearchHistory.trimmed(recentLookups)
+    }
+
+    /// Sets or removes the label on a search. A nil label removes it.
+    func setLabel(_ label: SearchLabel?, for record: LookupRecord) {
+        guard let index = recentLookups.firstIndex(where: { $0.id == record.id }) else { return }
+        recentLookups[index].label = label
+    }
+
+    /// Changes the vehicle, category and label of a saved or recent search.
+    func updateRecent(_ record: LookupRecord, vehicle: VehicleSpec, category: FilterCategory, label: SearchLabel?) {
+        recentLookups = SearchHistory.edited(
+            recentLookups,
+            id: record.id,
+            vehicle: vehicle,
+            category: category,
+            label: label
+        )
     }
 
     func removeRecent(_ record: LookupRecord) {
         recentLookups.removeAll { $0.id == record.id }
     }
 
-    func removeRecents(at offsets: IndexSet) {
-        recentLookups.remove(atOffsets: offsets)
+    func removeRecents(ids: Set<UUID>) {
+        recentLookups.removeAll { ids.contains($0.id) }
     }
 
+    /// Clears the unsaved searches. Saved searches are kept.
     func clearRecents() {
-        recentLookups.removeAll()
-    }
-
-    /// Replaces the vehicle on a recent lookup (e.g. correcting trim/engine).
-    func updateRecentVehicle(_ record: LookupRecord, with vehicle: VehicleSpec) {
-        guard let index = recentLookups.firstIndex(where: { $0.id == record.id }) else { return }
-        let existing = recentLookups[index]
-        recentLookups[index] = LookupRecord(
-            id: existing.id,
-            timestamp: Date(),
-            vehicle: vehicle,
-            category: existing.category,
-            resultCount: existing.resultCount
-        )
+        recentLookups.removeAll { !$0.isPinned }
     }
 
     // MARK: VIN decode

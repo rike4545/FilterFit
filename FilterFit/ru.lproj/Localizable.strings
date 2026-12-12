@@ -493,3 +493,33 @@
 "Weather is unavailable right now." = "Погода сейчас недоступна.";
 "Vision Recognition" = "Распознавание Vision";
 "Apple Intelligence Ready" = "Apple Intelligence готов";
+
+/* Search history: labels, filters and editing. */
+"No Matching Searches" = "Нет подходящих запросов";
+"Try a different search or filter." = "Попробуйте другой запрос или фильтр.";
+"Saved" = "Сохранённые";
+"Recent" = "Недавние";
+"Search saved and recent searches" = "Поиск по сохранённым и недавним запросам";
+"Filter" = "Фильтр";
+"Saved only" = "Только сохранённые";
+"All Categories" = "Все категории";
+"All Labels" = "Все метки";
+"Label" = "Метка";
+"Work" = "Работа";
+"Project" = "Проект";
+"Personal" = "Личное";
+"Custom…" = "Своя…";
+"No Label" = "Без метки";
+"Custom Label" = "Своя метка";
+"Label name" = "Название метки";
+"Clear Recents" = "Очистить недавние";
+"Clear recent searches?" = "Очистить недавние запросы?";
+"Saved searches are kept." = "Сохранённые запросы останутся.";
+"Delete (%lld)" = "Удалить (%lld)";
+"Delete %lld searches?" = "Удалить запросов: %lld?";
+"Edit Search" = "Изменить запрос";
+"Save Search" = "Сохранить запрос";
+"Unpin" = "Открепить";
+"New Search" = "Новый запрос";
+"Add a vehicle in Garage first." = "Сначала добавьте автомобиль в гараж.";
+"Edit Vehicle Details" = "Изменить данные автомобиля";

@@ -493,3 +493,33 @@
 "Weather is unavailable right now." = "Il meteo non è disponibile al momento.";
 "Vision Recognition" = "Riconoscimento visivo";
 "Apple Intelligence Ready" = "Apple Intelligence pronto";
+
+/* Search history: labels, filters and editing. */
+"No Matching Searches" = "Nessuna ricerca corrispondente";
+"Try a different search or filter." = "Prova un'altra ricerca o un altro filtro.";
+"Saved" = "Salvate";
+"Recent" = "Recenti";
+"Search saved and recent searches" = "Cerca tra le ricerche salvate e recenti";
+"Filter" = "Filtra";
+"Saved only" = "Solo salvate";
+"All Categories" = "Tutte le categorie";
+"All Labels" = "Tutte le etichette";
+"Label" = "Etichetta";
+"Work" = "Lavoro";
+"Project" = "Progetto";
+"Personal" = "Personale";
+"Custom…" = "Personalizzata…";
+"No Label" = "Nessuna etichetta";
+"Custom Label" = "Etichetta personalizzata";
+"Label name" = "Nome dell'etichetta";
+"Clear Recents" = "Cancella recenti";
+"Clear recent searches?" = "Cancellare le ricerche recenti?";
+"Saved searches are kept." = "Le ricerche salvate vengono conservate.";
+"Delete (%lld)" = "Elimina (%lld)";
+"Delete %lld searches?" = "Eliminare %lld ricerche?";
+"Edit Search" = "Modifica ricerca";
+"Save Search" = "Salva ricerca";
+"Unpin" = "Rimuovi dai salvati";
+"New Search" = "Nuova ricerca";
+"Add a vehicle in Garage first." = "Prima aggiungi un veicolo nel garage.";
+"Edit Vehicle Details" = "Modifica dati del veicolo";

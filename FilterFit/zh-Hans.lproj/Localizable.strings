@@ -493,3 +493,33 @@
 "Weather is unavailable right now." = "当前无法获取天气。";
 "Vision Recognition" = "视觉识别";
 "Apple Intelligence Ready" = "Apple Intelligence 已就绪";
+
+/* Search history: labels, filters and editing. */
+"No Matching Searches" = "没有匹配的搜索";
+"Try a different search or filter." = "请尝试其他搜索词或筛选条件。";
+"Saved" = "已保存";
+"Recent" = "最近";
+"Search saved and recent searches" = "搜索已保存和最近的搜索";
+"Filter" = "筛选";
+"Saved only" = "仅已保存";
+"All Categories" = "全部类别";
+"All Labels" = "全部标签";
+"Label" = "标签";
+"Work" = "工作";
+"Project" = "项目";
+"Personal" = "个人";
+"Custom…" = "自定义…";
+"No Label" = "无标签";
+"Custom Label" = "自定义标签";
+"Label name" = "标签名称";
+"Clear Recents" = "清除最近记录";
+"Clear recent searches?" = "清除最近的搜索？";
+"Saved searches are kept." = "已保存的搜索会保留。";
+"Delete (%lld)" = "删除 (%lld)";
+"Delete %lld searches?" = "删除 %lld 个搜索？";
+"Edit Search" = "编辑搜索";
+"Save Search" = "保存搜索";
+"Unpin" = "取消保存";
+"New Search" = "新建搜索";
+"Add a vehicle in Garage first." = "请先在车库中添加车辆。";
+"Edit Vehicle Details" = "编辑车辆详情";
