@@ -6,6 +6,7 @@ enum ReminderSettings {
     static let checkInDaysKey = "reminders.checkInDays"
     static let leadDaysKey = "reminders.leadDays"
     static let minuteOfDayKey = "reminders.minuteOfDay"
+    static let vehicleGroupKey = "reminders.vehicleGroup"
 
     /// Days between mileage check-ins. Zero turns check-ins off.
     static let defaultCheckInDays = 0
@@ -25,6 +26,11 @@ enum ReminderSettings {
     static var minuteOfDay: Int {
         UserDefaults.standard.object(forKey: minuteOfDayKey) as? Int ?? defaultMinuteOfDay
     }
+
+    /// The group that gets reminders, or nil for every vehicle.
+    static var vehicleGroup: VehicleGroup? {
+        UserDefaults.standard.string(forKey: vehicleGroupKey).flatMap(VehicleGroup.init(storageValue:))
+    }
 }
 
 /// One notification the app plans to show, before it is handed to iOS.
@@ -38,6 +44,14 @@ struct ScheduledReminder: Equatable, Sendable {
 /// Works out when reminders fire. These are pure functions, so the rules can be
 /// tested with a fixed calendar.
 enum ReminderPlanner {
+    /// Whether a vehicle in `group` gets reminders when Settings has chosen `selected`.
+    /// A nil `selected` means every vehicle.
+    static func includes(_ group: VehicleGroup?, selected: VehicleGroup?) -> Bool {
+        guard let selected else { return true }
+        guard let group else { return false }
+        return group.matches(selected)
+    }
+
     /// Check-in moments: `count` times, one every `intervalDays` from `now`, each at
     /// `minuteOfDay`. Moments that are not in the future are skipped.
     static func checkInMoments(
@@ -108,8 +122,15 @@ extension AppModel {
         let unit = distanceUnit
         var reminders: [ScheduledReminder] = []
 
+        // Only vehicles in the group chosen in Settings get reminders. With no group
+        // chosen, every vehicle does.
+        let selectedGroup = ReminderSettings.vehicleGroup
+        let vehicles = garage.vehicles.filter { vehicle in
+            ReminderPlanner.includes(serviceProfile(for: vehicle).reminderGroup, selected: selectedGroup)
+        }
+
         let checkInDays = ReminderSettings.checkInDays
-        if checkInDays > 0 {
+        if checkInDays > 0, !vehicles.isEmpty {
             let title = String.localized("reminder.checkin_title", defaultValue: "Update your mileage")
             let body = String.localized(
                 "reminder.checkin_body",
@@ -133,7 +154,7 @@ extension AppModel {
         }
 
         let leadDays = ReminderSettings.leadDays
-        for vehicle in garage.vehicles {
+        for vehicle in vehicles {
             guard serviceProfile(for: vehicle).remindersEnabled else { continue }
             let plan = servicePlan(for: vehicle)
             guard let moment = ReminderPlanner.serviceMoment(

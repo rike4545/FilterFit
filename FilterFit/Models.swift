@@ -460,10 +460,12 @@ struct VehicleServiceProfile: Hashable, Codable {
     var remindersEnabled: Bool = false
     /// Odometer readings, in the order they were saved. See `MileageLog`.
     var readings: [MileageReading] = []
+    /// The group whose reminders this vehicle gets. Nil means no group.
+    var reminderGroup: VehicleGroup? = nil
 
     private enum CodingKeys: String, CodingKey {
         case currentKilometres, lastOilChangeKilometres, annualKilometres
-        case drivingPattern, climate, lastOilChangeDate, remindersEnabled, readings
+        case drivingPattern, climate, lastOilChangeDate, remindersEnabled, readings, reminderGroup
     }
 
     init(
@@ -545,6 +547,7 @@ extension VehicleServiceProfile {
         lastOilChangeDate = try container.decodeIfPresent(Date.self, forKey: .lastOilChangeDate) ?? Date()
         remindersEnabled = try container.decodeIfPresent(Bool.self, forKey: .remindersEnabled) ?? false
         readings = try container.decodeIfPresent([MileageReading].self, forKey: .readings) ?? []
+        reminderGroup = try container.decodeIfPresent(VehicleGroup.self, forKey: .reminderGroup)
     }
 }
 

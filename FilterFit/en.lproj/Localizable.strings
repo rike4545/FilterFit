@@ -561,6 +561,11 @@
 "3 days before" = "3 days before";
 "1 week before" = "1 week before";
 "Reminder time" = "Reminder time";
+"Vehicle group" = "Vehicle group";
+"No Group" = "No Group";
+"All vehicles" = "All vehicles";
+"Remind for" = "Remind for";
+"Only vehicles in this group get reminders. Set a vehicle's group in its profile." = "Only vehicles in this group get reminders. Set a vehicle's group in its profile.";
 "Notifications are off for FilterFit. Turn them on in the iOS Settings app to get reminders." = "Notifications are off for FilterFit. Turn them on in the iOS Settings app to get reminders.";
 "Open Settings" = "Open Settings";
 "Service reminders are turned on for each vehicle in its profile. Reminders are scheduled on this device." = "Service reminders are turned on for each vehicle in its profile. Reminders are scheduled on this device.";

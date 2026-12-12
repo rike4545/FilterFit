@@ -542,6 +542,11 @@
 "3 days before" = "3 दिन पहले";
 "1 week before" = "1 सप्ताह पहले";
 "Reminder time" = "याद दिलाने का समय";
+"Vehicle group" = "वाहन समूह";
+"No Group" = "कोई समूह नहीं";
+"All vehicles" = "सभी वाहन";
+"Remind for" = "इसके लिए याद दिलाएँ";
+"Only vehicles in this group get reminders. Set a vehicle's group in its profile." = "केवल इस समूह के वाहनों को याद दिलाया जाएगा। हर वाहन का समूह उसकी प्रोफ़ाइल में सेट करें।";
 "Notifications are off for FilterFit. Turn them on in the iOS Settings app to get reminders." = "FilterFit के लिए सूचनाएँ बंद हैं। रिमाइंडर पाने के लिए iOS की सेटिंग्स ऐप में इन्हें चालू करें।";
 "Open Settings" = "सेटिंग्स खोलें";
 "Service reminders are turned on for each vehicle in its profile. Reminders are scheduled on this device." = "सर्विस रिमाइंडर हर वाहन की प्रोफ़ाइल में चालू किए जाते हैं। रिमाइंडर इसी डिवाइस पर सेट होते हैं।";
