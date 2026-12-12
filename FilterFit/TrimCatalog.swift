@@ -435,6 +435,14 @@ enum TrimCatalog {
             (2023...2023, []),
             (2024...2031, ["LS", "1RS", "LT", "2RS", "ACTIV"]),
         ],
+        "chevrolet|spark": [
+            // 2015 and 2016: LS, 1LT and 2LT. ACTIV was added with the 2017 model
+            // year and stayed to the end. 2022 was the last model year sold in the US,
+            // so no lineup is offered from 2023.
+            (2015...2016, ["LS", "1LT", "2LT"]),
+            (2017...2022, ["LS", "1LT", "2LT", "ACTIV"]),
+            (2023...2031, []),
+        ],
         "chevrolet|suburban": [
             (2007...2014, ["LS", "LT", "LTZ"]),
             (2015...2020, ["LS", "LT", "Z71", "Premier"]),

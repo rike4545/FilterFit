@@ -5,7 +5,7 @@ Keep it under ~40 lines. Update it at the end of every working session. This rep
 
 ## Current focus
 - Vehicle filter / maintenance-part lookup app; verify part data against official manufacturer finders.
-- Draft PR #49 (Saved Parts Shelf, double-tap to save, Buy link) is open. Merge only when the owner asks.
+- Saved Parts Shelf (PR #49) is merged. Trim increments go in draft PRs; merge only when the owner asks.
 
 ## Decisions locked
 - Banner ads only, fixed 320x50 (PRs #33, #41); no native or app-open ads. Each top-level tab screen shows one, Settings included.
@@ -29,8 +29,8 @@ Expected: `** BUILD SUCCEEDED **` and `** TEST SUCCEEDED **`. UI tests are not p
 
 ## Trim increments
 - One make per increment. Two sources per model-year range, a test that pins the ranges, and the sources in the commit body.
-- Done: Chevrolet Trax (2015 on), Chevrolet Sonic (2015–2020; no 2021 lineup).
-- Next, from year-agnostic lists with no generation split, highest-volume makes first: Chevrolet (Spark, Impala, Trailblazer), Nissan (Sentra, Quest, Kicks), Honda (Passport), Hyundai (Accent, Palisade, Venue), Kia (Telluride, Seltos), Jeep (Renegade, Liberty), Toyota (C-HR, Venza), Subaru (Impreza), Mazda (CX-30, CX-50).
+- Done: Chevrolet Trax (2015 on), Chevrolet Sonic (2015–2020; no 2021 lineup), Chevrolet Spark (2015–2022; no 2023 lineup).
+- Next, from year-agnostic lists with no generation split, highest-volume makes first: Chevrolet (Impala, Trailblazer), Nissan (Sentra, Quest, Kicks), Honda (Passport), Hyundai (Accent, Palisade, Venue), Kia (Telluride, Seltos), Jeep (Renegade, Liberty), Toyota (C-HR, Venza), Subaru (Impreza), Mazda (CX-30, CX-50).
 - Not started: lineups before 2015. 2013–2014 Canada/Mexico lineups are not added (no verified list).
 
 ## Open questions / deferred
@@ -42,6 +42,6 @@ Expected: `** BUILD SUCCEEDED **` and `** TEST SUCCEEDED **`. UI tests are not p
 - UI tests (`FilterFitUITests`) are not in CI.
 
 ## Pick up here
-Check CI on the PR #49 head, then take the next make from the trim list above (Chevrolet Spark first).
+Check CI on the open trims PR, then take the next make from the trim list above (Chevrolet Impala first).
 
 _Last updated: 2026-12-12_
