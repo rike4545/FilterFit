@@ -416,6 +416,15 @@ enum TrimCatalog {
             (2019...2023, ["XL", "XLT", "Lariat"]),
             (2024...2031, ["XL", "XLT", "Lariat", "Raptor"]),
         ],
+        "chevrolet|sonic": [
+            // 2015 and 2016 had LTZ and RS. From 2017 the lineup was LS, LT and
+            // Premier, and RS became a sedan appearance package. 2019 has no source
+            // of its own, so it follows the years either side. US production ended
+            // in October 2020, so no 2021 lineup is offered.
+            (2015...2016, ["LS", "LT", "LTZ", "RS"]),
+            (2017...2020, ["LS", "LT", "Premier"]),
+            (2021...2031, []),
+        ],
         "chevrolet|trax": [
             // First generation as sold in the US: LTZ at the top through 2016,
             // Premier from 2017, and only LS and LT from 2021. No 2023 model year
