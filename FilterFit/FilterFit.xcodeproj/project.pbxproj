@@ -266,6 +266,12 @@
 				it,
 				Base,
 				ru,
+				de,
+				fr,
+				ar,
+				hi,
+				ko,
+				"pt-BR",
 			);
 			mainGroup = FB9BB5E2726DA0998FA0B774;
 			minimizedProjectReferenceProxies = 1;

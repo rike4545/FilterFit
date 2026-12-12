@@ -1,0 +1,7 @@
+"CFBundleDisplayName" = "Filter Fit";
+"NSCameraUsageDescription" = "امسح ملصقات VIN لعرض تفاصيل المركبة وتوصيات الفلاتر.";
+"NSPhotoLibraryUsageDescription" = "اختر صور VIN من مكتبتك لعرض تفاصيل المركبة.";
+"NSLocationWhenInUseUsageDescription" = "استخدم موقعك لمعرفة ما إذا كان طقس اليوم مناسبًا للعناية بسيارتك أو العمل بها في الخارج.";
+
+/* Localization review: UI strings and format keys. */
+"NSUserTrackingUsageDescription" = "سيُستخدم هذا المعرّف لعرض إعلانات أكثر ملاءمة لاهتماماتك.";

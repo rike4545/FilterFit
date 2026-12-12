@@ -10,6 +10,8 @@ struct ResultsView: View {
     @State private var reportingRecommendation: FilterRecommendation?
     @State private var confirmedRecommendationIDs: Set<String> = []
     @State private var hasLoaded = false
+    @State private var isNamingLabel = false
+    @State private var customLabelText = ""
 
     var body: some View {
         ScrollView {
@@ -191,6 +193,19 @@ struct ResultsView: View {
         .trackScreen("Results")
         .navigationTitle("Results")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                SearchLabelMenu(
+                    current: currentSearch?.label,
+                    onPick: { setLabel($0) },
+                    onCustom: {
+                        customLabelText = currentSearch?.label?.customName ?? ""
+                        isNamingLabel = true
+                    }
+                )
+                .disabled(currentSearch == nil)
+            }
+        }
         .task(id: "\(vehicle.id)|\(category.rawValue)") {
             recommendations = model.filterRecommendations(for: vehicle, category: category)
             hasLoaded = true
@@ -202,6 +217,9 @@ struct ResultsView: View {
         }
         .sheet(item: $reportingRecommendation) { recommendation in
             ReportIssueSheet(recommendation: recommendation, vehicle: vehicle, category: category)
+        }
+        .customLabelPrompt(isPresented: $isNamingLabel, name: $customLabelText) { label in
+            setLabel(label)
         }
     }
 
@@ -439,6 +457,19 @@ struct ResultsView: View {
             .clipShape(Capsule())
     }
 
+    // MARK: Label
+
+    /// The saved or recent search this screen shows. Opening the screen records
+    /// it, so it exists by the time the label menu is used.
+    private var currentSearch: LookupRecord? {
+        SearchHistory.search(for: vehicle, category: category, in: model.recentLookups)
+    }
+
+    private func setLabel(_ label: SearchLabel?) {
+        guard let search = currentSearch else { return }
+        model.setLabel(label, for: search)
+    }
+
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 14) {
@@ -458,6 +489,10 @@ struct ResultsView: View {
             Text(vehicle.detailLine)
                 .font(.dyslexic(.subheadline))
                 .foregroundStyle(.secondary)
+
+            if let label = currentSearch?.label {
+                SearchLabelChip(label: label)
+            }
 
             if !coverageSummary.isEmpty {
                 Label(coverageSummary, systemImage: resolvedRecommendations.isEmpty ? "magnifyingglass" : "checkmark.circle.fill")
