@@ -25,7 +25,7 @@ xcodebuild -project "FilterFit/FilterFit.xcodeproj" -scheme "FilterFit" \
 Expected: `** BUILD SUCCEEDED **` and `** TEST SUCCEEDED **`. UI tests are not part of this check — say so rather than implying they passed. Simulator ads are Google test ads; production serving needs a release-like device build checked with Ad Inspector.
 
 ## Open questions / deferred
-- No open PRs or issues.
+- No open issues. Open PRs are not listed here; check GitHub.
 
 ## Pick up here
 No pending work; start from the next feature request.
