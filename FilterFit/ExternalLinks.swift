@@ -87,6 +87,9 @@ enum ExternalLinks {
 
     // In-app feedback survey
     static let feedbackSurvey = URL(string: "https://qualtricsxmm8q5gxrhq.qualtrics.com/jfe/form/SV_1TvkCrIKgaEYHPM")!
+
+    // App Store lookup for the update checker. The request carries only the bundle ID.
+    static let appStoreLookup = URL(string: "https://itunes.apple.com/lookup")!
     // STP — filters built by Champion Laboratories (First Brands Group).
     static let stpProducts = URL(string: "https://www.stp.com/en-us/products")!
 

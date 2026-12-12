@@ -3,6 +3,7 @@
 ## Repo map
 - SwiftUI screens live in `FilterFit/*View.swift`, for example `ResultsView.swift`, `RecentsView.swift`, `DealsView.swift`, `SettingsView.swift` and `AdRemovalPromptView.swift`.
 - Every outbound link is in `FilterFit/ExternalLinks.swift`. The in-app feedback survey is `ExternalLinks.feedbackSurvey`.
+- Update checker: `FilterFit/UpdateChecker.swift`. It asks the App Store lookup once a day and offers each version once. Settings has a manual check.
 - Ads and purchases: `FilterFit/AdRemoval.swift` (the one-time Remove Ads product) and `FilterFit/GoogleAdsBootstrap.swift` (consent and ad setup).
 - Localisation tables: `FilterFit/<language>.lproj/Localizable.strings`.
 - Tests: `FilterFitTests/`.

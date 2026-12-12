@@ -288,6 +288,22 @@ struct SettingsView: View {
                             }
                         }
                     LabeledContent("App", value: "FilterFit")
+
+                    Button {
+                        Task { await UpdateChecker.shared.checkNow() }
+                    } label: {
+                        HStack {
+                            Text("Check for Updates")
+                            Spacer()
+                            Text(UpdateChecker.shared.statusText)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .disabled(UpdateChecker.shared.status == .checking)
+
+                    if case .available(let release) = UpdateChecker.shared.status {
+                        Link("Update on the App Store", destination: release.url)
+                    }
                 }
             }
             .trackScreen("Settings")

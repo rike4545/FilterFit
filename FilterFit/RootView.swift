@@ -16,6 +16,7 @@ struct RootView: View {
     @AppStorage(AppColorPreference.dyslexiaFriendlyKey) private var dyslexiaFriendly = false
     @AppStorage("hasCompletedOnboarding_v1") private var hasCompletedOnboarding = false
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.openURL) private var openURL
     @SceneStorage("filterfit.selectedTab") private var selectedTabRawValue = RootTab.lookup.rawValue
 
     private var displayMode: AppDisplayMode {
@@ -76,6 +77,7 @@ struct RootView: View {
         .task(id: hasCompletedOnboarding) {
             if hasCompletedOnboarding {
                 AdsManager.shared.configureIfNeeded()
+                await UpdateChecker.shared.checkIfDue()
             }
         }
         .task(id: AdRemovalStore.shared.isAdFree) {
@@ -98,6 +100,27 @@ struct RootView: View {
             set: { AdSupportCenter.shared.activePrompt = $0 }
         )) { prompt in
             AdRemovalPromptView(prompt: prompt)
+        }
+        .alert(
+            "Update available",
+            isPresented: Binding(
+                get: { UpdateChecker.shared.prompt != nil },
+                set: { if !$0 { UpdateChecker.shared.clearPrompt() } }
+            )
+        ) {
+            Button("Update") {
+                if let url = UpdateChecker.shared.prompt?.url {
+                    openURL(url)
+                }
+                UpdateChecker.shared.clearPrompt()
+            }
+            Button("Later", role: .cancel) {
+                UpdateChecker.shared.postponePrompt()
+            }
+        } message: {
+            if let version = UpdateChecker.shared.prompt?.version {
+                Text("FilterFit \(version) is on the App Store.")
+            }
         }
     }
 }
