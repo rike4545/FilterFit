@@ -81,7 +81,13 @@ struct VehiclePickerView: View {
                 }
                 .disabled(selectedModel.isEmpty)
 
-                Toggle("Over 75,000 miles?", isOn: $isOver75kMiles)
+                Toggle(
+                    String(
+                        format: String.localized("vehicle_picker.high_mileage", defaultValue: "Over %@?"),
+                        model.distanceUnit.label(model.distanceUnit == .kilometres ? 120_000 : 75_000)
+                    ),
+                    isOn: $isOver75kMiles
+                )
 
                 if model.isLoadingLiveMakes || model.isLoadingLiveModels {
                     ProgressView("Loading selector data...")

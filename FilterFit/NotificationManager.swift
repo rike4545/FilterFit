@@ -1,9 +1,12 @@
 import Foundation
 import UserNotifications
 
-/// Thin wrapper around local notifications for per-vehicle service reminders.
+/// Local notifications for FilterFit reminders. Every reminder this app schedules has an
+/// identifier that starts with `reminder.`, so the whole set is rebuilt in one place.
 enum NotificationManager {
-    /// Requests notification permission. Returns whether it's granted.
+    static let identifierPrefix = "reminder."
+
+    /// Asks for permission when iOS has not decided yet. Returns whether notifications are allowed.
     static func requestAuthorization() async -> Bool {
         let center = UNUserNotificationCenter.current()
         let settings = await center.notificationSettings()
@@ -17,37 +20,46 @@ enum NotificationManager {
         }
     }
 
-    /// Schedules (or replaces) the service reminder for a vehicle at `date`.
-    /// A date in the past is ignored (nothing to remind about yet).
-    static func scheduleServiceReminder(vehicleID: String, title: String, body: String, date: Date) {
+    /// True when the person has turned notifications off for FilterFit in iOS Settings.
+    static func isDenied() async -> Bool {
+        let settings = await UNUserNotificationCenter.current().notificationSettings()
+        return settings.authorizationStatus == .denied
+    }
+
+    /// Replaces every reminder this app has pending with `reminders`. Nothing is added
+    /// unless notifications are allowed, so no reminder waits in the queue for an app
+    /// the person has switched off.
+    static func replaceReminders(_ reminders: [ScheduledReminder]) async {
         let center = UNUserNotificationCenter.current()
-        center.removePendingNotificationRequests(withIdentifiers: [identifier(for: vehicleID)])
+        let pending = await center.pendingNotificationRequests()
+        let stale = pending.map(\.identifier).filter { $0.hasPrefix(identifierPrefix) }
+        center.removePendingNotificationRequests(withIdentifiers: stale)
 
-        guard date > Date() else { return }
+        let settings = await center.notificationSettings()
+        switch settings.authorizationStatus {
+        case .authorized, .provisional, .ephemeral:
+            break
+        default:
+            return
+        }
 
-        let content = UNMutableNotificationContent()
-        content.title = title
-        content.body = body
-        content.sound = .default
+        for reminder in reminders {
+            let content = UNMutableNotificationContent()
+            content.title = reminder.title
+            content.body = reminder.body
+            content.sound = .default
 
-        let components = Calendar.current.dateComponents(
-            [.year, .month, .day, .hour, .minute], from: date
-        )
-        let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
-        let request = UNNotificationRequest(
-            identifier: identifier(for: vehicleID),
-            content: content,
-            trigger: trigger
-        )
-        center.add(request)
-    }
-
-    static func cancelReminder(vehicleID: String) {
-        UNUserNotificationCenter.current()
-            .removePendingNotificationRequests(withIdentifiers: [identifier(for: vehicleID)])
-    }
-
-    private static func identifier(for vehicleID: String) -> String {
-        "service-reminder-\(vehicleID)"
+            let components = Calendar.current.dateComponents(
+                [.year, .month, .day, .hour, .minute],
+                from: reminder.date
+            )
+            let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
+            let request = UNNotificationRequest(
+                identifier: reminder.identifier,
+                content: content,
+                trigger: trigger
+            )
+            try? await center.add(request)
+        }
     }
 }

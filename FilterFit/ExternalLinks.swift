@@ -1,6 +1,8 @@
 import Foundation
 
 enum ExternalLinks {
+    /// FilterFit's page in the iOS Settings app, where notifications are switched on or off.
+    static let appSettings = URL(string: "app-settings:")!
     static let purolatorFinder = URL(string: "https://www.purolatornow.com/en/part-finder.html")!
     static let mobilOilFilters = URL(string: "https://www.mobil.com/en/lubricants/for-personal-vehicles/our-products/oil-filters")!
     static let mobilOilFinder = URL(string: "https://www.mobil.com/en/lubricants/what-to-buy/find-the-right-motor-oil")!

@@ -6,6 +6,7 @@ Keep it under ~40 lines. Update it at the end of every working session. This rep
 ## Current focus
 - Vehicle filter / maintenance-part lookup app; verify part data against official manufacturer finders.
 - Merged: Saved Parts Shelf (PR #49), Spark trims (PR #50), Impala trims and discount copy (PR #51), Trax wiper blades (PR #52). Trim increments go in draft PRs; merge only when the owner asks.
+- Mileage log, km/miles setting and maintenance reminders are in a draft PR from `claude/mileage-reminders-1797116030`. It was written without a compiler, so CI is the first build.
 
 ## Decisions locked
 - Banner ads only, fixed 320x50 (PRs #33, #41); no native or app-open ads. Each top-level tab screen shows one, Settings included.
@@ -17,6 +18,8 @@ Keep it under ~40 lines. Update it at the end of every working session. This rep
 - Wiper cards: a brand with blade numbers on file gets its own card (OEM, ACDelco). Other wiper cards show GM's numbers as the OEM reference.
 - Part scanner fallback (`PartNumberExtraction`): a catalogued number beats an unknown one. Viscosity grades, dates, lot codes, units and barcodes are never returned.
 - EcoGard's catalogue link is offered only on EcoGard rows, never on another brand's row.
+- Odometer values are stored in kilometres. `Distance` and `DistanceUnit` convert to and from miles; the service plan still works in miles. The unit defaults to the device's measurement system.
+- Reminders are rebuilt by `AppModel.refreshReminders()` under `reminder.` identifiers. Notification permission is asked only when a reminder is first turned on.
 
 ## Verify (run before calling anything done)
 ```bash
@@ -39,7 +42,7 @@ Expected: `** BUILD SUCCEEDED **` and `** TEST SUCCEEDED **`. UI tests are not p
 
 ## Open questions / deferred
 - Trax base "L" (2015–2020): Wikipedia says it existed before 2021, but the 2015 and 2018 retail lists don't show it. Left out.
-- Native review needed: hi, ar, fr, pt-BR, de, ko (machine-drafted), including the newest keys.
+- Native review needed: hi, ar, fr, pt-BR, de, ko (machine-drafted), including the newest keys. The mileage and reminder keys also need a check in en, es-GT, it, ja, ru and zh-Hans.
 - Device checks not run: double-tap on part numbers (may conflict with text selection), Arabic layout, Settings banner.
 - Count strings: singular forms still read as plural ("1 brands", "Delete 1 searches?"). Arabic plural forms need a plural helper.
 - English-only text: "mi remaining" on Lookup, catalog data, String-built explanations.
@@ -48,6 +51,6 @@ Expected: `** BUILD SUCCEEDED **` and `** TEST SUCCEEDED **`. UI tests are not p
 - Trax wipers (2015–2022, PR #52): GM numbers come from bulletin 19-NA-274 and parts listings. ACDelco's own pages refused the fetch, so its numbers come from listings. Rear is 9 in on ACDelco listings and 9.6 in on GM sellers. 2023 and 2024–2025 are not covered: GM numbers seen, positions and sizes unverified.
 
 ## Pick up here
-Take the next make from the trim list above: Chevrolet Trailblazer first.
+Check CI on the mileage and reminders draft PR and fix any compile errors. Then take the next make from the trim list above: Chevrolet Trailblazer first.
 
 _Last updated: 2026-12-12_
