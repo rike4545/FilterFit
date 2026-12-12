@@ -3,7 +3,7 @@
 ## Repo map
 - SwiftUI screens live in `FilterFit/*View.swift`, for example `ResultsView.swift`, `RecentsView.swift`, `DealsView.swift`, `SettingsView.swift` and `GarageView.swift`.
 - Every outbound link is in `FilterFit/ExternalLinks.swift`. The in-app feedback survey is `ExternalLinks.feedbackSurvey`.
-- Search history (Recents): `FilterFit/RecentsView.swift`, with the rules, labels and storage in `FilterFit/SearchHistory.swift` and the editor in `FilterFit/SearchEditorView.swift`. Searches persist on the device.
+- Search history (Recents): `FilterFit/RecentsView.swift`, with the rules, labels and storage in `FilterFit/SearchHistory.swift` and the editor in `FilterFit/SearchEditorView.swift`. Searches persist on the device. The label chip, label menu and custom-name prompt shared by Recents and Results are in `FilterFit/SearchLabelControls.swift`. A label keeps its search, so a labelled search is saved too.
 - Update checker: `FilterFit/UpdateChecker.swift`. It asks the App Store lookup once a day and offers each version once. Settings has a manual check.
 - Ads: `FilterFit/GoogleAdsBootstrap.swift` (consent, the tracking prompt and ad setup). There are no in-app purchases.
 - Localisation tables: `FilterFit/<language>.lproj/Localizable.strings`.

@@ -51,8 +51,8 @@ enum SearchHistory {
     static func recording(_ record: LookupRecord, in records: [LookupRecord]) -> [LookupRecord] {
         let previous = records.first { isSameSearch($0, record) }
         var entry = record
-        entry.isPinned = record.isPinned || (previous?.isPinned ?? false)
         entry.label = record.label ?? previous?.label
+        entry.isPinned = record.isPinned || previous?.isPinned == true || entry.label != nil
         let others = records.filter { !isSameSearch($0, record) }
         return trimmed([entry] + others)
     }
@@ -80,7 +80,7 @@ enum SearchHistory {
         guard let original = records.first(where: { $0.id == id }) else { return records }
         let twins = records.filter { $0.id != id && $0.vehicle.id == vehicle.id && $0.category == category }
         let twinIDs = Set(twins.map(\.id))
-        let pinned = original.isPinned || twins.contains { $0.isPinned }
+        let pinned = label != nil || original.isPinned || twins.contains { $0.isPinned }
         return records.compactMap { record in
             if record.id == id {
                 return LookupRecord(
@@ -94,6 +94,24 @@ enum SearchHistory {
                 )
             }
             return twinIDs.contains(record.id) ? nil : record
+        }
+    }
+
+    /// The saved or recent search for a vehicle and category. A search is unique
+    /// by vehicle and category, so there is at most one.
+    static func search(for vehicle: VehicleSpec, category: FilterCategory, in records: [LookupRecord]) -> LookupRecord? {
+        records.first { $0.vehicle.id == vehicle.id && $0.category == category }
+    }
+
+    /// Sets or removes the label on one search. A label keeps the search, so a
+    /// labelled search is saved and trimming never drops it.
+    static func labeled(_ records: [LookupRecord], id: UUID, label: SearchLabel?) -> [LookupRecord] {
+        records.map { record -> LookupRecord in
+            guard record.id == id else { return record }
+            var updated = record
+            updated.label = label
+            if label != nil { updated.isPinned = true }
+            return updated
         }
     }
 

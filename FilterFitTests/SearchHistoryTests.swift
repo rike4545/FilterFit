@@ -104,4 +104,36 @@ struct SearchHistoryTests {
 
         #expect(SearchHistory.load(from: defaults) == saved)
     }
+
+    @Test func resultsScreenFindsTheSearchItWasOpenedFrom() {
+        let trax = vehicle()
+        let saved = record(trax, .oilFilter, pinned: true, label: .project, at: 1)
+        let other = record(trax, .engineAirFilter, label: .work, at: 2)
+
+        #expect(SearchHistory.search(for: trax, category: .oilFilter, in: [saved, other])?.id == saved.id)
+        #expect(SearchHistory.search(for: vehicle("LS"), category: .oilFilter, in: [saved, other]) == nil)
+    }
+
+    @Test func labellingASearchSavesItSoTrimmingKeepsIt() {
+        let first = record(vehicle("A"), at: 0)
+        var records = SearchHistory.labeled([first], id: first.id, label: .project)
+        for index in 0..<30 {
+            records.append(record(vehicle("R\(index)"), at: TimeInterval(100 + index)))
+        }
+
+        let trimmed = SearchHistory.trimmed(records)
+        let kept = trimmed.first(where: { $0.id == first.id })
+
+        #expect(kept?.label == .project)
+        #expect(kept?.isPinned == true)
+    }
+
+    @Test func removingALabelKeepsTheSearch() {
+        let first = record(vehicle(), at: 0)
+        let labelled = SearchHistory.labeled([first], id: first.id, label: .work)
+        let cleared = SearchHistory.labeled(labelled, id: first.id, label: nil)
+
+        #expect(cleared.count == 1)
+        #expect(cleared.first?.label == nil)
+    }
 }

@@ -1727,10 +1727,9 @@ final class AppModel {
         recentLookups = SearchHistory.trimmed(recentLookups)
     }
 
-    /// Sets or removes the label on a search. A nil label removes it.
+    /// Sets or removes the label on a search. A label keeps the search, so it is saved too.
     func setLabel(_ label: SearchLabel?, for record: LookupRecord) {
-        guard let index = recentLookups.firstIndex(where: { $0.id == record.id }) else { return }
-        recentLookups[index].label = label
+        recentLookups = SearchHistory.labeled(recentLookups, id: record.id, label: label)
     }
 
     /// Changes the vehicle, category and label of a saved or recent search.

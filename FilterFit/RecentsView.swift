@@ -16,7 +16,9 @@ struct RecentsView: View {
     @State private var isAddingSearch = false
     @State private var confirmingDelete = false
     @State private var confirmingClear = false
-    @State private var customLabelRecord: LookupRecord?
+    /// The search a typed label is being written for, and whether the prompt is up.
+    @State private var labelTarget: LookupRecord?
+    @State private var isNamingLabel = false
     @State private var customLabelText = ""
 
     private var visible: [LookupRecord] {
@@ -99,22 +101,9 @@ struct RecentsView: View {
             } message: {
                 Text("Saved searches are kept.")
             }
-            .alert(
-                "Custom Label",
-                isPresented: Binding(
-                    get: { customLabelRecord != nil },
-                    set: { if !$0 { customLabelRecord = nil } }
-                )
-            ) {
-                TextField("Label name", text: $customLabelText)
-                Button("Save") {
-                    if let record = customLabelRecord {
-                        model.setLabel(SearchLabel.fromTyped(customLabelText), for: record)
-                    }
-                    customLabelRecord = nil
-                }
-                Button("Cancel", role: .cancel) {
-                    customLabelRecord = nil
+            .customLabelPrompt(isPresented: $isNamingLabel, name: $customLabelText) { label in
+                if let record = labelTarget {
+                    model.setLabel(label, for: record)
                 }
             }
             .sheet(item: $editingRecord) { record in
@@ -209,12 +198,7 @@ struct RecentsView: View {
                         }
                     }
                     if let label = record.label {
-                        label.text
-                            .font(.dyslexic(.caption).weight(.semibold))
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 2)
-                            .background(AppColors.mainBlue.opacity(0.12), in: Capsule())
-                            .foregroundStyle(AppColors.mainBlue)
+                        SearchLabelChip(label: label)
                     }
                     Text(record.vehicle.detailLine)
                         .font(.dyslexic(.subheadline))
@@ -255,23 +239,15 @@ struct RecentsView: View {
                 Label(record.isPinned ? "Unpin" : "Save Search",
                       systemImage: record.isPinned ? "pin.slash" : "pin")
             }
-            Menu {
-                Button("Work") { model.setLabel(.work, for: record) }
-                Button("Project") { model.setLabel(.project, for: record) }
-                Button("Personal") { model.setLabel(.personal, for: record) }
-                Button("Custom…") {
+            SearchLabelMenu(
+                current: record.label,
+                onPick: { model.setLabel($0, for: record) },
+                onCustom: {
                     customLabelText = record.label?.customName ?? ""
-                    customLabelRecord = record
+                    labelTarget = record
+                    isNamingLabel = true
                 }
-                if record.label != nil {
-                    Divider()
-                    Button("No Label", role: .destructive) {
-                        model.setLabel(nil, for: record)
-                    }
-                }
-            } label: {
-                Label("Label", systemImage: "tag")
-            }
+            )
             Button {
                 editingRecord = record
             } label: {
