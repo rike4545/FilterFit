@@ -417,7 +417,13 @@ enum TrimCatalog {
             (2024...2031, ["XL", "XLT", "Lariat", "Raptor"]),
         ],
         "chevrolet|trax": [
-            (2015...2022, ["LS", "LT", "ACTIV", "Premier"]),
+            // First generation as sold in the US: LTZ at the top through 2016,
+            // Premier from 2017, and only LS and LT from 2021. No 2023 model year
+            // was sold, so 2023 has no lineup rather than the 2024 one.
+            (2015...2016, ["LS", "LT", "LTZ"]),
+            (2017...2020, ["LS", "LT", "Premier"]),
+            (2021...2022, ["LS", "LT"]),
+            (2023...2023, []),
             (2024...2031, ["LS", "1RS", "LT", "2RS", "ACTIV"]),
         ],
         "chevrolet|suburban": [

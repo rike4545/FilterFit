@@ -44,6 +44,24 @@ struct ChevroletTraxTests {
         #expect(model.engineOptions(year: 2025, make: "Chevrolet", model: "Trax").contains("1.2L Turbo I3"))
     }
 
+    @Test func traxTrimsFollowTheUSLineupForEachModelYear() throws {
+        let model = try makeModel("picker-years")
+        func trims(_ year: Int) -> [String] {
+            model.trimOptions(year: year, make: "Chevrolet", model: "Trax")
+        }
+
+        // First generation: LTZ through 2016, Premier from 2017 to 2020, and only
+        // LS and LT in 2021 and 2022.
+        #expect(trims(2015).contains("LTZ"))
+        #expect(!trims(2015).contains("Premier"))
+        #expect(trims(2019).contains("Premier"))
+        #expect(trims(2021) == ["LS", "LT"])
+
+        // The US Trax began with the 2015 model year, and no 2023 model year was sold.
+        #expect(trims(2012).isEmpty)
+        #expect(trims(2023).isEmpty)
+    }
+
     // MARK: Oil filter
 
     @Test func firstGenerationTraxAsksAboutTheHousingCapInsteadOfGuessing() throws {
