@@ -30,6 +30,8 @@ final class AppModel {
         didSet { SearchHistory.save(recentLookups, to: defaults) }
     }
     var selectedVehicle: VehicleSpec? = nil
+    /// The distance unit shown and typed across the app. Change it with `setDistanceUnit(_:)`.
+    var distanceUnit: DistanceUnit = DistanceUnit.current
     var shouldAutoOpenOilResults = false
     var liveVehicleMatches: [VehicleSpec] = []
     var isLoadingLiveVehicles = false

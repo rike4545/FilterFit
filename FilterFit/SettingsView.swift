@@ -13,6 +13,10 @@ struct SettingsView: View {
     @State private var versionTapCount = 0
     @State private var showOwnerMode = false
     @State private var confirmingDataClear = false
+    @AppStorage(ReminderSettings.checkInDaysKey) private var mileageCheckInDays = ReminderSettings.defaultCheckInDays
+    @AppStorage(ReminderSettings.leadDaysKey) private var serviceLeadDays = ReminderSettings.defaultLeadDays
+    @AppStorage(ReminderSettings.minuteOfDayKey) private var reminderMinute = ReminderSettings.defaultMinuteOfDay
+    @State private var notificationsDenied = false
 
     var body: some View {
         NavigationStack {
@@ -107,6 +111,60 @@ struct SettingsView: View {
                             .font(.dyslexic(.caption).weight(.semibold))
                             .foregroundStyle(AppColors.warningText)
                     }
+                }
+
+                Section {
+                    Picker("Distance", selection: distanceUnitBinding) {
+                        Text("Kilometres").tag(DistanceUnit.kilometres)
+                        Text("Miles").tag(DistanceUnit.miles)
+                    }
+                } header: {
+                    Text("Units")
+                } footer: {
+                    Text("Mileage is stored in kilometres and shown in the unit you choose.")
+                }
+
+                Section {
+                    Picker("Mileage check-in", selection: $mileageCheckInDays) {
+                        Text("Off").tag(0)
+                        Text("Every 2 weeks").tag(14)
+                        Text("Every month").tag(30)
+                    }
+                    .onChange(of: mileageCheckInDays) { _, _ in
+                        reminderSettingsChanged()
+                    }
+
+                    Picker("Remind before service", selection: $serviceLeadDays) {
+                        Text("On the due day").tag(0)
+                        Text("1 day before").tag(1)
+                        Text("3 days before").tag(3)
+                        Text("1 week before").tag(7)
+                    }
+                    .onChange(of: serviceLeadDays) { _, _ in
+                        reminderSettingsChanged()
+                    }
+
+                    DatePicker("Reminder time", selection: reminderTimeBinding, displayedComponents: .hourAndMinute)
+                        .onChange(of: reminderMinute) { _, _ in
+                            reminderSettingsChanged()
+                        }
+
+                    if notificationsDenied {
+                        Text("Notifications are off for FilterFit. Turn them on in the iOS Settings app to get reminders.")
+                            .font(.dyslexic(.caption))
+                            .foregroundStyle(AppColors.warningText)
+
+                        Button("Open Settings") {
+                            openURL(ExternalLinks.appSettings)
+                        }
+                    }
+                } header: {
+                    Text("Notifications")
+                } footer: {
+                    Text("Service reminders are turned on for each vehicle in its profile. Reminders are scheduled on this device.")
+                }
+                .task {
+                    notificationsDenied = await NotificationManager.isDenied()
                 }
 
                 Section("Brand Preferences") {
@@ -326,6 +384,39 @@ struct SettingsView: View {
             } message: {
                 Text("This removes brand and retailer preferences, saved parts and deals, confirmed and rejected fitment, and your service log. Garage vehicles and recent lookups are kept. This can't be undone.")
             }
+        }
+    }
+
+    private var distanceUnitBinding: Binding<DistanceUnit> {
+        Binding(
+            get: { model.distanceUnit },
+            set: { model.setDistanceUnit($0) }
+        )
+    }
+
+    private var reminderTimeBinding: Binding<Date> {
+        Binding(
+            get: {
+                let minute = reminderMinute
+                return Calendar.current.date(
+                    bySettingHour: minute / 60,
+                    minute: minute % 60,
+                    second: 0,
+                    of: Date()
+                ) ?? Date()
+            },
+            set: { date in
+                let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
+                reminderMinute = (parts.hour ?? 9) * 60 + (parts.minute ?? 0)
+            }
+        )
+    }
+
+    /// Any reminder change asks for permission while the answer is still open, then rebuilds the schedule.
+    private func reminderSettingsChanged() {
+        Task {
+            await model.reminderSettingChanged()
+            notificationsDenied = await NotificationManager.isDenied()
         }
     }
 
