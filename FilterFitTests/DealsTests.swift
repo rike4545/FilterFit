@@ -68,16 +68,21 @@ struct DealsTests {
         #expect(simple.subtitle.localizedCaseInsensitiveContains("checkout"))
     }
 
-    // MARK: The TeslaFi links
+    // MARK: The discount codes and deals link
 
-    @Test func teslaFiOfferIsCuratedWithTheGivenLink() async throws {
-        let model = try makeModel("deals.teslafi")
+    @Test func discountCodesOfferIsCuratedWithTheGivenLink() async throws {
+        let model = try makeModel("deals.discountcodes")
         let deal = try #require(
-            model.curatedDeals().first { $0.merchant == "TeslaFi" },
-            "the TeslaFi offer should be curated"
+            model.curatedDeals().first { $0.url == ExternalLinks.teslaFiLinks },
+            "the discount codes and deals offer should be curated"
         )
-        #expect(deal.url == ExternalLinks.teslaFiLinks)
         #expect(deal.url.absoluteString == "https://linktr.ee/teslafi")
+        // The visible copy describes the offer and never names the site behind the link.
+        #expect(deal.title.localizedCaseInsensitiveContains("discount codes"))
+        #expect(deal.title.localizedCaseInsensitiveContains("deals"))
+        for text in [deal.title, deal.merchant, deal.note] {
+            #expect(!text.localizedCaseInsensitiveContains("teslafi"))
+        }
         // No code on this one, so the card must not render an empty chip.
         #expect(deal.promoCode == nil)
     }
@@ -131,7 +136,7 @@ struct DealsTests {
         let lastAmazon = featured.lastIndex { $0.isAmazonFirst } ?? -1
         #expect(lastAmazon < firstNonAmazon, "every Amazon offer should precede every other")
         #expect(featured.contains { $0.merchant == "SimpleTire" })
-        #expect(featured.contains { $0.merchant == "TeslaFi" })
+        #expect(featured.contains { $0.url == ExternalLinks.teslaFiLinks })
     }
 
     @Test func featuredDealsStayDeduplicatedByLink() async throws {

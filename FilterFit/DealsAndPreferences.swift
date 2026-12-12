@@ -289,11 +289,11 @@ extension AppModel {
                 promoCode: "BRYAN12"
             ),
             DealRecord(
-                title: "TeslaFi Referral & Discounts",
+                title: "Discount Codes & Deals",
                 category: nil,
-                merchant: "TeslaFi",
+                merchant: "Linktree",
                 url: ExternalLinks.teslaFiLinks,
-                note: "Referral and discount links",
+                note: "Discount codes and deals on one page",
                 isAmazonFirst: false
             )
         ]
