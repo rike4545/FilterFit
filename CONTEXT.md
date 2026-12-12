@@ -5,7 +5,7 @@ Keep it under ~40 lines. Update it at the end of every working session. This rep
 
 ## Current focus
 - Vehicle filter / maintenance-part lookup app; verify part data against official manufacturer finders.
-- Saved Parts Shelf (PR #49) and Spark trims (PR #50) are merged. Trim increments go in draft PRs; merge only when the owner asks.
+- Saved Parts Shelf (PR #49), Spark trims (PR #50), and discount copy with Impala trims (PR #51) are merged. Trim increments go in draft PRs; merge only when the owner asks.
 
 ## Decisions locked
 - Banner ads only, fixed 320x50 (PRs #33, #41); no native or app-open ads. Each top-level tab screen shows one, Settings included.
@@ -14,6 +14,7 @@ Keep it under ~40 lines. Update it at the end of every working session. This rep
 - Trim lists are year-scoped. Years before 2015 get a list only from a year-specific entry; otherwise the picker shows Unspecified.
 - Every user-facing string is in all 12 `Localizable.strings` tables. Strings built in Swift use dotted `String.localized` keys.
 - "Other brands" rows link to the brand's own page only, never a retailer. AutoZone was the default before.
+- Wiper cards: a brand with blade numbers on file gets its own card (OEM, ACDelco). Other wiper cards show GM's numbers as the OEM reference.
 
 ## Verify (run before calling anything done)
 ```bash
@@ -42,8 +43,9 @@ Expected: `** BUILD SUCCEEDED **` and `** TEST SUCCEEDED **`. UI tests are not p
 - English-only text: "mi remaining" on Lookup, catalog data, String-built explanations.
 - UI tests (`FilterFitUITests`) are not in CI.
 - Retailer preferences in Settings are not saved between launches and do not change the order of offers. Brand favorites have no control that sets them, though Settings says they tune rankings.
+- Trax wipers (2015–2022): GM numbers come from GM bulletin 19-NA-274 and parts listings. ACDelco's own pages refused the automated fetch, so its numbers come from listings. Not covered: 2023 and 2024–2025 (GM numbers seen, positions and sizes unverified). Rear is 9 in on ACDelco listings and 9.6 in on GM sellers.
 
 ## Pick up here
-Check CI on the open draft PR (discount copy and Impala trims), then take the next make from the trim list above (Chevrolet Trailblazer first).
+Check CI on the open draft PR (Trax wiper blades), then take the next make from the trim list above (Chevrolet Trailblazer first).
 
 _Last updated: 2026-12-12_

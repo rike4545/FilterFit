@@ -331,9 +331,11 @@ final class AppModel {
             make: vehicle.make, model: vehicle.model, year: vehicle.year, category: category
         ) {
             if category == .wiperBlades, let wiper = entry.wiper {
+                // A brand with blade numbers on file answers with its own. Every
+                // other card shows GM's as the OEM reference, as filter cards do.
                 return ResolvedModel(
                     model: wiper.display,
-                    oemReference: nil,
+                    oemReference: (wiper.partNumbers[brand.lowercased()] ?? wiper.partNumbers["oem"])?.display,
                     confidence: .likely,
                     note: entry.note ?? "Standard blade lengths for this generation. Confirm the rear wiper and clip/arm type before buying."
                 )
@@ -626,7 +628,14 @@ final class AppModel {
         case .transmissionFilter:
             return ["OEM", "WIX", "FRAM", "ACDelco", "Beck/Arnley"]
         case .wiperBlades:
-            return ["Bosch", "Rain-X", "Trico", "PIAA", "Michelin"]
+            // A vehicle with blade numbers on file gets GM and ACDelco cards for them.
+            let numbers = VehiclePartCatalog.entry(
+                make: vehicle.make, model: vehicle.model, year: vehicle.year, category: .wiperBlades
+            )?.wiper?.partNumbers ?? [:]
+            var brands: [String] = []
+            if numbers["oem"] != nil { brands.append("OEM") }
+            if numbers["acdelco"] != nil { brands.append("ACDelco") }
+            return brands + ["Bosch", "Rain-X", "Trico", "PIAA", "Michelin"]
         case .tires:
             return ["Michelin", "Goodyear", "Bridgestone", "Continental", "Cooper"]
         }
@@ -842,6 +851,12 @@ final class AppModel {
             }
             if b.contains("michelin") {
                 return MerchantOffer(id: "michelin-wiper", merchant: "Michelin Wipers", subtitle: "Find your blade", url: ExternalLinks.michelinWiperFinder, isAffiliate: false)
+            }
+            if b.contains("oem"), let v = vehicle, let url = ExternalLinks.oemPartsFinder(make: v.make) {
+                return MerchantOffer(id: "oem-parts", merchant: "Genuine \(v.make) Parts", subtitle: "Official OEM parts store", url: url, isAffiliate: false)
+            }
+            if b.contains("acdelco") {
+                return MerchantOffer(id: "acdelco-finder", merchant: "GM / ACDelco Parts", subtitle: "Genuine ACDelco parts", url: ExternalLinks.gmGenuineParts, isAffiliate: false)
             }
             return nil
         }
