@@ -39,6 +39,7 @@ Expected: `** BUILD SUCCEEDED **` and `** TEST SUCCEEDED **`. UI tests are not p
 
 ## Open questions / deferred
 - Trax base "L" (2015–2020): Wikipedia says it existed before 2021, but the 2015 and 2018 retail lists don't show it. Left out.
+- NAPA vs STP oil filters (`docs/napa-stp-cross-reference.md`, 2026-12-12): Gold numbers 1394, 1356, 7502 and 1395 are confirmed as NAPA Gold. NAPA 7045 is missing from the S10590 list. No source reached confirms a NAPA Platinum number for an STP base. napafilters.com could not be read (robots.txt unreachable).
 - Native review needed: hi, ar, fr, pt-BR, de, ko (machine-drafted), including the newest keys.
 - Device checks not run: double-tap on part numbers (may conflict with text selection), Arabic layout, Settings banner.
 - Count strings: singular forms still read as plural ("1 brands", "Delete 1 searches?"). Arabic plural forms need a plural helper.
