@@ -4,6 +4,7 @@ private enum RootTab: String, Hashable {
     case lookup
     case garage
     case service
+    case modelData
     case recents
     case settings
 }
@@ -45,6 +46,10 @@ struct RootView: View {
 
             Tab("Service", systemImage: "wrench.and.screwdriver.fill", value: RootTab.service) {
                 MaintenanceView()
+            }
+
+            Tab("Model Data", systemImage: "chart.bar.doc.horizontal", value: RootTab.modelData) {
+                ModelDataTabView()
             }
 
             Tab("Recents", systemImage: "clock", value: RootTab.recents) {

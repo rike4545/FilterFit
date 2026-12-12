@@ -303,6 +303,40 @@ enum ExternalLinks {
         return components.url ?? ebayCoupon
     }
 
+    // MARK: Model Data (public NHTSA records)
+    //
+    // Each builder is also the request the app makes, so the link a person opens is
+    // the page the figures came from.
+
+    /// NHTSA owner complaints for one make, model and model year, as JSON.
+    static func nhtsaComplaints(make: String, model: String, year: Int) -> URL {
+        var components = URLComponents(string: "https://api.nhtsa.gov/complaints/complaintsByVehicle")!
+        components.queryItems = [
+            URLQueryItem(name: "make", value: make),
+            URLQueryItem(name: "model", value: model),
+            URLQueryItem(name: "modelYear", value: String(year))
+        ]
+        return components.url!
+    }
+
+    /// NHTSA recall campaigns for one make, model and model year, as JSON.
+    static func nhtsaRecalls(make: String, model: String, year: Int) -> URL {
+        var components = URLComponents(string: "https://api.nhtsa.gov/recalls/recallsByVehicle")!
+        components.queryItems = [
+            URLQueryItem(name: "make", value: make),
+            URLQueryItem(name: "model", value: model),
+            URLQueryItem(name: "modelYear", value: String(year))
+        ]
+        return components.url!
+    }
+
+    /// NHTSA's vPIC decode of one VIN, as JSON. Only letters and digits reach the path.
+    static func nhtsaVINPlant(vin: String) -> URL {
+        var components = URLComponents(string: "https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/\(VINInput.normalize(vin))")!
+        components.queryItems = [URLQueryItem(name: "format", value: "json")]
+        return components.url!
+    }
+
     static func sourceSearch(domain: String, query: String) -> URL {
         var components = URLComponents(string: "https://duckduckgo.com/")!
         components.queryItems = [URLQueryItem(name: "q", value: "site:\(domain) \(query)")]
