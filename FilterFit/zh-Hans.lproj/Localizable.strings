@@ -533,3 +533,14 @@
 "New Search" = "新建搜索";
 "Add a vehicle in Garage first." = "请先在车库中添加车辆。";
 "Edit Vehicle Details" = "编辑车辆详情";
+"Buy" = "购买";
+"Affiliate link" = "联盟链接";
+"Save part" = "保存零件";
+
+/* Results buy titles, mileage units and oil capacity. */
+"results.buy_model" = "购买 %@";
+"results.shop_blades_model" = "购买 %@ 雨刮片";
+"results.shop_wiper_blades" = "购买雨刮片";
+"results.shop_brand" = "在 %@ 购买";
+"profile.miles_value" = "%@ 英里";
+"oil.capacity_value" = "%@ 夸脱（%@ 升），使用新滤芯时";

@@ -40,20 +40,34 @@ struct DealRecord: Identifiable, Hashable {
     }
 }
 
-/// A part the user has saved to their reusable shelf.
-struct SavedPart: Identifiable, Hashable {
+/// A part the user has saved to their reusable shelf. Kept on the device.
+struct SavedPart: Identifiable, Hashable, Codable {
     let id: UUID
     let category: FilterCategory
     let brand: String
     let partNumber: String?
     let vehicle: VehicleSpec
+    /// The affiliate merchant and link captured when the part is saved, so the
+    /// shelf can offer Buy without going back to Results.
+    let buyMerchant: String?
+    let buyURL: URL?
 
-    init(id: UUID = UUID(), category: FilterCategory, brand: String, partNumber: String?, vehicle: VehicleSpec) {
+    init(
+        id: UUID = UUID(),
+        category: FilterCategory,
+        brand: String,
+        partNumber: String?,
+        vehicle: VehicleSpec,
+        buyMerchant: String? = nil,
+        buyURL: URL? = nil
+    ) {
         self.id = id
         self.category = category
         self.brand = brand
         self.partNumber = partNumber
         self.vehicle = vehicle
+        self.buyMerchant = buyMerchant
+        self.buyURL = buyURL
     }
 }
 

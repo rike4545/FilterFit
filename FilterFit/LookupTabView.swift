@@ -154,7 +154,7 @@ struct LookupTabView: View {
 
                         Spacer()
 
-                        Image(systemName: "chevron.right")
+                        Image(systemName: "chevron.forward")
                             .foregroundStyle(.tertiary)
                     }
                     .contentShape(Rectangle())
@@ -273,7 +273,7 @@ struct LookupTabView: View {
 
             Spacer(minLength: 8)
 
-            Image(systemName: "chevron.right")
+            Image(systemName: "chevron.forward")
                 .foregroundStyle(.tertiary)
                 .accessibilityHidden(true)
         }
@@ -301,7 +301,7 @@ struct LookupTabView: View {
 
                 Spacer()
 
-                Image(systemName: "chevron.right")
+                Image(systemName: "chevron.forward")
                     .foregroundStyle(.tertiary)
             }
             .ffCard(padding: 18, cornerRadius: 24)
@@ -345,7 +345,7 @@ struct LookupTabView: View {
 
                 Spacer()
 
-                Image(systemName: "chevron.right")
+                Image(systemName: "chevron.forward")
                     .foregroundStyle(.tertiary)
             }
             .ffCard(padding: 18, cornerRadius: 24)

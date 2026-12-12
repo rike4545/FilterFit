@@ -20,6 +20,7 @@ final class AppModel {
         self.session = session
         self.garage = GarageStore.load(from: defaults)
         self.recentLookups = SearchHistory.load(from: defaults)
+        self.savedParts = SavedPartRules.load(from: defaults)
     }
 
     // State
@@ -47,7 +48,10 @@ final class AppModel {
     var favoriteBrands: Set<String> = []
     var hiddenBrands: Set<String> = []
     var preferredRetailers: Set<String> = []
-    var savedParts: [SavedPart] = []
+    /// Parts saved from Results. Written to the device on every change.
+    var savedParts: [SavedPart] = [] {
+        didSet { SavedPartRules.save(savedParts, to: defaults) }
+    }
     var fitmentFeedback: [FitmentRecord] = []
     var savedDeals: [DealRecord] = []
     var serviceLog: [String: [ServiceLogRecord]] = AppModel.loadCodable("service_log_v1")

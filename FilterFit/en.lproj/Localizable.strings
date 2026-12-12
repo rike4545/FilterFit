@@ -532,3 +532,14 @@
 "New Search" = "New Search";
 "Add a vehicle in Garage first." = "Add a vehicle in Garage first.";
 "Edit Vehicle Details" = "Edit Vehicle Details";
+"Buy" = "Buy";
+"Affiliate link" = "Affiliate link";
+"Save part" = "Save part";
+
+/* Results buy titles, mileage units and oil capacity. */
+"results.buy_model" = "Buy %@";
+"results.shop_blades_model" = "Shop %@ blades";
+"results.shop_wiper_blades" = "Shop wiper blades";
+"results.shop_brand" = "Shop %@";
+"profile.miles_value" = "%@ mi";
+"oil.capacity_value" = "%@ qt (%@ L) with a new filter";

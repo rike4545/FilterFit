@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.openURL) private var openURL
     @AppStorage(AppColorPreference.compactModeKey) private var compactMode = false
     @AppStorage(AppColorPreference.highContrastKey) private var highContrast = false
     @AppStorage(AppColorPreference.largerControlsKey) private var largerControls = false
@@ -154,7 +155,7 @@ struct SettingsView: View {
                         Text("Save filters, wipers, and confirmed parts from Results to build a reusable shelf.")
                             .foregroundStyle(.secondary)
                     } else {
-                        ForEach(model.savedParts.prefix(12)) { part in
+                        ForEach(model.savedParts) { part in
                             VStack(alignment: .leading, spacing: 4) {
                                 Label(part.category.title, systemImage: part.category.systemImage)
                                     .font(.dyslexic(.caption).weight(.semibold))
@@ -166,8 +167,25 @@ struct SettingsView: View {
                                 Text(part.vehicle.displayName)
                                     .font(.dyslexic(.caption))
                                     .foregroundStyle(.secondary)
+
+                                if let buyURL = part.buyURL {
+                                    Button {
+                                        AppEvents.offerTapped(source: "saved_parts", merchant: part.buyMerchant ?? "")
+                                        openURL(buyURL)
+                                    } label: {
+                                        Label("Buy", systemImage: "cart.fill")
+                                            .font(.dyslexic(.subheadline).bold())
+                                    }
+                                    .buttonStyle(.borderless)
+                                    .padding(.top, 4)
+
+                                    Text("Affiliate link")
+                                        .font(.dyslexic(.caption2))
+                                        .foregroundStyle(.secondary)
+                                }
                             }
                         }
+                        .onDelete { model.removeFromShelf(at: $0) }
                     }
                 }
 
@@ -289,6 +307,8 @@ struct SettingsView: View {
                     }
                 }
             }
+            // Shown on the Settings root only; the pushed screens inside it stay ad-free.
+            .pinnedBanner(screen: "Settings")
             .trackScreen("Settings")
             .navigationTitle("Settings")
             .sheet(isPresented: $showOwnerMode) {

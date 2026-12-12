@@ -5,11 +5,14 @@ Keep it under ~40 lines. Update it at the end of every working session. This rep
 
 ## Current focus
 - Vehicle filter / maintenance-part lookup app; verify part data against official manufacturer finders.
+- Draft PR #49 (Saved Parts Shelf, double-tap to save, Buy link) is open. Merge only when the owner asks.
 
 ## Decisions locked
-- Banner ads only, fixed 320x50 (PRs #33, #41); no native or app-open ads.
+- Banner ads only, fixed 320x50 (PRs #33, #41); no native or app-open ads. Each top-level tab screen shows one, Settings included.
 - Never described as free (PR #38).
 - Display name, category, version match the App Store (PR #36).
+- Trim lists are year-scoped. Years before 2015 get a list only from a year-specific entry; otherwise the picker shows Unspecified.
+- Every user-facing string is in all 12 `Localizable.strings` tables. Strings built in Swift use dotted `String.localized` keys.
 
 ## Verify (run before calling anything done)
 ```bash
@@ -24,10 +27,21 @@ xcodebuild -project "FilterFit/FilterFit.xcodeproj" -scheme "FilterFit" \
 ```
 Expected: `** BUILD SUCCEEDED **` and `** TEST SUCCEEDED **`. UI tests are not part of this check — say so rather than implying they passed. Simulator ads are Google test ads; production serving needs a release-like device build checked with Ad Inspector.
 
+## Trim increments
+- One make per increment. Two sources per model-year range, a test that pins the ranges, and the sources in the commit body.
+- Done: Chevrolet Trax (2015 on), Chevrolet Sonic (2015–2020; no 2021 lineup).
+- Next, from year-agnostic lists with no generation split, highest-volume makes first: Chevrolet (Spark, Impala, Trailblazer), Nissan (Sentra, Quest, Kicks), Honda (Passport), Hyundai (Accent, Palisade, Venue), Kia (Telluride, Seltos), Jeep (Renegade, Liberty), Toyota (C-HR, Venza), Subaru (Impreza), Mazda (CX-30, CX-50).
+- Not started: lineups before 2015. 2013–2014 Canada/Mexico lineups are not added (no verified list).
+
 ## Open questions / deferred
-- No open issues. Open PRs are not listed here; check GitHub.
+- Trax base "L" (2015–2020): Wikipedia says it existed before 2021, but the 2015 and 2018 retail lists don't show it. Left out.
+- Native review needed: hi, ar, fr, pt-BR, de, ko (machine-drafted), including the newest keys.
+- Device checks not run: double-tap on part numbers (may conflict with text selection), Arabic layout, Settings banner.
+- Count strings: singular forms still read as plural ("1 brands", "Delete 1 searches?"). Arabic plural forms need a plural helper.
+- English-only text: "mi remaining" on Lookup, catalog data, String-built explanations.
+- UI tests (`FilterFitUITests`) are not in CI.
 
 ## Pick up here
-No pending work; start from the next feature request.
+Check CI on the PR #49 head, then take the next make from the trim list above (Chevrolet Spark first).
 
 _Last updated: 2026-12-12_

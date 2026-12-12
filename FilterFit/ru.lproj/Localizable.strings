@@ -533,3 +533,14 @@
 "New Search" = "Новый запрос";
 "Add a vehicle in Garage first." = "Сначала добавьте автомобиль в гараж.";
 "Edit Vehicle Details" = "Изменить данные автомобиля";
+"Buy" = "Купить";
+"Affiliate link" = "Партнёрская ссылка";
+"Save part" = "Сохранить деталь";
+
+/* Results buy titles, mileage units and oil capacity. */
+"results.buy_model" = "Купить %@";
+"results.shop_blades_model" = "Купить щётки %@";
+"results.shop_wiper_blades" = "Купить щётки стеклоочистителя";
+"results.shop_brand" = "Купить в %@";
+"profile.miles_value" = "%@ mi";
+"oil.capacity_value" = "%@ qt (%@ L) с новым фильтром";

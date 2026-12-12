@@ -533,3 +533,14 @@
 "New Search" = "Nuova ricerca";
 "Add a vehicle in Garage first." = "Prima aggiungi un veicolo nel garage.";
 "Edit Vehicle Details" = "Modifica dati del veicolo";
+"Buy" = "Acquista";
+"Affiliate link" = "Link di affiliazione";
+"Save part" = "Salva ricambio";
+
+/* Results buy titles, mileage units and oil capacity. */
+"results.buy_model" = "Acquista %@";
+"results.shop_blades_model" = "Acquista spazzole %@";
+"results.shop_wiper_blades" = "Acquista spazzole tergicristallo";
+"results.shop_brand" = "Acquista da %@";
+"profile.miles_value" = "%@ mi";
+"oil.capacity_value" = "%@ qt (%@ L) con filtro nuovo";
