@@ -921,7 +921,9 @@ final class AppModel {
     }
 
     func merchantOffers(for vehicle: VehicleSpec, category: FilterCategory) -> [MerchantOffer] {
-        let query = "\(vehicle.year) \(vehicle.make) \(vehicle.model) \(vehicle.trim) \(category.searchTerm)"
+        let query = VehicleSpec.searchWords([
+            String(vehicle.year), vehicle.make, vehicle.model, vehicle.currentTrim, category.searchTerm
+        ])
 
         var offers: [MerchantOffer] = [
             MerchantOffer(
@@ -1117,7 +1119,10 @@ final class AppModel {
     }
 
     func oilLookupSources(for vehicle: VehicleSpec) -> [LiveLookupSource] {
-        let query = "\"\(vehicle.year) \(vehicle.make) \(vehicle.model) \(vehicle.trim) \(vehicle.engine)\" oil filter"
+        let vehicleWords = VehicleSpec.searchWords([
+            String(vehicle.year), vehicle.make, vehicle.model, vehicle.currentTrim, vehicle.engine
+        ])
+        let query = "\"\(vehicleWords)\" oil filter"
         var sources: [LiveLookupSource] = [
             LiveLookupSource(
                 id: "mobil1",
@@ -1166,7 +1171,10 @@ final class AppModel {
     }
 
     func cabinLookupSources(for vehicle: VehicleSpec) -> [LiveLookupSource] {
-        let query = "\"\(vehicle.year) \(vehicle.make) \(vehicle.model) \(vehicle.trim) \(vehicle.engine)\" cabin air filter"
+        let vehicleWords = VehicleSpec.searchWords([
+            String(vehicle.year), vehicle.make, vehicle.model, vehicle.currentTrim, vehicle.engine
+        ])
+        let query = "\"\(vehicleWords)\" cabin air filter"
         return [
             LiveLookupSource(
                 id: "amazon-affiliate-cabin",

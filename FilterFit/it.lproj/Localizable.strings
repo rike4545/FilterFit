@@ -278,7 +278,6 @@
 
 /* Results screen: collapsed brands + coverage summary */
 "Other brands" = "Altre marche";
-"No confirmed number for this vehicle yet — check the brand's official finder." = "Nessun codice confermato per questo veicolo: controlla il cercatore ufficiale della marca.";
 "results.coverage" = "%1$d marche su %2$d hanno un codice ricambio confermato.";
 "results.coverage.none" = "Nessun codice ricambio confermato per questo veicolo: usa i cercatori ufficiali qui sotto.";
 

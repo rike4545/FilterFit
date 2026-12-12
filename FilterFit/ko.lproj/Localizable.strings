@@ -270,7 +270,6 @@
 "report.reason.missing_filter" = "내 차량에 대한 필터가 목록에 없음";
 "report.reason.other" = "기타 문제";
 "Other brands" = "다른 브랜드";
-"No confirmed number for this vehicle yet — check the brand's official finder." = "이 차량에 대해 확인된 번호가 아직 없습니다. 브랜드의 공식 찾기 도구를 확인하세요.";
 "results.coverage" = "%2$d개 브랜드 중 %1$d개 브랜드에 확인된 부품 번호가 있습니다.";
 "results.coverage.none" = "이 차량에 대해 확인된 부품 번호가 아직 없습니다. 아래 공식 찾기 도구를 사용하세요.";
 "results.engine.needed.title" = "어떤 엔진인가요?";

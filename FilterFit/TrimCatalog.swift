@@ -7,8 +7,12 @@ import Foundation
 /// the picker still asks the user to confirm.
 enum TrimCatalog {
 
+    /// First model year that the year-agnostic lineups below describe. Older years
+    /// without a year-specific entry get no guessed list.
+    private static let modernLineupFirstYear = 2015
+
     /// Realistic trims for a make/model/year, or `nil` when we have no curated
-    /// data (the caller then falls back to a generic list).
+    /// data (the picker then offers only "Unspecified").
     ///
     /// Trims change by generation (e.g. the Civic dropped the DX and gained Sport
     /// and Type R over the years), so year-specific entries are consulted first to
@@ -22,6 +26,11 @@ enum TrimCatalog {
            let era = eras.first(where: { $0.years.contains(year) }) {
             return era.trims
         }
+
+        // The lists below describe modern lineups. Offering one for an older model
+        // year would name trims that did not exist then, so an older year without
+        // a year-specific entry above gets no list.
+        guard year >= modernLineupFirstYear else { return nil }
 
         // 2. Exact year-agnostic "make|model" match.
         if let exact = modelTrims["\(makeKey)|\(modelKey)"] { return exact }
@@ -39,6 +48,20 @@ enum TrimCatalog {
         if let makeDefault = makeTrims[makeKey] { return makeDefault }
 
         return nil
+    }
+
+    /// Generic names the old vehicle picker offered for every make and model.
+    private static let genericPlaceholderTrims: Set<String> = ["Base", "Standard", "Sport", "Premium", "Limited"]
+
+    /// The trim a saved vehicle shows and searches with. A generic placeholder that
+    /// the curated lineup for this make, model and year does not list was never a
+    /// trim on that car, so it reads as "Unspecified". Other trims are kept as stored,
+    /// and so is any trim for a model without a curated lineup.
+    static func displayedTrim(_ trim: String, make: String, model: String, year: Int) -> String {
+        guard genericPlaceholderTrims.contains(trim),
+              let lineup = trims(make: make, model: model, year: year),
+              !lineup.contains(trim) else { return trim }
+        return AppStrings.unspecified
     }
 
     /// Year-scoped trim lineups for high-volume models whose trims changed
@@ -431,6 +454,13 @@ enum TrimCatalog {
             (2010...2013, ["i", "s", "Mazdaspeed3"]),
             (2014...2018, ["i Sport", "i Touring", "s Touring", "s Grand Touring"]),
             (2019...2031, ["2.5 S", "2.5 S Select", "2.5 S Preferred", "2.5 S Premium", "2.5 Turbo"]),
+        ],
+        // Mazda CX-7 (2007–2012) from published model-year listings. The 2009
+        // names are inferred from the 2008 lineup; no source named them.
+        "mazda|cx-7": [
+            (2007...2009, ["Sport", "Touring", "Grand Touring"]),
+            (2010...2010, ["i SV", "i Sport", "s Touring", "s Grand Touring"]),
+            (2011...2012, ["i SV", "i Sport", "i Touring", "s Touring", "s Grand Touring"]),
         ],
         "mazda|cx-9": [
             (2007...2015, ["Sport", "Touring", "Grand Touring"]),

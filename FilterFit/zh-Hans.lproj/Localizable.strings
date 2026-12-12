@@ -278,7 +278,6 @@
 
 /* Results screen: collapsed brands + coverage summary */
 "Other brands" = "其他品牌";
-"No confirmed number for this vehicle yet — check the brand's official finder." = "尚未确认该车辆的零件编号 — 请查看品牌官方查询工具。";
 "results.coverage" = "%2$d 个品牌中有 %1$d 个已确认零件编号。";
 "results.coverage.none" = "尚未确认该车辆的零件编号 — 请使用下方的官方查询工具。";
 
