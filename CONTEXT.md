@@ -15,6 +15,8 @@ Keep it under ~40 lines. Update it at the end of every working session. This rep
 - Every user-facing string is in all 12 `Localizable.strings` tables. Strings built in Swift use dotted `String.localized` keys.
 - "Other brands" rows link to the brand's own page only, never a retailer. AutoZone was the default before.
 - Wiper cards: a brand with blade numbers on file gets its own card (OEM, ACDelco). Other wiper cards show GM's numbers as the OEM reference.
+- Part scanner fallback (`PartNumberExtraction`): a catalogued number beats an unknown one. Viscosity grades, dates, lot codes, units and barcodes are never returned.
+- EcoGard's catalogue link is offered only on EcoGard rows, never on another brand's row.
 
 ## Verify (run before calling anything done)
 ```bash
