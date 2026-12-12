@@ -1,10 +1,27 @@
 import Foundation
 
-/// Wiper blade lengths for a vehicle (front pair, plus optional rear).
+/// Blade part numbers from one brand, for each position on a vehicle.
+struct WiperPartNumbers: Hashable {
+    let brand: String   // as the card names it: "GM" or "ACDelco"
+    let driver: String
+    let passenger: String
+    let rear: String?
+
+    var display: String {
+        var text = "\(brand) driver \(driver) · passenger \(passenger)"
+        if let rear { text += " · rear \(rear)" }
+        return text
+    }
+}
+
+/// Wiper blade lengths for a vehicle (front pair, plus optional rear), with the
+/// part numbers brands publish for those blades.
 struct WiperSizes: Hashable {
     let driver: String
     let passenger: String
     let rear: String?
+    /// Keyed by lowercased brand: "oem" for GM, "acdelco" for ACDelco.
+    var partNumbers: [String: WiperPartNumbers] = [:]
 
     var display: String {
         var text = "\(driver) driver / \(passenger) passenger"
@@ -161,7 +178,20 @@ enum VehiclePartCatalog {
         VehiclePartEntry(makes: ["tesla"], models: ["model 3"], years: 2017...2023, category: .wiperBlades,
                          wiper: WiperSizes(driver: "26\"", passenger: "19\"", rear: nil)),
         VehiclePartEntry(makes: ["tesla"], models: ["model y"], years: 2020...2024, category: .wiperBlades,
-                         wiper: WiperSizes(driver: "26\"", passenger: "19\"", rear: nil))
+                         wiper: WiperSizes(driver: "26\"", passenger: "19\"", rear: nil)),
+        VehiclePartEntry(
+            makes: ["chevrolet"], models: ["trax"], years: 2015...2022, category: .wiperBlades,
+            wiper: WiperSizes(
+                driver: "26\"", passenger: "14\"", rear: "9–9.6\"",
+                partNumbers: [
+                    // GM: the revised blades that GM bulletin 19-NA-274 calls for.
+                    "oem": WiperPartNumbers(brand: "GM", driver: "42765836", passenger: "42765840", rear: "95915137"),
+                    // ACDelco lists its GM Original Equipment blades under the same numbers.
+                    "acdelco": WiperPartNumbers(brand: "ACDelco", driver: "42765836", passenger: "42765840", rear: "95915137")
+                ]
+            ),
+            note: "Covers the 2015–2022 Trax. GM bulletin 19-NA-274 (2017–2020) calls for the revised blades listed here in place of 42733851 (driver) and 42733852 (passenger). ACDelco lists the rear at 9 in and some GM sellers at 9.6 in, so measure the old blade. Confirm fit by VIN on the brand finder."
+        )
     ]
 
     // MARK: Tires
