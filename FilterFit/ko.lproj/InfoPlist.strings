@@ -1,0 +1,7 @@
+"CFBundleDisplayName" = "Filter Fit";
+"NSCameraUsageDescription" = "VIN 라벨을 스캔해 차량 정보를 해석하고 필터 추천을 보여줍니다.";
+"NSPhotoLibraryUsageDescription" = "보관함에서 VIN 사진을 선택해 차량 정보를 해석합니다.";
+"NSLocationWhenInUseUsageDescription" = "오늘 날씨가 차량 세차나 야외 작업에 적합한지 보여주기 위해 위치를 사용합니다.";
+
+/* Localization review: UI strings and format keys. */
+"NSUserTrackingUsageDescription" = "이 식별자는 회원님께 더 관련성 높은 광고를 보여주는 데 사용됩니다.";

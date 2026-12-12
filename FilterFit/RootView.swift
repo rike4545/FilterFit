@@ -15,7 +15,7 @@ struct RootView: View {
     @AppStorage(AppColorPreference.highContrastKey) private var highContrast = false
     @AppStorage(AppColorPreference.dyslexiaFriendlyKey) private var dyslexiaFriendly = false
     @AppStorage("hasCompletedOnboarding_v1") private var hasCompletedOnboarding = false
-    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.openURL) private var openURL
     @SceneStorage("filterfit.selectedTab") private var selectedTabRawValue = RootTab.lookup.rawValue
 
     private var displayMode: AppDisplayMode {
@@ -60,6 +60,7 @@ struct RootView: View {
         .tint(AppColors.mainBlue)
         .preferredColorScheme(displayMode.colorScheme)
         .environment(\.locale, language.locale)
+        .environment(\.layoutDirection, language.layoutDirection)
         .controlSize(largerControls ? .large : .regular)
         .environment(\.legibilityWeight, highContrast ? .bold : nil)
         .font(dyslexiaFriendly ? .custom("OpenDyslexic", size: 17, relativeTo: .body) : nil)
@@ -76,28 +77,29 @@ struct RootView: View {
         .task(id: hasCompletedOnboarding) {
             if hasCompletedOnboarding {
                 AdsManager.shared.configureIfNeeded()
+                await UpdateChecker.shared.checkIfDue()
             }
         }
-        .task(id: AdRemovalStore.shared.isAdFree) {
-            AdSupportCenter.shared.update(
-                isAdFree: AdRemovalStore.shared.isAdFree,
-                productAvailable: AdRemovalStore.shared.product != nil
+        .alert(
+            "Update available",
+            isPresented: Binding(
+                get: { UpdateChecker.shared.prompt != nil },
+                set: { if !$0 { UpdateChecker.shared.clearPrompt() } }
             )
-        }
-        .task(id: AdRemovalStore.shared.product?.id) {
-            AdSupportCenter.shared.update(
-                isAdFree: AdRemovalStore.shared.isAdFree,
-                productAvailable: AdRemovalStore.shared.product != nil
-            )
-        }
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .active { AdSupportCenter.shared.evaluate() }
-        }
-        .sheet(item: Binding(
-            get: { AdSupportCenter.shared.activePrompt },
-            set: { AdSupportCenter.shared.activePrompt = $0 }
-        )) { prompt in
-            AdRemovalPromptView(prompt: prompt)
+        ) {
+            Button("Update") {
+                if let url = UpdateChecker.shared.prompt?.url {
+                    openURL(url)
+                }
+                UpdateChecker.shared.clearPrompt()
+            }
+            Button("Later", role: .cancel) {
+                UpdateChecker.shared.postponePrompt()
+            }
+        } message: {
+            if let version = UpdateChecker.shared.prompt?.version {
+                Text("FilterFit \(version) is on the App Store.")
+            }
         }
     }
 }

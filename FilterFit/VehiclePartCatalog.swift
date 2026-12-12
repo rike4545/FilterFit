@@ -127,6 +127,14 @@ enum VehiclePartCatalog {
             note: "Listed parts fit the 2.0L. The 1.5L Turbo uses OEM 17220-5AA-A00 — confirm your engine before buying."
         ),
         VehiclePartEntry(
+            // FRAM lists CA11501 for the 1.4L turbo Trax 2013–2022. The 2024+
+            // Trax has a 1.2L turbo and a different filter, so it is not covered.
+            makes: ["chevrolet"], models: ["trax"], years: 2013...2022, category: .engineAirFilter,
+            oem: "95021102",
+            crossReferences: ["fram": "CA11501", "acdelco": "A3184C", "wix": "WA10255", "stp": "SA11501"],
+            note: "Fits the 1.4L turbo Trax (2013–2022), per FRAM's catalog. Confirm on the brand finder before buying."
+        ),
+        VehiclePartEntry(
             makes: ["toyota"], models: ["camry"], years: 2018...2024, category: .engineAirFilter,
             oem: "17801-F0050",
             note: "Element 17801-F0050 fits the 2.5L (A25A) and 3.5L V6 (2GR-FKS). Verify the aftermarket number on the brand finder."

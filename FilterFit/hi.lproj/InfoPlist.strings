@@ -1,0 +1,7 @@
+"CFBundleDisplayName" = "Filter Fit";
+"NSCameraUsageDescription" = "VIN लेबल स्कैन करके वाहन का विवरण डिकोड करें और फ़िल्टर सुझाव दिखाएँ।";
+"NSPhotoLibraryUsageDescription" = "वाहन का विवरण डिकोड करने के लिए अपनी लाइब्रेरी से VIN की फ़ोटो चुनें।";
+"NSLocationWhenInUseUsageDescription" = "यह दिखाने के लिए अपना स्थान उपयोग करें कि आज का मौसम आपकी गाड़ी पर डिटेलिंग या बाहर काम के लिए अच्छा है या नहीं।";
+
+/* Localization review: UI strings and format keys. */
+"NSUserTrackingUsageDescription" = "इस पहचानकर्ता का उपयोग आपको अधिक प्रासंगिक विज्ञापन दिखाने के लिए किया जाएगा।";

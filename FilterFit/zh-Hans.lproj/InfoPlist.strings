@@ -2,3 +2,6 @@
 "NSCameraUsageDescription" = "扫描 VIN 标签以解析车辆信息并显示滤清器推荐。";
 "NSPhotoLibraryUsageDescription" = "从照片图库中选择 VIN 图片以解析车辆信息。";
 "NSLocationWhenInUseUsageDescription" = "使用你的位置来显示今天的天气是否适合精洗或在户外修车。";
+
+/* Localization review: UI strings and format keys. */
+"NSUserTrackingUsageDescription" = "此标识符将用于向您展示更相关的广告。";

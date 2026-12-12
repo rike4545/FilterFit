@@ -41,26 +41,43 @@ struct FilterBrandCatalogTests {
     @Test func stpNumbersComeOnlyFromPublishedCrossReferences() async throws {
         // STP's numbers do not track FRAM's: FRAM PH7317 is STP S7317, but FRAM
         // PH10575 is STP S10590. There is no digit rule to fall back on, so an
-        // application with no published STP entry must produce no number.
-        let unknownApplication = STPPartResolver.recommendations(
+        // application with no single published STP entry must produce no number.
+        // Honda 15400-PLM-A01 is listed against three different filters in the
+        // ACC interchange, so the number alone doesn't say which STP fits.
+        let ambiguousApplication = STPPartResolver.recommendations(
+            for: vehicle(year: 2010, make: "Honda", model: "Civic", engine: "1.8L I4 (R18)"),
+            category: .oilFilter,
+            oemNumber: "15400-PLM-A01"
+        )
+
+        #expect(!ambiguousApplication.isEmpty)
+        #expect(ambiguousApplication.allSatisfy { $0.filterModel == nil })
+        #expect(ambiguousApplication.allSatisfy { $0.confidence == .verify })
+
+        // Subaru 15208AA160 does have one: the ACC interchange lists it on the
+        // PH7317 row, whose STP number is S7317.
+        let publishedApplication = STPPartResolver.recommendations(
             for: vehicle(make: "Subaru", model: "Outback", engine: "2.5L H4"),
             category: .oilFilter,
             oemNumber: "15208AA160"
         )
 
-        #expect(unknownApplication.allSatisfy { $0.filterModel == nil })
-        #expect(unknownApplication.allSatisfy { $0.confidence == .verify })
+        #expect(publishedApplication.map(\.filterModel) == ["S7317", "S7317XL"])
     }
 
-    @Test func stpCartridgeApplicationsDeferToTheFinderInsteadOfGuessing() async throws {
+    @Test func stpCartridgeApplicationsUseThePublishedCartridgeNumber() async throws {
+        // 04152-YZZA1 is the Toyota V6 cartridge. Both the curated interchange
+        // and the ACC table list STP S9972 for it, so the cartridge gets its own
+        // number rather than the four-cylinder spin-on's.
         let results = STPPartResolver.recommendations(
-            for: vehicle(year: 2011, engine: "3.5L V6"),
+            for: vehicle(year: 2011, engine: "3.5L V6 (2GR-FE)"),
             category: .oilFilter,
             oemNumber: "04152-YZZA1"
         )
 
-        #expect(results.allSatisfy { $0.filterModel == nil })
-        #expect(results.allSatisfy { $0.confidence == .verify })
+        #expect(results.map(\.filterModel) == ["S9972", "S9972XL"])
+        #expect(results.allSatisfy { $0.confidence == .likely })
+        #expect(!results.contains { $0.filterModel?.hasPrefix("S4967") == true })
     }
 
     @Test func stpSkipsWiperBladesEntirely() async throws {
@@ -225,7 +242,9 @@ struct FilterBrandCatalogTests {
     @Test func interchangeResolvesBrandsFromAnOEMNumber() async throws {
         #expect(FilterInterchange.partNumber(brand: "STP", oem: "90915-YZZF2", category: .oilFilter) == "S4967")
         #expect(FilterInterchange.partNumber(brand: "Premium Guard", oem: "FL-500S", category: .oilFilter) == "PG2500")
-        #expect(FilterInterchange.partNumber(brand: "WIX", oem: "15400-PLM-A02", category: .oilFilter) == "51365")
+        // WIX's own catalog lists 51356 for the Honda/Acura application; 51365
+        // is a different filter (Mazda, Subaru, Kubota).
+        #expect(FilterInterchange.partNumber(brand: "WIX", oem: "15400-PLM-A02", category: .oilFilter) == "51356")
         // Punctuation and case in the OEM number must not change the answer.
         #expect(FilterInterchange.partNumber(brand: "WIX", oem: "90915YZZF2", category: .oilFilter) == "51394")
         // A number from a different category must not leak across.

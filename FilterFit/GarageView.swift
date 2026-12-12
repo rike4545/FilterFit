@@ -11,20 +11,35 @@ struct GarageView: View {
             Group {
                 if model.garage.vehicles.isEmpty {
                     // A list scrolls, so Add Vehicle stays reachable above the
-                    // banner at any text size.
+                    // banner at any text size. The empty state is plain stacked
+                    // views: ContentUnavailableView's actions slot sizes itself to
+                    // fill the row, which squeezed the button into a tall, unlabelled
+                    // pill.
                     List {
-                        ContentUnavailableView {
-                            Label("No Saved Vehicles", systemImage: "car")
-                        } description: {
+                        VStack(spacing: 12) {
+                            Image(systemName: "car")
+                                .font(.system(size: 40))
+                                .foregroundStyle(.secondary)
+                                .accessibilityHidden(true)
+                            Text("No Saved Vehicles")
+                                .font(.dyslexic(.title2).weight(.bold))
+                                .multilineTextAlignment(.center)
                             Text("Add a vehicle or save one from Lookup.")
-                        } actions: {
+                                .font(.dyslexic(.body))
+                                .foregroundStyle(.secondary)
+                                .multilineTextAlignment(.center)
                             Button {
                                 isAddingVehicle = true
                             } label: {
                                 Label("Add Vehicle", systemImage: "plus")
                             }
-                            .buttonStyle(.borderedProminent)
+                            .buttonStyle(.glassProminent)
+                            .tint(AppColors.mainBlue)
+                            .controlSize(.large)
+                            .padding(.top, 8)
                         }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 24)
                     }
                 } else {
                     List {
@@ -33,10 +48,18 @@ struct GarageView: View {
                                 NavigationLink {
                                     CategoryPickerView(vehicle: v)
                                 } label: {
-                                    VStack(alignment: .leading, spacing: 4) {
-                                        Text(v.displayName).font(.dyslexic(.headline))
-                                        Text(v.detailLine).font(.dyslexic(.subheadline)).foregroundStyle(.secondary)
+                                    HStack(spacing: 14) {
+                                        IconTile(
+                                            systemImage: v.type.systemImage,
+                                            tint: model.selectedVehicle?.id == v.id ? AppColors.mainBlue : Color(.systemGray),
+                                            size: 40
+                                        )
+                                        VStack(alignment: .leading, spacing: 3) {
+                                            Text(v.displayName).font(.dyslexic(.headline))
+                                            Text(v.detailLine).font(.dyslexic(.subheadline)).foregroundStyle(.secondary)
+                                        }
                                     }
+                                    .padding(.vertical, 2)
                                 }
                                 .swipeActions(edge: .trailing) {
                                     Button(role: .destructive) {

@@ -171,25 +171,8 @@ struct SettingsView: View {
                     }
                 }
 
-                Section("Ads & Privacy") {
-                    if AdRemovalStore.shared.isAdFree {
-                        Label("Ads are removed", systemImage: "checkmark.seal")
-                            .foregroundStyle(.secondary)
-                    } else if let product = AdRemovalStore.shared.product {
-                        Button {
-                            Task { _ = await AdRemovalStore.shared.purchase() }
-                        } label: {
-                            Label("Remove Ads · \(product.displayPrice)", systemImage: "nosign")
-                        }
-                    }
-
-                    Button {
-                        Task { await AdRemovalStore.shared.restore() }
-                    } label: {
-                        Label("Restore Purchases", systemImage: "arrow.clockwise")
-                    }
-
-                    if AdsManager.shared.privacyOptionsRequired {
+                if AdsManager.shared.privacyOptionsRequired {
+                    Section("Ads & Privacy") {
                         Button {
                             Task { await AdsManager.shared.presentPrivacyOptions() }
                         } label: {
@@ -288,6 +271,22 @@ struct SettingsView: View {
                             }
                         }
                     LabeledContent("App", value: "FilterFit")
+
+                    Button {
+                        Task { await UpdateChecker.shared.checkNow() }
+                    } label: {
+                        HStack {
+                            Text("Check for Updates")
+                            Spacer()
+                            Text(UpdateChecker.shared.statusText)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .disabled(UpdateChecker.shared.status == .checking)
+
+                    if case .available(let release) = UpdateChecker.shared.status {
+                        Link("Update on the App Store", destination: release.url)
+                    }
                 }
             }
             .trackScreen("Settings")
