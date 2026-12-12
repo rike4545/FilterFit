@@ -6,6 +6,7 @@
 - Search history (Recents): `FilterFit/RecentsView.swift`, with the rules, labels and storage in `FilterFit/SearchHistory.swift` and the editor in `FilterFit/SearchEditorView.swift`. Searches persist on the device. The label chip, label menu and custom-name prompt shared by Recents and Results are in `FilterFit/SearchLabelControls.swift`. A label keeps its search, so a labelled search is saved too.
 - Update checker: `FilterFit/UpdateChecker.swift`. It asks the App Store lookup once a day and offers each version once. Settings has a manual check.
 - Ads: `FilterFit/GoogleAdsBootstrap.swift` (consent, the tracking prompt and ad setup). There are no in-app purchases.
+- VIN decoding: `FilterFit/VINDecodeView.swift` is the screen. `FilterFit/VINChecker.swift` checks a VIN on the device before NHTSA is called (length, I/O/Q, check digit) and reads a VIN out of scanned text. `AppModel.decodeVINOutcome` returns the result. Messages built as Swift `String` values use the dotted `String.localized` keys, because `Text(stringVar)` is not translated.
 - Localisation tables: `FilterFit/<language>.lproj/Localizable.strings`.
 - Tests: `FilterFitTests/`.
 - The app and test folders are Xcode synchronised folders, so a new `.swift` file in them joins the target without editing `project.pbxproj`.

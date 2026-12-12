@@ -1773,14 +1773,36 @@ final class AppModel {
     /// labeled breakdown of the trim/engine attributes worth surfacing. Field
     /// labels come from the vPIC data dictionary (GetVehicleVariableList).
     func decodeVINDetailed(_ vin: String) async -> VINDecodeResult? {
-        let normalized = normalizeVIN(vin)
-        guard normalized.count >= 11 else { return nil }
+        if case .decoded(let result) = await decodeVINOutcome(vin) { return result }
+        return nil
+    }
 
-        guard
-            let url = URL(string: "https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinExtended/\(normalized)?format=json"),
-            let response: NHTSAVinExtendedResponse = try? await fetchJSON(url: url)
-        else {
-            return nil
+    /// Decodes a VIN and says why it could not, so the screen can tell the person
+    /// what to do next. The VIN is checked on the device first, so a mistyped VIN
+    /// never reaches NHTSA.
+    func decodeVINOutcome(_ vin: String) async -> VINDecodeOutcome {
+        let check = VINChecker.check(vin)
+        guard check.allowsDecode else { return .invalidInput(check) }
+
+        let normalized = normalizeVIN(vin)
+        guard let url = URL(string: "https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinExtended/\(normalized)?format=json") else {
+            return .serviceUnavailable
+        }
+
+        let response: NHTSAVinExtendedResponse
+        do {
+            response = try await fetchJSON(url: url)
+        } catch let error as URLError {
+            // Only a lost connection means "offline". A timeout or a bad answer from
+            // NHTSA is the service's problem, so the message should say that instead.
+            switch error.code {
+            case .notConnectedToInternet, .networkConnectionLost, .dataNotAllowed, .internationalRoamingOff:
+                return .offline
+            default:
+                return .serviceUnavailable
+            }
+        } catch {
+            return .serviceUnavailable
         }
 
         // Index non-empty decoded values by both variable name and id.
@@ -1796,13 +1818,20 @@ final class AppModel {
 
         let rawMake = valueByName["Make"] ?? ""
         let rawModel = valueByName["Model"] ?? ""
-        guard !rawMake.isEmpty || !rawModel.isEmpty else {
-            return nil
+        // A make without a model (or the reverse) can't be matched to a catalog, so
+        // it counts as not recognised rather than being shown as "Unknown".
+        guard !rawMake.isEmpty, !rawModel.isEmpty else {
+            return .notRecognized
         }
 
-        let make = rawMake.isEmpty ? "Unknown" : rawMake.capitalized
-        let model = rawModel.isEmpty ? "Unknown" : rawModel.capitalized
-        let year = valueByName["Model Year"].flatMap { Int($0) } ?? Calendar.current.component(.year, from: Date())
+        let currentYear = Calendar.current.component(.year, from: Date())
+        let make = rawMake.capitalized
+        let model = rawModel.capitalized
+        // The tenth character is the model year, so it is the fallback when NHTSA omits it.
+        let tenth = normalized.dropFirst(9).first
+        let year = valueByName["Model Year"].flatMap { Int($0) }
+            ?? tenth.flatMap { VINChecker.modelYear(tenthCharacter: $0, now: currentYear) }
+            ?? currentYear
         let trim = valueByName["Trim"] ?? valueByName["Series"] ?? "Base"
         let engine = formatEngine(
             displacementL: valueByName["Displacement (L)"],
@@ -1821,8 +1850,16 @@ final class AppModel {
             engine: engine
         )
 
+        // NHTSA's own complaint about the VIN, such as a check digit error. The vehicle
+        // is still returned, so the warning travels with it.
+        var warning: String?
+        if let code = valueByName["Error Code"], code != "0" {
+            let text = valueByName["Error Text"] ?? ""
+            warning = text.isEmpty ? nil : text
+        }
+
         let attributes = await decodedAttributes(valueByID: valueByID)
-        return VINDecodeResult(vehicle: vehicle, attributes: attributes)
+        return .decoded(VINDecodeResult(vehicle: vehicle, attributes: attributes, warning: warning))
     }
 
     /// Builds the labeled attribute rows for display. The vPIC data dictionary
@@ -1870,6 +1907,7 @@ final class AppModel {
         "Trim",
         "Series",
         "Body Class",
+        "Plant Country",
         "Doors",
         "Drive Type",
         "Displacement (L)",
@@ -1914,6 +1952,22 @@ final class AppModel {
 struct VINDecodeResult {
     let vehicle: VehicleSpec
     let attributes: [VINAttribute]
+    /// NHTSA's own complaint about the VIN, such as a check digit error, if it gave one.
+    var warning: String? = nil
+}
+
+/// What a VIN decode produced, or why it could not produce a vehicle.
+enum VINDecodeOutcome {
+    /// NHTSA identified the vehicle. The result may still carry a warning.
+    case decoded(VINDecodeResult)
+    /// The VIN failed the on-device checks, so NHTSA was never asked.
+    case invalidInput(VINCheck)
+    /// NHTSA answered, but without a make and model to match a vehicle to.
+    case notRecognized
+    /// The device has no connection, so the VIN could not be sent.
+    case offline
+    /// NHTSA could not be reached, or answered in a form the app does not understand.
+    case serviceUnavailable
 }
 
 /// A single labeled attribute (e.g. "Trim" = "EX-V6") surfaced after decoding.

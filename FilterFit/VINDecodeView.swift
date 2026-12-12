@@ -12,6 +12,9 @@ struct VINDecodeView: View {
     @State private var destinationVehicle: VehicleSpec?
     @State private var decoded: VINDecodeResult?
 
+    /// The VIN as it is typed, checked before anything is sent to NHTSA.
+    private var check: VINCheck { VINChecker.check(vin) }
+
     var body: some View {
         Form {
             Section("VIN") {
@@ -19,6 +22,8 @@ struct VINDecodeView: View {
                     .textInputAutocapitalization(.characters)
                     .autocorrectionDisabled()
                     .font(.partNumber())
+
+                checkRow
 
                 if let errorText {
                     Text(errorText).foregroundStyle(.red)
@@ -40,7 +45,7 @@ struct VINDecodeView: View {
                     }
                 }
                 .buttonStyle(.borderedProminent)
-                .disabled(isDecoding)
+                .disabled(isDecoding || !check.allowsDecode)
             }
 
             if let decoded {
@@ -51,6 +56,17 @@ struct VINDecodeView: View {
                         Text(decoded.vehicle.detailLine)
                             .font(.dyslexic(.subheadline))
                             .foregroundStyle(.secondary)
+                    }
+                }
+
+                if let warning = decoded.warning, !warning.isEmpty {
+                    Section("Check") {
+                        Label(
+                            String(format: String.localized("vin.decode.warning", defaultValue: "NHTSA flagged this VIN: %@"), warning),
+                            systemImage: "exclamationmark.triangle.fill"
+                        )
+                        .font(.dyslexic(.subheadline))
+                        .foregroundStyle(.orange)
                     }
                 }
 
@@ -82,7 +98,7 @@ struct VINDecodeView: View {
         .sheet(isPresented: $isShowingCamera) {
             VINCameraCaptureView { image in
                 guard let image else {
-                    errorText = "No photo captured."
+                    errorText = String.localized("vin.error.no_photo", defaultValue: "No photo captured.")
                     return
                 }
                 recognizeVIN(from: image)
@@ -91,6 +107,60 @@ struct VINDecodeView: View {
         .navigationDestination(item: $destinationVehicle) { vehicle in
             CategoryPickerView(vehicle: vehicle)
         }
+    }
+
+    /// What the checker says about the VIN as typed. Silent until something is typed.
+    @ViewBuilder
+    private var checkRow: some View {
+        Group {
+            switch check {
+            case .empty, .tooShort:
+                Label(
+                    String.localized("vin.error.minimum_length", defaultValue: "Enter or scan at least 11 VIN characters."),
+                    systemImage: "character.cursor.ibeam"
+                )
+                .foregroundStyle(.secondary)
+            case .invalidCharacters(let letters):
+                Label(
+                    String(format: String.localized("vin.check.invalid_characters", defaultValue: "Not allowed in a VIN: %@"), letters),
+                    systemImage: "xmark.octagon.fill"
+                )
+                .foregroundStyle(.red)
+            case .tooLong(let count):
+                Label(
+                    String(format: String.localized("vin.check.too_long", defaultValue: "A VIN has 17 characters. This one has %lld."), count),
+                    systemImage: "xmark.octagon.fill"
+                )
+                .foregroundStyle(.red)
+            case .shortOfFull(let count):
+                Label(
+                    String(format: String.localized("vin.check.short_vin", defaultValue: "Only %lld characters. A current VIN has 17, so some details may be missing."), count),
+                    systemImage: "info.circle"
+                )
+                .foregroundStyle(.secondary)
+            case .checkDigitMatches:
+                Label(
+                    String.localized("vin.check.valid", defaultValue: "17 characters. The check digit matches."),
+                    systemImage: "checkmark.seal.fill"
+                )
+                .foregroundStyle(AppColors.resultsGreen)
+            case .checkDigitMismatch(let expected, let northAmerican):
+                if northAmerican {
+                    Label(
+                        String(format: String.localized("vin.check.mismatch_north_america", defaultValue: "The check digit doesn't match. Character 9 should be %@. Check the VIN for a typo."), String(expected)),
+                        systemImage: "exclamationmark.triangle.fill"
+                    )
+                    .foregroundStyle(.orange)
+                } else {
+                    Label(
+                        String.localized("vin.check.mismatch_other", defaultValue: "The check digit doesn't match. Many vehicles outside North America don't use one, so this may still be right."),
+                        systemImage: "info.circle"
+                    )
+                    .foregroundStyle(.secondary)
+                }
+            }
+        }
+        .font(.dyslexic(.subheadline))
     }
 
     @MainActor
@@ -112,64 +182,60 @@ struct VINDecodeView: View {
             if granted {
                 isShowingCamera = true
             } else {
-                errorText = "Camera permission is required to scan VIN. Enable it in Settings."
+                errorText = cameraPermissionMessage
             }
         case .denied, .restricted:
-            errorText = "Camera permission is required to scan VIN. Enable it in Settings."
+            errorText = cameraPermissionMessage
         @unknown default:
-            errorText = "Unable to access camera. Please try again."
+            errorText = String.localized("vin.error.camera_unavailable", defaultValue: "Unable to access camera. Please try again.")
         }
+    }
+
+    private var cameraPermissionMessage: String {
+        String.localized("vin.error.camera_permission", defaultValue: "Camera permission is required to scan VIN. Enable it in Settings.")
     }
 
     private func decode() async {
         errorText = nil
-        let cleaned = vin.uppercased()
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-            .replacingOccurrences(of: " ", with: "")
-            .replacingOccurrences(of: "-", with: "")
-
-        guard cleaned.count >= 11 else {
-            errorText = "Enter or scan at least 11 VIN characters."
-            return
-        }
-
         isDecoding = true
         defer { isDecoding = false }
 
-        if let result = await model.decodeVINDetailed(cleaned) {
+        switch await model.decodeVINOutcome(vin) {
+        case .decoded(let result):
             decoded = result
-        } else {
+        case .invalidInput:
             decoded = nil
-            errorText = "Couldn't decode that VIN. Check the characters and your internet connection, then try again."
+            errorText = String.localized("vin.decode.invalid", defaultValue: "That isn't a valid VIN. Check the characters, then try again.")
+        case .notRecognized:
+            decoded = nil
+            errorText = String.localized("vin.decode.not_recognized", defaultValue: "NHTSA couldn't match this VIN to a vehicle. Check each character, or scan the VIN again.")
+        case .offline:
+            decoded = nil
+            errorText = String.localized("vin.decode.offline", defaultValue: "No internet connection. VIN decoding needs it.")
+        case .serviceUnavailable:
+            decoded = nil
+            errorText = String.localized("vin.decode.service", defaultValue: "The VIN service didn't answer as expected. Try again in a moment.")
         }
     }
 
     private func recognizeVIN(from image: UIImage) {
         guard let cgImage = image.cgImage else {
-            errorText = "Could not read captured image."
+            errorText = String.localized("vin.error.read_image", defaultValue: "Could not read captured image.")
             return
         }
 
         Task {
             guard let allText = await TextRecognition.readAllText(in: cgImage) else {
-                errorText = "Text recognition failed."
+                errorText = String.localized("vin.error.text_recognition_failed", defaultValue: "Text recognition failed.")
                 return
             }
-            if let extracted = extractVIN(from: allText) {
+            if let extracted = VINChecker.extractVIN(fromScannedText: allText) {
                 vin = extracted
                 errorText = nil
             } else {
-                errorText = "VIN not detected. Try a sharper photo with better lighting."
+                errorText = String.localized("vin.error.not_detected", defaultValue: "VIN not detected. Try a sharper photo with better lighting.")
             }
         }
-    }
-
-    private func extractVIN(from text: String) -> String? {
-        // A VIN is 17 characters and never contains I, O or Q, which is what
-        // makes it findable in a wall of OCR noise.
-        let normalized = text.filter { !$0.isWhitespace }
-        let vinPattern = /[A-HJ-NPR-Z0-9]{17}/
-        return normalized.firstMatch(of: vinPattern).map { String($0.output) }
     }
 }
 
