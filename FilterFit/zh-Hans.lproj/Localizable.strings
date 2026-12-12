@@ -298,3 +298,16 @@
 "Search RockAuto for \"%@\"" = "在 RockAuto 搜索“%@”";
 "Search Amazon for \"%@\"" = "在 Amazon 搜索“%@”";
 "Cross-Reference" = "互换查询";
+
+/* Lookup and Results redesign */
+"Tools" = "工具";
+"Change" = "更换";
+"Find the right filter in seconds" = "几秒内找到合适的滤清器";
+"Pick your vehicle once. FilterFit shows the oil, air and cabin filters that fit it, plus service reminders." = "只需选择一次车辆，FilterFit 就会显示适配的机油、空气和空调滤清器，以及保养提醒。";
+"Choose Vehicle" = "选择车辆";
+"Use a VIN instead" = "改用 VIN";
+"Finding parts that fit…" = "正在查找适配零件…";
+"Best match" = "最佳匹配";
+"No matches yet" = "暂无结果";
+"FilterFit has no part numbers for this vehicle and part yet. Try a VIN lookup, or check the brand's own finder." = "FilterFit 暂时没有这款车辆和零件的零件号。请尝试 VIN 查询，或查看品牌官方查询页面。";
+"Look up by VIN" = "按 VIN 查询";

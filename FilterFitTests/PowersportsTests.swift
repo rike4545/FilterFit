@@ -40,6 +40,12 @@ struct PowersportsTests {
         VehicleSpec.make(year: 2017, make: "Toyota", model: "Camry", trim: "LE", engine: "2.5L")
     }
 
+    /// The same car with its engine as the picker spells it. The number
+    /// lookups are keyed by engine code, and a bare "2.5L" names none.
+    private func pickedCar() -> VehicleSpec {
+        VehicleSpec.make(year: 2017, make: "Toyota", model: "Camry", trim: "LE", engine: "2.5L I4 (2AR-FE)")
+    }
+
     // MARK: Migration
 
     @Test func aGarageSavedBeforeVehicleTypeExistedStillDecodes() async throws {
@@ -210,7 +216,7 @@ struct PowersportsTests {
     @Test func aCarLookupIsUnchanged() async throws {
         // The powersports branch must not touch the car path.
         let model = try makeModel("powersports.car")
-        let result = cards(model, car(), .oilFilter)
+        let result = cards(model, pickedCar(), .oilFilter)
         #expect(result.count > 1, "a car still gets its full brand list")
 
         let ids = result.flatMap { $0.merchants.map(\.id) }

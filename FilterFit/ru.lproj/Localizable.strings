@@ -298,3 +298,16 @@
 "Search RockAuto for \"%@\"" = "Найти «%@» на RockAuto";
 "Search Amazon for \"%@\"" = "Найти «%@» на Amazon";
 "Cross-Reference" = "Аналоги";
+
+/* Lookup and Results redesign */
+"Tools" = "Инструменты";
+"Change" = "Сменить";
+"Find the right filter in seconds" = "Подберите нужный фильтр за секунды";
+"Pick your vehicle once. FilterFit shows the oil, air and cabin filters that fit it, plus service reminders." = "Выберите автомобиль один раз, и FilterFit покажет подходящие масляный, воздушный и салонный фильтры, а также напоминания о ТО.";
+"Choose Vehicle" = "Выбрать автомобиль";
+"Use a VIN instead" = "Указать VIN";
+"Finding parts that fit…" = "Ищем подходящие детали…";
+"Best match" = "Лучший вариант";
+"No matches yet" = "Пока нет результатов";
+"FilterFit has no part numbers for this vehicle and part yet. Try a VIN lookup, or check the brand's own finder." = "У FilterFit пока нет номеров деталей для этого автомобиля и этой детали. Попробуйте поиск по VIN или официальный подборщик бренда.";
+"Look up by VIN" = "Найти по VIN";

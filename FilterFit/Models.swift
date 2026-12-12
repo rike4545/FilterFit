@@ -268,10 +268,10 @@ extension VehicleSpec {
     /// Builds a spec with the canonical stable id used throughout the app,
     /// normalizing blank trim/engine to sensible defaults.
     ///
-    /// A car's id keeps its original five-segment shape, byte for byte. The
-    /// bundled catalog's fitments are keyed by that exact string
-    /// ("2020|Honda|Accord|Sport|1.5T"), so appending a type segment to every
-    /// id would silently stop every car in the catalog from matching. Only the
+    /// A car's id keeps its original five-segment shape, byte for byte
+    /// ("2020|Honda|Accord|Sport|1.5T"). Saved garage vehicles and service
+    /// profiles are keyed by that exact string, so appending a type segment to
+    /// every id would silently orphan them. Only the
     /// powersports types carry a sixth segment, which also keeps a motorcycle
     /// from colliding with a car of the same year, make and model.
     static func make(
@@ -320,28 +320,6 @@ enum FitConfidence: String, Codable, CaseIterable {
         case .likely: return "checkmark.seal"
         case .verify: return "exclamationmark.triangle.fill"
         }
-    }
-}
-
-struct PartFitment: Identifiable, Hashable, Codable {
-    let id: String
-    let vehicleID: String
-    let category: FilterCategory
-    let rank: Int // 0 = best match
-    let brand: String
-    let partNumber: String
-    let oemNumber: String?
-    let notes: String?
-    let confidence: FitConfidence
-
-    var titleLine: String { "\(brand) \(partNumber)" }
-}
-
-extension PartFitment {
-    /// Brands you want visually paramount.
-    var isPriorityBrand: Bool {
-        let b = brand.lowercased()
-        return b.contains("mobil") || b.contains("purolator") || b.contains("fram")
     }
 }
 

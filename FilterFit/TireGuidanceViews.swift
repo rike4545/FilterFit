@@ -10,7 +10,7 @@ struct TireGuidanceCard: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Rotation & replacement")
                 .font(.dyslexic(.headline))
-                .foregroundStyle(.black)
+                .foregroundStyle(.primary)
 
             Picker("Drivetrain", selection: $drivetrain) {
                 ForEach(Drivetrain.allCases) { option in
@@ -24,16 +24,16 @@ struct TireGuidanceCard: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Rotate: \(pattern.title)")
                         .font(.dyslexic(.subheadline).weight(.semibold))
-                        .foregroundStyle(.black)
+                        .foregroundStyle(.primary)
                     ForEach(Array(pattern.moves.enumerated()), id: \.offset) { _, move in
                         Text(move.text)
                             .font(.dyslexic(.caption))
-                            .foregroundStyle(.black.opacity(0.75))
+                            .foregroundStyle(.secondary)
                     }
                     if drivetrain.usesAllWheelRules {
                         Text("Sources differ for all-wheel drive. The full guide shows both patterns.")
                             .font(.dyslexic(.caption2))
-                            .foregroundStyle(.black.opacity(0.6))
+                            .foregroundStyle(.secondary)
                     }
                 }
             }
@@ -49,7 +49,7 @@ struct TireGuidanceCard: View {
                 drivetrain: drivetrain
             ))
             .font(.dyslexic(.caption))
-            .foregroundStyle(.black.opacity(0.8))
+            .foregroundStyle(.secondary)
 
             NavigationLink {
                 TireGuideView()
@@ -60,12 +60,11 @@ struct TireGuidanceCard: View {
 
             Text(TireGuidance.sourcesNote)
                 .font(.dyslexic(.caption2))
-                .foregroundStyle(.black.opacity(0.6))
+                .foregroundStyle(.secondary)
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.white.opacity(0.95))
-        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .accessibilityElement(children: .contain)
     }
 }

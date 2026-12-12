@@ -65,7 +65,7 @@ struct AppearanceView: View {
 
             Button {
             } label: {
-                Label("Preview Action", systemImage: "sparkles")
+                Label("Preview Action", systemImage: "eye")
                     .font(.dyslexic(.headline))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 10)

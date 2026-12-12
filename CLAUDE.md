@@ -23,10 +23,10 @@
 - The user builds in Xcode (Clean Build Folder, then Build, then the tests) and reports the result.
 
 ## Ads
-- Native cards only, placed inline at the end of a list or after the content. Never a sticky banner (`safeAreaInset`): a banner stays on screen for the whole visit and inflates ad exposure time.
-- No ads on first-run empty states, and none inside a selection step such as the vehicle picker.
+- Banners only: the standard fixed 320x50 banner (`AdBannerView`, `AdSizeBanner`), never adaptive or larger sizes. Pin it to the bottom of each screen above the tab bar with `.pinnedBanner(screen:)`. No native ads. Apply it to a screen's root content inside its NavigationStack, never to the TabView, so pushed selection steps get no banner.
+- First-run empty states (no vehicle, no lookups yet) show a banner too, with no delay, labelled with an "(empty)" screen name. No ads inside a selection step such as the vehicle picker.
 - No app-open ads. The app-open unit exists in AdMob (`8367140132`), but the code does not use it.
-- Each native card passes its screen name, and the `native_ad_shown` event records it.
+- Each banner passes its screen name, and the `banner_ad_shown` event records it.
 
 ## Related repos
 - Adopt external repos one at a time. Write a short checklist, finish one step, confirm it, then start the next, so an interruption leaves a known state.

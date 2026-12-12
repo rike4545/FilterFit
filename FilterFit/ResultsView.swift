@@ -9,167 +9,191 @@ struct ResultsView: View {
     @State private var recommendations: [FilterRecommendation] = []
     @State private var reportingRecommendation: FilterRecommendation?
     @State private var confirmedRecommendationIDs: Set<String> = []
+    @State private var hasLoaded = false
 
     var body: some View {
-        ZStack {
-            AppColors.resultsGreen.ignoresSafeArea()
+        ScrollView {
+            // An oil lookup now renders a card per brand line — thirteen or
+            // more, each with its own horizontal merchant scroller. Lazy
+            // stacks build them as they approach the viewport instead of all
+            // at once.
+            LazyVStack(spacing: 14) {
+                header
+                disclaimerCard
 
-            ScrollView {
-                // An oil lookup now renders a card per brand line — thirteen or
-                // more, each with its own horizontal merchant scroller. Lazy
-                // stacks build them as they approach the viewport instead of all
-                // at once.
-                LazyVStack(spacing: 14) {
-                    header
-                    disclaimerCard
+                // Tires have no part number to look up, so the rotation and
+                // replacement rules are the most useful thing on this screen.
+                if category == .tires {
+                    TireGuidanceCard()
+                }
 
-                    // Tires have no part number to look up, so the rotation and
-                    // replacement rules are the most useful thing on this screen.
-                    if category == .tires {
-                        TireGuidanceCard()
-                    }
+                if !hasLoaded {
+                    ProgressView("Finding parts that fit…")
+                        .font(.dyslexic(.subheadline))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 32)
+                } else if recommendations.isEmpty && category != .tires {
+                    emptyState
+                }
 
-                    ForEach(displayedRecommendations) { recommendation in
-                        VStack(alignment: .leading, spacing: 10) {
-                            HStack(alignment: .firstTextBaseline) {
-                                VStack(alignment: .leading, spacing: 2) {
+                ForEach(displayedRecommendations) { recommendation in
+                    VStack(alignment: .leading, spacing: 12) {
+                        if recommendation.id == bestMatchID {
+                            Label("Best match", systemImage: "star.fill")
+                                .font(.dyslexic(.caption).weight(.bold))
+                                .foregroundStyle(AppColors.foreground(on: AppColors.resultsGreen))
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 4)
+                                .background(AppColors.resultsGreen, in: Capsule())
+                        }
+
+                        HStack(alignment: .firstTextBaseline) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                if recommendation.isAdvisory {
+                                    Label(recommendation.brand, systemImage: "info.circle.fill")
+                                        .font(.dyslexic(.title3).bold())
+                                        .foregroundStyle(AppColors.mainBlue)
+                                } else {
                                     Text(recommendation.brand)
                                         .font(.dyslexic(.title3).bold())
-                                        .foregroundStyle(.black)
-                                    if let maker = FilterBrandInfo.manufacturer(for: recommendation.brand) {
-                                        Text("Made by \(maker)")
-                                            .font(.dyslexic(.caption2))
-                                            .foregroundStyle(.black.opacity(0.55))
-                                    }
+                                        .foregroundStyle(.primary)
                                 }
-                                Spacer()
-                                if !recommendation.isAdvisory {
-                                    confidenceBadge(recommendation.confidence)
+                                if let maker = FilterBrandInfo.manufacturer(for: recommendation.brand) {
+                                    Text("Made by \(maker)")
+                                        .font(.dyslexic(.caption2))
+                                        .foregroundStyle(.secondary)
                                 }
                             }
-
-                            if let oem = recommendation.oemReference {
-                                Text("OEM ref: \(oem)")
-                                    .font(.dyslexic(.caption2).weight(.semibold))
-                                    .foregroundStyle(.black.opacity(0.6))
-                            }
-
-                            if let filterModel = recommendation.filterModel {
-                                HStack(spacing: 8) {
-                                    Text("\(partLabel):")
-                                        .font(.dyslexic(.subheadline).weight(.semibold))
-                                        .foregroundStyle(.black.opacity(0.75))
-                                    Text(filterModel)
-                                        .font(.dyslexic(.subheadline).bold())
-                                        .foregroundStyle(.black)
-                                        .textSelection(.enabled)
-                                }
-                            } else if !recommendation.isAdvisory {
-                                Label("Confirm the exact \(partNoun) using a source below.", systemImage: "arrow.down.circle")
-                                    .font(.dyslexic(.subheadline).weight(.semibold))
-                                    .foregroundStyle(AppColors.mainBlue)
-                            }
-
-                            Text(recommendation.note)
-                                .font(.dyslexic(.caption))
-                                .foregroundStyle(.black.opacity(0.7))
-
-                            // The result comes first (above); the primary buy
-                            // path is a single prominent affiliate CTA so the
-                            // fastest route to purchase is unmistakable.
-                            if let primaryBuy = primaryBuyOffer(for: recommendation) {
-                                Button {
-                                    AppEvents.offerTapped(source: "results_primary", merchant: primaryBuy.merchant)
-                                    openURL(primaryBuy.url)
-                                } label: {
-                                    HStack(spacing: 10) {
-                                        Image(systemName: "cart.fill")
-                                            .accessibilityHidden(true)
-                                        VStack(alignment: .leading, spacing: 1) {
-                                            Text(buyButtonTitle(for: recommendation))
-                                                .font(.dyslexic(.subheadline).bold())
-                                            Text("on \(primaryBuy.merchant)")
-                                                .font(.dyslexic(.caption2))
-                                                .foregroundStyle(AppColors.foreground(on: AppColors.mainBlue).opacity(0.85))
-                                        }
-                                        Spacer()
-                                        Image(systemName: "arrow.up.right")
-                                            .font(.dyslexic(.caption).bold())
-                                            .accessibilityHidden(true)
-                                    }
-                                    .foregroundStyle(AppColors.foreground(on: AppColors.mainBlue))
-                                    .padding(.horizontal, 14)
-                                    .padding(.vertical, 12)
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                                    .background(AppColors.mainBlue)
-                                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                                }
-                                .buttonStyle(.plain)
-                                .padding(.top, 2)
-                            }
-
-                            let otherOffers = secondaryOffers(for: recommendation)
-                            if !otherOffers.isEmpty {
-                                Text("More retailers & cross-references")
-                                    .font(.dyslexic(.caption2).weight(.semibold))
-                                    .foregroundStyle(.black.opacity(0.55))
-                                    .padding(.top, 2)
-
-                                ScrollView(.horizontal, showsIndicators: false) {
-                                    HStack(spacing: 10) {
-                                        ForEach(otherOffers) { merchant in
-                                            Button {
-                                                AppEvents.offerTapped(source: "results_other", merchant: merchant.merchant)
-                                                openURL(merchant.url)
-                                            } label: {
-                                                VStack(alignment: .leading, spacing: 2) {
-                                                    Text(merchant.merchant)
-                                                        .font(.dyslexic(.subheadline).bold())
-                                                    Text(merchant.subtitle)
-                                                        .font(.dyslexic(.caption))
-                                                }
-                                                .foregroundStyle(.white)
-                                                .padding(.horizontal, 12)
-                                                .padding(.vertical, 10)
-                                                .background(merchant.isAffiliate ? Color.black : AppColors.mainBlue)
-                                                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                                            }
-                                            .buttonStyle(.plain)
-                                        }
-                                    }
-                                }
-                            }
-
+                            Spacer()
                             if !recommendation.isAdvisory {
-                                feedbackRow(for: recommendation)
+                                confidenceBadge(recommendation.confidence)
                             }
                         }
-                        .padding(12)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Color.white)
-                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    }
 
-                    if shouldCollapseUnresolved {
-                        otherBrandsCard
-                    }
+                        if let oem = recommendation.oemReference {
+                            Text("OEM ref: \(oem)")
+                                .font(.dyslexic(.caption2).weight(.semibold))
+                                .foregroundStyle(.secondary)
+                        }
 
-                    // Last, after every result. Inline, so it scrolls away with the
-                    // content instead of staying on screen for the whole visit.
-                    if !recommendations.isEmpty {
-                        AdNativeCard(adUnitID: AdsManager.AdUnit.native, screen: "Results")
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                        if let filterModel = recommendation.filterModel {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(partLabel)
+                                    .font(.dyslexic(.caption).weight(.semibold))
+                                    .foregroundStyle(.secondary)
+                                Text(filterModel)
+                                    .font(.partNumber(.title, weight: .bold))
+                                    .foregroundStyle(.primary)
+                                    .minimumScaleFactor(0.7)
+                                    .lineLimit(1)
+                                    .textSelection(.enabled)
+                            }
+                            .accessibilityElement(children: .combine)
+                        } else if !recommendation.isAdvisory {
+                            Label("Confirm the exact \(partNoun) using a source below.", systemImage: "arrow.down.circle")
+                                .font(.dyslexic(.subheadline).weight(.semibold))
+                                .foregroundStyle(AppColors.mainBlue)
+                        }
+
+                        Text(recommendation.note)
+                            .font(.dyslexic(recommendation.isAdvisory ? .subheadline : .caption))
+                            .foregroundStyle(recommendation.isAdvisory ? HierarchicalShapeStyle.primary : HierarchicalShapeStyle.secondary)
+                            .textSelection(.enabled)
+
+                        // The result comes first (above); the primary buy
+                        // path is a single prominent affiliate CTA so the
+                        // fastest route to purchase is unmistakable.
+                        if let primaryBuy = primaryBuyOffer(for: recommendation) {
+                            Button {
+                                AppEvents.offerTapped(source: "results_primary", merchant: primaryBuy.merchant)
+                                openURL(primaryBuy.url)
+                            } label: {
+                                HStack(spacing: 10) {
+                                    Image(systemName: "cart.fill")
+                                        .accessibilityHidden(true)
+                                    VStack(alignment: .leading, spacing: 1) {
+                                        Text(buyButtonTitle(for: recommendation))
+                                            .font(.dyslexic(.subheadline).bold())
+                                        Text("on \(primaryBuy.merchant)")
+                                            .font(.dyslexic(.caption2))
+                                            .opacity(0.85)
+                                    }
+                                    Spacer()
+                                    Image(systemName: "arrow.up.right")
+                                        .font(.dyslexic(.caption).bold())
+                                        .accessibilityHidden(true)
+                                }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                            .buttonStyle(.glassProminent)
+                            .controlSize(.large)
+                            .tint(AppColors.mainBlue)
+                            .padding(.top, 2)
+                        }
+
+                        let otherOffers = secondaryOffers(for: recommendation)
+                        if !otherOffers.isEmpty {
+                            Text(recommendation.isAdvisory ? "Official finders" : "More retailers & cross-references")
+                                .font(.dyslexic(.caption2).weight(.semibold))
+                                .foregroundStyle(.secondary)
+                                .padding(.top, 2)
+
+                            ScrollView(.horizontal, showsIndicators: false) {
+                                HStack(spacing: 10) {
+                                    ForEach(otherOffers) { merchant in
+                                        Button {
+                                            AppEvents.offerTapped(source: "results_other", merchant: merchant.merchant)
+                                            openURL(merchant.url)
+                                        } label: {
+                                            VStack(alignment: .leading, spacing: 2) {
+                                                Text(merchant.merchant)
+                                                    .font(.dyslexic(.subheadline).bold())
+                                                Text(merchant.subtitle)
+                                                    .font(.dyslexic(.caption))
+                                            }
+                                            .foregroundStyle(merchant.isAffiliate ? Color(.systemBackground) : AppColors.foreground(on: AppColors.mainBlue))
+                                            .padding(.horizontal, 12)
+                                            .padding(.vertical, 10)
+                                            .background(merchant.isAffiliate ? Color(.label) : AppColors.mainBlue)
+                                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                        }
+                                        .buttonStyle(.plain)
+                                    }
+                                }
+                            }
+                        }
+
+                        if !recommendation.isAdvisory {
+                            feedbackRow(for: recommendation)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .ffCard()
+                    .overlay {
+                        // Guidance cards carry a blue outline so the
+                        // question they ask is seen before the brands.
+                        if recommendation.isAdvisory {
+                            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                                .strokeBorder(AppColors.mainBlue, lineWidth: 1.5)
+                        }
                     }
                 }
-                .padding(16)
-                .filterFitReadableWidth(960)
+
+                if shouldCollapseUnresolved {
+                    otherBrandsCard
+                }
             }
+            .padding(16)
+            .filterFitReadableWidth(960)
         }
+        .background(Color(.systemGroupedBackground))
+        .pinnedBanner(screen: "Results")
         .trackScreen("Results")
         .navigationTitle("Results")
         .navigationBarTitleDisplayMode(.inline)
         .task(id: "\(vehicle.id)|\(category.rawValue)") {
             recommendations = model.filterRecommendations(for: vehicle, category: category)
+            hasLoaded = true
             model.recordLookup(
                 vehicle: vehicle,
                 category: category,
@@ -259,11 +283,11 @@ struct ResultsView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Other brands")
                 .font(.dyslexic(.headline).bold())
-                .foregroundStyle(.black)
+                .foregroundStyle(.primary)
 
             Text("No confirmed number for this vehicle yet — check the brand's official finder.")
                 .font(.dyslexic(.caption))
-                .foregroundStyle(.black.opacity(0.7))
+                .foregroundStyle(.secondary)
 
             ForEach(unresolvedRecommendations) { recommendation in
                 if let finder = finderOffer(for: recommendation) {
@@ -278,17 +302,15 @@ struct ResultsView: View {
                 }
             }
         }
-        .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.white)
-        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .ffCard()
     }
 
     private func otherBrandRow(brand: String, detail: String?) -> some View {
         HStack(spacing: 8) {
             Text(brand)
                 .font(.dyslexic(.subheadline).weight(.semibold))
-                .foregroundStyle(.black)
+                .foregroundStyle(.primary)
             Spacer()
             if let detail {
                 Text(detail)
@@ -302,6 +324,34 @@ struct ResultsView: View {
         }
         .padding(.vertical, 5)
         .contentShape(Rectangle())
+    }
+
+    /// The first card with a confirmed number that isn't a "verify" guess. The
+    /// list is already ranked, so this is the one to buy if they buy one.
+    /// Only for part-numbered categories: wiper lengths and tire sizes are
+    /// the same on every brand's card, so ranking one brand above the rest
+    /// would be a pick with nothing behind it.
+    private var bestMatchID: String? {
+        guard category.isPartNumbered, resolvedRecommendations.count > 1 else { return nil }
+        return resolvedRecommendations.first { $0.confidence != .verify }?.id
+    }
+
+    private var emptyState: some View {
+        ContentUnavailableView {
+            Label("No matches yet", systemImage: "magnifyingglass")
+        } description: {
+            Text("FilterFit has no part numbers for this vehicle and part yet. Try a VIN lookup, or check the brand's own finder.")
+        } actions: {
+            NavigationLink {
+                VINDecodeView()
+            } label: {
+                Label("Look up by VIN", systemImage: "barcode")
+            }
+            .buttonStyle(.glassProminent)
+            .tint(AppColors.mainBlue)
+        }
+        .frame(maxWidth: .infinity)
+        .ffCard()
     }
 
     @ViewBuilder
@@ -390,23 +440,29 @@ struct ResultsView: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(category.title)
-                .font(.dyslexic(.title).bold())
-                .foregroundStyle(.white)
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 14) {
+                IconTile(systemImage: category.systemImage, tint: category.tint, size: 52)
 
-            Text(vehicle.displayName)
-                .font(.dyslexic(.headline))
-                .foregroundStyle(.white)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(category.title)
+                        .font(.dyslexic(.title).bold())
+                        .foregroundStyle(.primary)
+
+                    Text(vehicle.displayName)
+                        .font(.dyslexic(.headline))
+                        .foregroundStyle(.secondary)
+                }
+            }
 
             Text(vehicle.detailLine)
                 .font(.dyslexic(.subheadline))
-                .foregroundStyle(.white)
+                .foregroundStyle(.secondary)
 
             if !coverageSummary.isEmpty {
-                Text(coverageSummary)
-                    .font(.dyslexic(.caption))
-                    .foregroundStyle(.white)
+                Label(coverageSummary, systemImage: resolvedRecommendations.isEmpty ? "magnifyingglass" : "checkmark.circle.fill")
+                    .font(.dyslexic(.caption).weight(.semibold))
+                    .foregroundStyle(resolvedRecommendations.isEmpty ? AppColors.mainBlue : AppColors.resultsGreen)
                     .padding(.top, 2)
             }
         }
@@ -416,17 +472,16 @@ struct ResultsView: View {
     private var disclaimerCard: some View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: "exclamationmark.triangle.fill")
-                // System yellow is about 1.5:1 on this white card. This dark amber is about 3.8:1.
-                .foregroundStyle(Color(red: 0.72, green: 0.45, blue: 0.0))
+                // System orange adapts to the card in both themes; yellow was
+                // about 1.5:1 on a light card.
+                .foregroundStyle(.orange)
                 .accessibilityHidden(true)
                 .font(.dyslexic(.headline))
-            Text("Automatic wizard selections are estimates from web lookup signals. Always confirm exact fitment with the official manufacturer/merchant before purchase or installation.")
+            Text("These matches are estimates. Confirm the exact fit with the manufacturer or seller before you buy or install.")
                 .font(.dyslexic(.caption))
-                .foregroundStyle(.black.opacity(0.85))
+                .foregroundStyle(.secondary)
         }
-        .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.white.opacity(0.95))
-        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .ffCard(padding: 12, cornerRadius: 16)
     }
 }

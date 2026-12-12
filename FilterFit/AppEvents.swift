@@ -43,10 +43,10 @@ enum AppEvents {
         Analytics.logEvent("remove_ads_purchased", parameters: nil)
     }
 
-    /// A native ad loaded on a screen. Counts ad impressions per screen, so the
+    /// A banner ad loaded on a screen. Counts ad impressions per screen, so the
     /// placements can be compared. The screen name is the only detail sent.
-    static func nativeAdShown(screen: String) {
-        Analytics.logEvent("native_ad_shown", parameters: [
+    static func bannerAdShown(screen: String) {
+        Analytics.logEvent("banner_ad_shown", parameters: [
             "screen": screen
         ])
     }

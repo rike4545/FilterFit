@@ -5,19 +5,6 @@ import StoreKit
 /// non-consumable product created in App Store Connect.
 enum AdRemoval {
     static let productID = "Me.FilterFit.RemoveAds"
-
-    /// Whether to show the remove-ads prompt. It is offered once, to someone who
-    /// turned off tracking while ads are still running (so the ads they see are
-    /// not personalised), and only when the product can actually be bought.
-    static func shouldOfferPrompt(
-        trackingDenied: Bool,
-        adsAreRunning: Bool,
-        alreadyOffered: Bool,
-        isAdFree: Bool,
-        productAvailable: Bool
-    ) -> Bool {
-        trackingDenied && adsAreRunning && !alreadyOffered && !isAdFree && productAvailable
-    }
 }
 
 /// Holds the remove-ads product and whether this Apple ID already owns it.

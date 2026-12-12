@@ -15,25 +15,15 @@ final class AdsManager {
     static let shared = AdsManager()
 
     enum AdUnit {
-        /// Anchored adaptive banner. Not shown on any screen: a sticky banner stays on
-        /// screen for the whole visit, so it inflates ad exposure time. Kept so a
-        /// future placement can reuse it.
+        /// Anchored adaptive banner, the app's only ad format. Pinned to the
+        /// bottom of Lookup, Garage, Service, Recents, Results and Deals,
+        /// including their first-run empty states.
         static var banner: String {
             #if DEBUG
             // Google's dedicated test unit — never request live ads in development.
             "ca-app-pub-3940256099942544/2435281174"
             #else
             "ca-app-pub-9917450718827221/3190212333"
-            #endif
-        }
-
-        /// Native advanced ("Native123"), rendered inline at the end of a list on
-        /// Recents, Lookup, Deals, Garage, Service and Results.
-        static var native: String {
-            #if DEBUG
-            "ca-app-pub-3940256099942544/3986624511"
-            #else
-            "ca-app-pub-9917450718827221/6577657182"
             #endif
         }
     }
@@ -51,10 +41,9 @@ final class AdsManager {
     /// the EEA and UK. Settings shows its button only then.
     private(set) var privacyOptionsRequired = false
 
-    /// Set when the one-time remove-ads prompt should appear.
-    var shouldOfferRemoval = false
-
-    private static let offeredKey = "adRemovalPromptShown_v1"
+    /// Key used before the 30-day reminder existed; carried over so nobody who
+    /// already saw the decline offer sees it again.
+    private static let legacyOfferedKey = "adRemovalPromptShown_v1"
     private var isConfiguring = false
 
     private init() {}
@@ -67,11 +56,16 @@ final class AdsManager {
         isConfiguring = true
 
         Task {
+            if UserDefaults.standard.bool(forKey: Self.legacyOfferedKey) {
+                UserDefaults.standard.set(true, forKey: "adSupport.declineOfferShown.v1")
+            }
+
             // Someone who bought the ad removal never sees the consent form or
             // the tracking prompt.
             await AdRemovalStore.shared.load()
             guard !AdRemovalStore.shared.isAdFree else {
                 isConfiguring = false
+                AdSupportCenter.shared.consentFlowDidFinish()
                 return
             }
 
@@ -93,7 +87,8 @@ final class AdsManager {
                 consentAllowsAds = true
             }
 
-            offerRemovalIfNeeded()
+            // Consent is settled: the decline offer and 30-day reminder may run.
+            AdSupportCenter.shared.consentFlowDidFinish()
             isConfiguring = false
         }
     }
@@ -107,25 +102,6 @@ final class AdsManager {
             print("Privacy options error: \(error.localizedDescription)")
         }
         privacyOptionsRequired = ConsentInformation.shared.privacyOptionsRequirementStatus == .required
-    }
-
-    /// Offers the one-time remove-ads prompt when tracking was turned off while
-    /// ads are still running, so the ads being shown are not personalised.
-    private func offerRemovalIfNeeded() {
-        let trackingDenied = [ATTrackingManager.AuthorizationStatus.denied, .restricted]
-            .contains(ATTrackingManager.trackingAuthorizationStatus)
-        let shouldOffer = AdRemoval.shouldOfferPrompt(
-            trackingDenied: trackingDenied,
-            adsAreRunning: consentAllowsAds,
-            alreadyOffered: UserDefaults.standard.bool(forKey: Self.offeredKey),
-            isAdFree: AdRemovalStore.shared.isAdFree,
-            productAvailable: AdRemovalStore.shared.product != nil
-        )
-        if shouldOffer {
-            UserDefaults.standard.set(true, forKey: Self.offeredKey)
-            AppEvents.removeAdsPromptShown()
-            shouldOfferRemoval = true
-        }
     }
 
     /// Presents Apple's App Tracking Transparency prompt once. Without it the

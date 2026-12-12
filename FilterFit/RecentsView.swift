@@ -5,10 +5,6 @@ struct RecentsView: View {
 
     @State private var recordToEdit: LookupRecord?
 
-    /// Keep the first few history items uninterrupted; one clearly labeled
-    /// native ad follows them, with any remaining history below it.
-    private static let lookupsBeforeAd = 4
-
     var body: some View {
         NavigationStack {
             List {
@@ -20,32 +16,14 @@ struct RecentsView: View {
                     )
                 } else {
                     Section("Recent Lookups") {
-                        ForEach(Array(model.recentLookups.prefix(Self.lookupsBeforeAd))) { record in
+                        ForEach(model.recentLookups) { record in
                             recentRow(record)
                         }
                         .onDelete { model.removeRecents(at: $0) }
                     }
-
-                    Section {
-                        AdNativeCard(adUnitID: AdsManager.AdUnit.native, screen: "Recents")
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
-                            .listRowSeparator(.hidden)
-                            .listRowBackground(Color.clear)
-                    } // No header: the card has its own "Ad" badge, and a header would show alone whenever no ad has loaded.
-
-                    if model.recentLookups.count > Self.lookupsBeforeAd {
-                        Section("More Recent Lookups") {
-                            ForEach(Array(model.recentLookups.dropFirst(Self.lookupsBeforeAd))) { record in
-                                recentRow(record)
-                            }
-                            .onDelete { offsets in
-                                model.removeRecents(at: IndexSet(offsets.map { $0 + Self.lookupsBeforeAd }))
-                            }
-                        }
-                    }
                 }
             }
+            .pinnedBanner(screen: model.recentLookups.isEmpty ? "Recents (empty)" : "Recents")
             .trackScreen("Recents")
             .navigationTitle("Recents")
             .toolbar {
@@ -72,13 +50,20 @@ struct RecentsView: View {
         NavigationLink {
             ResultsView(vehicle: record.vehicle, category: record.category)
         } label: {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("\(record.vehicle.displayName) • \(record.category.title)")
-                    .font(.dyslexic(.headline))
-                Text(record.vehicle.detailLine)
-                    .font(.dyslexic(.subheadline))
-                    .foregroundStyle(.secondary)
+            HStack(spacing: 14) {
+                IconTile(systemImage: record.category.systemImage, tint: record.category.tint, size: 40)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("\(record.vehicle.displayName) • \(record.category.title)")
+                        .font(.dyslexic(.headline))
+                    Text(record.vehicle.detailLine)
+                        .font(.dyslexic(.subheadline))
+                        .foregroundStyle(.secondary)
+                    Text(record.timestamp, format: .relative(presentation: .named))
+                        .font(.dyslexic(.caption))
+                        .foregroundStyle(.tertiary)
+                }
             }
+            .padding(.vertical, 2)
         }
         .swipeActions(edge: .trailing) {
             Button(role: .destructive) {

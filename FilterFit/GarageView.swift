@@ -10,17 +10,22 @@ struct GarageView: View {
         NavigationStack {
             Group {
                 if model.garage.vehicles.isEmpty {
-                    ContentUnavailableView {
-                        Label("No Saved Vehicles", systemImage: "car")
-                    } description: {
-                        Text("Add a vehicle or save one from Lookup.")
-                    } actions: {
-                        Button {
-                            isAddingVehicle = true
-                        } label: {
-                            Label("Add Vehicle", systemImage: "plus")
+                    // A list scrolls, so Add Vehicle stays reachable above the
+                    // banner at any text size.
+                    List {
+                        ContentUnavailableView {
+                            Label("No Saved Vehicles", systemImage: "car")
+                        } description: {
+                            Text("Add a vehicle or save one from Lookup.")
+                        } actions: {
+                            Button {
+                                isAddingVehicle = true
+                            } label: {
+                                Label("Add Vehicle", systemImage: "plus")
+                            }
+                            .buttonStyle(.glassProminent)
+                            .tint(AppColors.mainBlue)
                         }
-                        .buttonStyle(.borderedProminent)
                     }
                 } else {
                     List {
@@ -29,10 +34,18 @@ struct GarageView: View {
                                 NavigationLink {
                                     CategoryPickerView(vehicle: v)
                                 } label: {
-                                    VStack(alignment: .leading, spacing: 4) {
-                                        Text(v.displayName).font(.dyslexic(.headline))
-                                        Text(v.detailLine).font(.dyslexic(.subheadline)).foregroundStyle(.secondary)
+                                    HStack(spacing: 14) {
+                                        IconTile(
+                                            systemImage: v.type.systemImage,
+                                            tint: model.selectedVehicle?.id == v.id ? AppColors.mainBlue : Color(.systemGray),
+                                            size: 40
+                                        )
+                                        VStack(alignment: .leading, spacing: 3) {
+                                            Text(v.displayName).font(.dyslexic(.headline))
+                                            Text(v.detailLine).font(.dyslexic(.subheadline)).foregroundStyle(.secondary)
+                                        }
                                     }
+                                    .padding(.vertical, 2)
                                 }
                                 .swipeActions(edge: .trailing) {
                                     Button(role: .destructive) {
@@ -68,19 +81,10 @@ struct GarageView: View {
                             }
                             .onDelete { model.removeFromGarage(at: $0) }
                         }
-
-                        // Inline, after the vehicles, never a sticky banner: a banner
-                        // stays on screen for the whole visit and counts as ad exposure.
-                        Section {
-                            AdNativeCard(adUnitID: AdsManager.AdUnit.native, screen: "Garage")
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
-                                .listRowSeparator(.hidden)
-                                .listRowBackground(Color.clear)
-                        }
                     }
                 }
             }
+            .pinnedBanner(screen: model.garage.vehicles.isEmpty ? "Garage (empty)" : "Garage")
             .trackScreen("Garage")
             .navigationTitle("Garage")
             .toolbar {
