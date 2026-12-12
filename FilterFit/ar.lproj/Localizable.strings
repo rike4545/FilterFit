@@ -270,7 +270,6 @@
 "report.reason.missing_filter" = "لا يوجد فلتر مدرج لمركبتي";
 "report.reason.other" = "مشكلة أخرى";
 "Other brands" = "علامات تجارية أخرى";
-"No confirmed number for this vehicle yet — check the brand's official finder." = "لا يوجد رقم مؤكد لهذه المركبة بعد — راجع أداة البحث الرسمية للعلامة التجارية.";
 "results.coverage" = "%1$d من %2$d علامة تجارية لديها رقم قطعة مؤكد.";
 "results.coverage.none" = "لا توجد أرقام قطع مؤكدة لهذه المركبة بعد — استخدم أدوات البحث الرسمية أدناه.";
 "results.engine.needed.title" = "أي محرك؟";

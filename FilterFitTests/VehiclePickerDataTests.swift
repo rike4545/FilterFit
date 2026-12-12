@@ -59,6 +59,19 @@ struct VehiclePickerDataTests {
         #expect(model.engineOptions(year: 2020, make: "Zzyzx Motors", model: "Roadster") == ["Unspecified"])
     }
 
+    @Test func mazdaCX7OffersTheTrimsOfItsModelYear() throws {
+        let model = try makeModel("cx7")
+        #expect(model.trimOptions(year: 2011, make: "Mazda", model: "CX-7") == ["i SV", "i Sport", "i Touring", "s Touring", "s Grand Touring"])
+        #expect(model.trimOptions(year: 2008, make: "Mazda", model: "CX-7") == ["Sport", "Touring", "Grand Touring"])
+    }
+
+    @Test func olderYearsWithoutACuratedLineupGetNoGuessedTrims() throws {
+        let model = try makeModel("older")
+        // The luxury make default is a 2015+ lineup, so a 2011 Z4 gets no trims.
+        #expect(model.trimOptions(year: 2011, make: "BMW", model: "Z4").isEmpty)
+        #expect(model.trimOptions(year: 2024, make: "BMW", model: "Z4") == ["Base", "Premium", "M Sport", "M"])
+    }
+
     @Test func purolatorCardsNeverCarryParenthesisedAlternates() throws {
         let model = try makeModel("purolator")
         let camry = VehicleSpec.make(

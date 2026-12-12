@@ -234,7 +234,15 @@ struct VehicleSpec: Identifiable, Hashable, Codable {
     }
 
     var displayName: String { "\(year) \(make) \(model)" }
-    var detailLine: String { "\(trim) • \(engine)" }
+    /// An unknown trim and engine share one "Unspecified" rather than repeating it.
+    var detailLine: String {
+        let trimText = trim.localizedVehicleValue
+        let engineText = engine.localizedVehicleValue
+        if trim == AppStrings.unspecified && engine == AppStrings.unspecified {
+            return trimText
+        }
+        return "\(trimText) • \(engineText)"
+    }
 }
 
 extension VehicleSpec {

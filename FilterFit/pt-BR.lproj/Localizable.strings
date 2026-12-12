@@ -270,7 +270,6 @@
 "report.reason.missing_filter" = "Nenhum filtro listado para o meu veículo";
 "report.reason.other" = "Outro problema";
 "Other brands" = "Outras marcas";
-"No confirmed number for this vehicle yet — check the brand's official finder." = "Ainda não há número confirmado para este veículo — consulte o localizador oficial da marca.";
 "results.coverage" = "%1$d de %2$d marcas têm número de peça confirmado.";
 "results.coverage.none" = "Ainda não há números de peça confirmados para este veículo — use os localizadores oficiais abaixo.";
 "results.engine.needed.title" = "Qual motor?";

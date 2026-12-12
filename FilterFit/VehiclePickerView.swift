@@ -12,10 +12,6 @@ struct VehiclePickerView: View {
     @State private var isOver75kMiles = false
     @State private var destinationVehicle: VehicleSpec?
 
-    /// Generic trims offered when the catalog has no specific trims for a
-    /// live-sourced vehicle, so the field is always usable.
-    private static let fallbackTrims = ["Base", "Standard", "Sport", "Premium", "Limited"]
-
     var body: some View {
         Form {
             Section("Vehicle Selectors") {
@@ -70,7 +66,7 @@ struct VehiclePickerView: View {
 
                 Picker("Trim", selection: $selectedTrim) {
                     ForEach(trims, id: \.self) { trim in
-                        Text(trim).tag(trim)
+                        Text(trim.localizedVehicleValue).tag(trim)
                     }
                 }
                 .disabled(selectedModel.isEmpty)
@@ -145,7 +141,7 @@ struct VehiclePickerView: View {
     }
 
     private func refreshTrimAndEngine() {
-        selectedTrim = trims.first ?? "Base"
+        selectedTrim = trims.first ?? AppStrings.unspecified
         selectedEngine = engineOptions.first ?? "Unspecified"
     }
 
@@ -187,7 +183,9 @@ struct VehiclePickerView: View {
     private var trims: [String] {
         guard !selectedMake.isEmpty, !effectiveModel.isEmpty else { return [] }
         let curated = model.trimOptions(year: selectedYear, make: selectedMake, model: effectiveModel)
-        return curated.isEmpty ? Self.fallbackTrims : curated
+        // With no curated lineup, offer only "Unspecified", as the engine picker
+        // does, rather than trim names that may not exist on this car.
+        return curated.isEmpty ? [AppStrings.unspecified] : curated
     }
 
     private var engineOptions: [String] {

@@ -270,7 +270,6 @@
 "report.reason.missing_filter" = "मेरे वाहन के लिए कोई फ़िल्टर सूचीबद्ध नहीं";
 "report.reason.other" = "अन्य समस्या";
 "Other brands" = "अन्य ब्रांड";
-"No confirmed number for this vehicle yet — check the brand's official finder." = "इस वाहन के लिए अभी कोई पुष्ट नंबर नहीं है — ब्रांड के आधिकारिक फ़ाइंडर में जाँचें।";
 "results.coverage" = "%1$d में से %2$d ब्रांड के पास पुष्ट पार्ट नंबर है।";
 "results.coverage.none" = "इस वाहन के लिए अभी कोई पुष्ट पार्ट नंबर नहीं है — नीचे दिए आधिकारिक फ़ाइंडर उपयोग करें।";
 "results.engine.needed.title" = "कौन-सा इंजन?";

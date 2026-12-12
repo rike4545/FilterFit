@@ -289,7 +289,12 @@ struct ResultsView: View {
     /// The brand's own lookup page — the only useful thing left to offer when
     /// the catalog has no number for it.
     private func finderOffer(for recommendation: FilterRecommendation) -> MerchantOffer? {
-        recommendation.merchants.first { $0.id.contains("finder") }
+        // OEM's official page is the genuine-parts store. A retailer link is not a
+        // stand-in for it, so OEM gets no link when that store is not known.
+        if recommendation.brand == "OEM" {
+            return recommendation.merchants.first { $0.id == "oem-parts" }
+        }
+        return recommendation.merchants.first { $0.id.contains("finder") }
             ?? recommendation.merchants.first { !$0.isAffiliate }
             ?? recommendation.merchants.first
     }
@@ -303,25 +308,36 @@ struct ResultsView: View {
                 .font(.dyslexic(.headline).bold())
                 .foregroundStyle(.primary)
 
-            Text("No confirmed number for this vehicle yet — check the brand's official finder.")
-                .font(.dyslexic(.caption))
-                .foregroundStyle(.secondary)
-
-            ForEach(unresolvedRecommendations) { recommendation in
-                if let finder = finderOffer(for: recommendation) {
+            ForEach(Array(otherBrandRows.enumerated()), id: \.offset) { _, row in
+                if let finder = row.finder {
                     Button {
                         openURL(finder.url)
                     } label: {
-                        otherBrandRow(brand: recommendation.brand, detail: finder.merchant)
+                        otherBrandRow(brand: row.brands, detail: finder.merchant)
                     }
                     .buttonStyle(.plain)
                 } else {
-                    otherBrandRow(brand: recommendation.brand, detail: nil)
+                    otherBrandRow(brand: row.brands, detail: nil)
                 }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .ffCard()
+    }
+
+    /// The unresolved brands, one row per finder page. Purolator's four tiers all
+    /// open the same Purolator finder, so they share one row rather than repeat it.
+    private var otherBrandRows: [(brands: String, finder: MerchantOffer?)] {
+        var groups: [(brands: [String], finder: MerchantOffer?)] = []
+        for recommendation in unresolvedRecommendations {
+            let finder = finderOffer(for: recommendation)
+            if let finder, let index = groups.firstIndex(where: { $0.finder?.url == finder.url }) {
+                groups[index].brands.append(recommendation.brand)
+            } else {
+                groups.append((brands: [recommendation.brand], finder: finder))
+            }
+        }
+        return groups.map { (brands: $0.brands.joined(separator: " / "), finder: $0.finder) }
     }
 
     private func otherBrandRow(brand: String, detail: String?) -> some View {
