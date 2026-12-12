@@ -49,6 +49,15 @@ struct ResultsView: View {
                                 .background(AppColors.resultsGreen, in: Capsule())
                         }
 
+                        if isOnShelf(recommendation) {
+                            Label("Saved", systemImage: "bookmark.fill")
+                                .font(.dyslexic(.caption).weight(.bold))
+                                .foregroundStyle(AppColors.foreground(on: AppColors.mainBlue))
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 4)
+                                .background(AppColors.mainBlue, in: Capsule())
+                        }
+
                         HStack(alignment: .firstTextBaseline) {
                             VStack(alignment: .leading, spacing: 2) {
                                 if recommendation.isAdvisory {
@@ -71,6 +80,8 @@ struct ResultsView: View {
                                 confidenceBadge(recommendation.confidence)
                             }
                         }
+                        .contentShape(Rectangle())
+                        .onTapGesture(count: 2) { addToShelf(recommendation) }
 
                         if let oem = recommendation.oemReference {
                             Text("OEM ref: \(oem)")
@@ -91,6 +102,9 @@ struct ResultsView: View {
                                     .textSelection(.enabled)
                             }
                             .accessibilityElement(children: .combine)
+                            .contentShape(Rectangle())
+                            .onTapGesture(count: 2) { addToShelf(recommendation) }
+                            .accessibilityAction(named: "Save part") { addToShelf(recommendation) }
                         } else if !recommendation.isAdvisory {
                             Label("Confirm the exact \(partNoun) using a source below.", systemImage: "arrow.down.circle")
                                 .font(.dyslexic(.subheadline).weight(.semibold))
@@ -417,6 +431,17 @@ struct ResultsView: View {
         .buttonStyle(.plain)
         .foregroundStyle(AppColors.mainBlue)
         .padding(.top, 2)
+    }
+
+    /// Double-tapping a resolved result puts it on the Saved Parts Shelf, once.
+    /// Guidance cards and results without a confirmed number cannot be saved.
+    private func addToShelf(_ recommendation: FilterRecommendation) {
+        guard model.saveToShelf(recommendation, category: category, vehicle: vehicle) else { return }
+        AccessibilityNotification.Announcement(String(localized: "Saved")).post()
+    }
+
+    private func isOnShelf(_ recommendation: FilterRecommendation) -> Bool {
+        model.isOnShelf(recommendation, category: category, vehicle: vehicle)
     }
 
     /// The single affiliate offer to surface as the primary buy CTA (Amazon
