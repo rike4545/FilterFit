@@ -91,11 +91,13 @@ struct VehicleProfileView: View {
 
             Section("Preview") {
                 let plan = previewPlan
-                LabeledContent("Next service", value: "\(formattedMileage(plan.nextDueMileage)) mi")
-                LabeledContent("Remaining", value: "\(formattedMileage(plan.milesRemaining)) mi")
-                LabeledContent("Interval", value: "\(formattedMileage(plan.intervalMiles)) mi")
+                LabeledContent("Next service", value: milesText(plan.nextDueMileage))
+                LabeledContent("Remaining", value: milesText(plan.milesRemaining))
+                LabeledContent("Interval", value: milesText(plan.intervalMiles))
                 LabeledContent("Estimated date", value: plan.nextDueDate.formatted(date: .abbreviated, time: .omitted))
-                LabeledContent("Status", value: plan.urgencyLabel)
+                LabeledContent("Status") {
+                    Text(LocalizedStringKey(plan.urgencyLabel))
+                }
             }
 
             Section("Log Service") {
@@ -125,7 +127,7 @@ struct VehicleProfileView: View {
                     LabeledContent("Records logged", value: "\(history.count)")
 
                     if let avgInterval = averageOilInterval {
-                        LabeledContent("Avg oil interval", value: "\(formattedMileage(avgInterval)) mi")
+                        LabeledContent("Avg oil interval", value: milesText(avgInterval))
                     }
 
                     let costs = history.compactMap(\.cost)
@@ -281,6 +283,11 @@ struct VehicleProfileView: View {
 
     private func formattedMileage(_ mileage: Int) -> String {
         mileage.formatted(.number.grouping(.automatic))
+    }
+
+    /// A mileage with its localized unit, such as "12,000 mi".
+    private func milesText(_ mileage: Int) -> String {
+        String(format: String.localized("profile.miles_value", defaultValue: "%@ mi"), formattedMileage(mileage))
     }
 
     private var currencyCode: String {

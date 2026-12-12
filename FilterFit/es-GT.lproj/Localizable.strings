@@ -536,3 +536,11 @@
 "Buy" = "Comprar";
 "Affiliate link" = "Enlace de afiliado";
 "Save part" = "Guardar pieza";
+
+/* Results buy titles, mileage units and oil capacity. */
+"results.buy_model" = "Comprar %@";
+"results.shop_blades_model" = "Comprar escobillas %@";
+"results.shop_wiper_blades" = "Comprar limpiaparabrisas";
+"results.shop_brand" = "Comprar en %@";
+"profile.miles_value" = "%@ mi";
+"oil.capacity_value" = "%@ qt (%@ L) con filtro nuevo";

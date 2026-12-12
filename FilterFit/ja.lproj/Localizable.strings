@@ -536,3 +536,11 @@
 "Buy" = "購入";
 "Affiliate link" = "アフィリエイトリンク";
 "Save part" = "部品を保存";
+
+/* Results buy titles, mileage units and oil capacity. */
+"results.buy_model" = "%@ を購入";
+"results.shop_blades_model" = "%@ のワイパーブレードを購入";
+"results.shop_wiper_blades" = "ワイパーブレードを購入";
+"results.shop_brand" = "%@ で探す";
+"profile.miles_value" = "%@ マイル";
+"oil.capacity_value" = "%@ クォート（%@ L）、新品フィルター使用時";

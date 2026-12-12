@@ -516,3 +516,11 @@
 "Buy" = "Kaufen";
 "Affiliate link" = "Partnerlink";
 "Save part" = "Teil speichern";
+
+/* Results buy titles, mileage units and oil capacity. */
+"results.buy_model" = "%@ kaufen";
+"results.shop_blades_model" = "%@-Wischerblätter kaufen";
+"results.shop_wiper_blades" = "Wischerblätter kaufen";
+"results.shop_brand" = "Bei %@ kaufen";
+"profile.miles_value" = "%@ mi";
+"oil.capacity_value" = "%@ qt (%@ L) mit neuem Filter";

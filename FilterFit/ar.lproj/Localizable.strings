@@ -516,3 +516,11 @@
 "Buy" = "شراء";
 "Affiliate link" = "رابط الشراكة";
 "Save part" = "حفظ القطعة";
+
+/* Results buy titles, mileage units and oil capacity. */
+"results.buy_model" = "شراء %@";
+"results.shop_blades_model" = "تسوق شفرات %@";
+"results.shop_wiper_blades" = "تسوق شفرات المساحات";
+"results.shop_brand" = "تسوق في %@";
+"profile.miles_value" = "%@ mi";
+"oil.capacity_value" = "%@ qt (%@ L) مع فلتر جديد";

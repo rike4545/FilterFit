@@ -307,6 +307,8 @@ struct SettingsView: View {
                     }
                 }
             }
+            // Shown on the Settings root only; the pushed screens inside it stay ad-free.
+            .pinnedBanner(screen: "Settings")
             .trackScreen("Settings")
             .navigationTitle("Settings")
             .sheet(isPresented: $showOwnerMode) {

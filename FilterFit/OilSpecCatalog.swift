@@ -13,7 +13,10 @@ struct OilSpec: Equatable {
     let source: String
 
     var capacityText: String {
-        "\(quarts.formatted()) qt (\(liters.formatted()) L) with a new filter"
+        String(
+            format: String.localized("oil.capacity_value", defaultValue: "%@ qt (%@ L) with a new filter"),
+            quarts.formatted(), liters.formatted()
+        )
     }
 }
 

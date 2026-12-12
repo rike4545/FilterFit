@@ -459,11 +459,19 @@ struct ResultsView: View {
         return recommendation.merchants.filter { $0.id != primary.id }
     }
 
+    /// Built as plain Swift strings, so each one is looked up in the in-app
+    /// language tables by key. Literal `Text` keys would not be translated here.
     private func buyButtonTitle(for recommendation: FilterRecommendation) -> String {
         if let model = recommendation.filterModel {
-            return category == .wiperBlades ? "Shop \(model) blades" : "Buy \(model)"
+            if category == .wiperBlades {
+                return String(format: String.localized("results.shop_blades_model", defaultValue: "Shop %@ blades"), model)
+            }
+            return String(format: String.localized("results.buy_model", defaultValue: "Buy %@"), model)
         }
-        return category == .wiperBlades ? "Shop wiper blades" : "Shop \(recommendation.brand)"
+        if category == .wiperBlades {
+            return String.localized("results.shop_wiper_blades", defaultValue: "Shop wiper blades")
+        }
+        return String(format: String.localized("results.shop_brand", defaultValue: "Shop %@"), recommendation.brand)
     }
 
     private var partLabel: String {

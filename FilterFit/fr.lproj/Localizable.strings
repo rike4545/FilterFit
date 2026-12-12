@@ -516,3 +516,11 @@
 "Buy" = "Acheter";
 "Affiliate link" = "Lien d'affiliation";
 "Save part" = "Enregistrer la pièce";
+
+/* Results buy titles, mileage units and oil capacity. */
+"results.buy_model" = "Acheter %@";
+"results.shop_blades_model" = "Acheter des balais %@";
+"results.shop_wiper_blades" = "Acheter des balais d'essuie-glace";
+"results.shop_brand" = "Acheter chez %@";
+"profile.miles_value" = "%@ mi";
+"oil.capacity_value" = "%@ qt (%@ L) avec un filtre neuf";

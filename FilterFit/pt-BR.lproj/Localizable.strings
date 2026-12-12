@@ -516,3 +516,11 @@
 "Buy" = "Comprar";
 "Affiliate link" = "Link de afiliado";
 "Save part" = "Salvar peça";
+
+/* Results buy titles, mileage units and oil capacity. */
+"results.buy_model" = "Comprar %@";
+"results.shop_blades_model" = "Comprar palhetas %@";
+"results.shop_wiper_blades" = "Comprar palhetas do limpador";
+"results.shop_brand" = "Comprar em %@";
+"profile.miles_value" = "%@ mi";
+"oil.capacity_value" = "%@ qt (%@ L) com filtro novo";

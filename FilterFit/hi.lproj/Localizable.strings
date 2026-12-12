@@ -516,3 +516,11 @@
 "Buy" = "खरीदें";
 "Affiliate link" = "एफिलिएट लिंक";
 "Save part" = "पार्ट सहेजें";
+
+/* Results buy titles, mileage units and oil capacity. */
+"results.buy_model" = "%@ खरीदें";
+"results.shop_blades_model" = "%@ ब्लेड खरीदें";
+"results.shop_wiper_blades" = "वाइपर ब्लेड खरीदें";
+"results.shop_brand" = "%@ पर खरीदें";
+"profile.miles_value" = "%@ मील";
+"oil.capacity_value" = "%@ qt (%@ L), नए फ़िल्टर के साथ";
