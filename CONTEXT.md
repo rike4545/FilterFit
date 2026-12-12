@@ -17,6 +17,8 @@ Keep it under ~40 lines. Update it at the end of every working session. This rep
 - "Other brands" rows link to the brand's own page only, never a retailer. AutoZone was the default before.
 - Wiper cards: a brand with blade numbers on file gets its own card (OEM, ACDelco). Other wiper cards show GM's numbers as the OEM reference.
 - Model Data uses public NHTSA records only. Severity weights (death 5, injury 3, crash or fire 2, other 1; each complaint takes its highest tier) and evidence bands (under 25 limited, 25–99 moderate, 100+ broad) are FilterFit's own and labelled so. No per-vehicle reliability score until production counts are sourced.
+- Part scanner fallback (`PartNumberExtraction`): a catalogued number beats an unknown one. Viscosity grades, dates, lot codes, units and barcodes are never returned.
+- EcoGard's catalogue link is offered only on EcoGard rows, never on another brand's row.
 
 ## Verify (run before calling anything done)
 ```bash
