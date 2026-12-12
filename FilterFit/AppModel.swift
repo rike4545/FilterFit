@@ -1505,19 +1505,10 @@ final class AppModel {
         return ClimateRecommendation(summary: summary, actionItems: actions)
     }
 
+    /// The part number printed on a scanned package. The selection rules live in
+    /// `PartNumberExtraction`, which prefers numbers the catalogue lists.
     func extractPartNumber(from recognizedText: String) -> String? {
-        let upper = recognizedText.uppercased()
-        let pattern = #"\b[A-Z]{1,4}[- ]?[A-Z0-9]{2,8}\b"#
-        guard let regex = try? NSRegularExpression(pattern: pattern) else { return nil }
-        let nsText = upper as NSString
-        let matches = regex.matches(in: upper, range: NSRange(location: 0, length: nsText.length))
-        for match in matches {
-            let token = nsText.substring(with: match.range).replacingOccurrences(of: " ", with: "-")
-            if token.count >= 4 && token.rangeOfCharacter(from: .decimalDigits) != nil {
-                return token
-            }
-        }
-        return nil
+        PartNumberExtraction.bestCandidate(in: recognizedText)
     }
 
     private func recommendedOilInterval(for driving: DrivingPattern, climate: ClimateProfile) -> Int {
