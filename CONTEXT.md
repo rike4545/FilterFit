@@ -5,7 +5,7 @@ Keep it under ~40 lines. Update it at the end of every working session. This rep
 
 ## Current focus
 - Vehicle filter / maintenance-part lookup app; verify part data against official manufacturer finders.
-- Saved Parts Shelf (PR #49), Spark trims (PR #50), and discount copy with Impala trims (PR #51) are merged. Trim increments go in draft PRs; merge only when the owner asks.
+- Merged: Saved Parts Shelf (PR #49), Spark trims (PR #50), Impala trims and discount copy (PR #51), Trax wiper blades (PR #52). Trim increments go in draft PRs; merge only when the owner asks.
 
 ## Decisions locked
 - Banner ads only, fixed 320x50 (PRs #33, #41); no native or app-open ads. Each top-level tab screen shows one, Settings included.
@@ -43,9 +43,9 @@ Expected: `** BUILD SUCCEEDED **` and `** TEST SUCCEEDED **`. UI tests are not p
 - English-only text: "mi remaining" on Lookup, catalog data, String-built explanations.
 - UI tests (`FilterFitUITests`) are not in CI.
 - Retailer preferences in Settings are not saved between launches and do not change the order of offers. Brand favorites have no control that sets them, though Settings says they tune rankings.
-- Trax wipers (2015–2022): GM numbers come from GM bulletin 19-NA-274 and parts listings. ACDelco's own pages refused the automated fetch, so its numbers come from listings. Not covered: 2023 and 2024–2025 (GM numbers seen, positions and sizes unverified). Rear is 9 in on ACDelco listings and 9.6 in on GM sellers.
+- Trax wipers (2015–2022, PR #52): GM numbers come from bulletin 19-NA-274 and parts listings. ACDelco's own pages refused the fetch, so its numbers come from listings. Rear is 9 in on ACDelco listings and 9.6 in on GM sellers. 2023 and 2024–2025 are not covered: GM numbers seen, positions and sizes unverified.
 
 ## Pick up here
-Check CI on the open draft PR (Trax wiper blades), then take the next make from the trim list above (Chevrolet Trailblazer first).
+Take the next make from the trim list above: Chevrolet Trailblazer first.
 
 _Last updated: 2026-12-12_
