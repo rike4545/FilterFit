@@ -50,6 +50,20 @@ enum TrimCatalog {
         return nil
     }
 
+    /// Generic names the old vehicle picker offered for every make and model.
+    private static let genericPlaceholderTrims: Set<String> = ["Base", "Standard", "Sport", "Premium", "Limited"]
+
+    /// The trim a saved vehicle shows and searches with. A generic placeholder that
+    /// the curated lineup for this make, model and year does not list was never a
+    /// trim on that car, so it reads as "Unspecified". Other trims are kept as stored,
+    /// and so is any trim for a model without a curated lineup.
+    static func displayedTrim(_ trim: String, make: String, model: String, year: Int) -> String {
+        guard genericPlaceholderTrims.contains(trim),
+              let lineup = trims(make: make, model: model, year: year),
+              !lineup.contains(trim) else { return trim }
+        return AppStrings.unspecified
+    }
+
     /// Year-scoped trim lineups for high-volume models whose trims changed
     /// noticeably between generations. Checked before the year-agnostic map.
     private static let modelTrimsByYear: [String: [(years: ClosedRange<Int>, trims: [String])]] = [

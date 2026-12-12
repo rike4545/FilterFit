@@ -234,14 +234,29 @@ struct VehicleSpec: Identifiable, Hashable, Codable {
     }
 
     var displayName: String { "\(year) \(make) \(model)" }
-    /// An unknown trim and engine share one "Unspecified" rather than repeating it.
+    /// The trim to show and to search with. A saved generic placeholder that the
+    /// current lineup for this make, model and year does not list reads as Unspecified.
+    var currentTrim: String {
+        TrimCatalog.displayedTrim(trim, make: make, model: model, year: year)
+    }
+
+    /// Trim and engine as the user reads them. An unknown trim and engine share one
+    /// "Unspecified" rather than repeating it.
     var detailLine: String {
-        let trimText = trim.localizedVehicleValue
+        let trimText = currentTrim.localizedVehicleValue
         let engineText = engine.localizedVehicleValue
-        if trim == AppStrings.unspecified && engine == AppStrings.unspecified {
+        if currentTrim == AppStrings.unspecified && engine == AppStrings.unspecified {
             return trimText
         }
         return "\(trimText) • \(engineText)"
+    }
+
+    /// Joins search words, leaving out empty values and the "Base" and "Unspecified"
+    /// placeholders, which no listing uses in a title.
+    static func searchWords(_ parts: [String]) -> String {
+        parts.map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty && $0 != "Base" && $0 != AppStrings.unspecified }
+            .joined(separator: " ")
     }
 }
 
