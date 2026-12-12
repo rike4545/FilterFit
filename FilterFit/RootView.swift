@@ -60,6 +60,7 @@ struct RootView: View {
         .tint(AppColors.mainBlue)
         .preferredColorScheme(displayMode.colorScheme)
         .environment(\.locale, language.locale)
+        .environment(\.layoutDirection, language.layoutDirection)
         .controlSize(largerControls ? .large : .regular)
         .environment(\.legibilityWeight, highContrast ? .bold : nil)
         .font(dyslexiaFriendly ? .custom("OpenDyslexic", size: 17, relativeTo: .body) : nil)

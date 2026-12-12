@@ -14,6 +14,12 @@ enum AppLanguage: String, CaseIterable, Identifiable {
     case japanese
     case simplifiedChinese
     case russian
+    case hindi
+    case arabic
+    case french
+    case portugueseBrazil
+    case german
+    case korean
 
     var id: String { rawValue }
 
@@ -26,6 +32,12 @@ enum AppLanguage: String, CaseIterable, Identifiable {
         case .japanese: return "日本語"
         case .simplifiedChinese: return "简体中文"
         case .russian: return "Русский"
+        case .hindi: return "हिन्दी"
+        case .arabic: return "العربية"
+        case .french: return "Français"
+        case .portugueseBrazil: return "Português (Brasil)"
+        case .german: return "Deutsch"
+        case .korean: return "한국어"
         }
     }
 
@@ -38,6 +50,12 @@ enum AppLanguage: String, CaseIterable, Identifiable {
         case .japanese: return "ja"
         case .simplifiedChinese: return "zh-Hans"
         case .russian: return "ru"
+        case .hindi: return "hi"
+        case .arabic: return "ar"
+        case .french: return "fr"
+        case .portugueseBrazil: return "pt-BR"
+        case .german: return "de"
+        case .korean: return "ko"
         }
     }
 
@@ -47,6 +65,13 @@ enum AppLanguage: String, CaseIterable, Identifiable {
         } else {
             .autoupdatingCurrent
         }
+    }
+
+    /// Arabic lays out right to left. System follows the device's own language direction,
+    /// so the screen mirrors whenever the language does.
+    var layoutDirection: LayoutDirection {
+        let language = localeIdentifier.map { Locale.Language(identifier: $0) } ?? Locale.autoupdatingCurrent.language
+        return language.characterDirection == .rightToLeft ? .rightToLeft : .leftToRight
     }
 
     var bundle: Bundle {

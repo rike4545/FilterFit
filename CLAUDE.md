@@ -12,9 +12,11 @@
 - The app and test folders are Xcode synchronised folders, so a new `.swift` file in them joins the target without editing `project.pbxproj`.
 
 ## Localization
-- Every user-facing string needs an entry in all six `Localizable.strings` files: `en`, `es-GT`, `it`, `ja`, `ru` and `zh-Hans`. SwiftUI looks up literal text by the English text itself, so a missing key shows English in every language.
-- Format keys must match the key SwiftUI generates: `%@` for a String and `%lld` for an Int, in the same order in every language.
-- Permission text lives in `InfoPlist.strings`, in all six languages.
+- Every user-facing string needs an entry in all twelve `Localizable.strings` files: `en`, `es-GT`, `it`, `ja`, `ru`, `zh-Hans`, `hi`, `ar`, `fr`, `pt-BR`, `de` and `ko`. SwiftUI looks up literal text by the English text itself, so a missing key shows English in every language.
+- Format keys must match the key SwiftUI generates: `%@` for a String and `%lld` for an Int, in the same order in every language. Positional keys such as `%1$d` may reorder their arguments.
+- Permission text lives in `InfoPlist.strings`, in all twelve languages.
+- The `hi`, `ar`, `fr`, `pt-BR`, `de` and `ko` tables are machine-drafted. Each needs native-speaker review before release.
+- Arabic (`ar`) is right to left. `RootView` applies `AppLanguage.layoutDirection`, so check Arabic screens on a device. Count strings such as `%d brands` use one form for every count, which Arabic plural rules do not follow. Use a stringsdict table if those reads matter.
 - The tables don't cover plain Swift strings (catalog data, and tire and fitment explanations built as String values) or `LabeledContent` values. Those need code changes before they can be localized.
 
 ## Finding copy
