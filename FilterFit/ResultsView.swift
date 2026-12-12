@@ -319,6 +319,7 @@ struct ResultsView: View {
             ForEach(Array(otherBrandRows.enumerated()), id: \.offset) { _, row in
                 if let finder = row.finder {
                     Button {
+                        AppEvents.offerTapped(source: "results_other_brands", merchant: finder.merchant)
                         openURL(finder.url)
                     } label: {
                         otherBrandRow(brand: row.brands, detail: finder.merchant)

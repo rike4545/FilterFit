@@ -75,6 +75,29 @@ struct FilterFitTests {
         #expect(wix.crossReferences.first == "OEM 90915-YZZF2")
     }
 
+    @Test func mobil1NumbersAgreeBetweenItsCardAndTheCrossReferences() async throws {
+        // A buyer must never see one Mobil 1 number on its own card and another in
+        // the "also fits" list of a different brand's card for the same car.
+        let model = try makeModel("mobilAgreement")
+
+        let v6 = model.filterRecommendations(for: camry(year: 2011, engine: "3.5L V6 (2GR-FE)", trim: "Base"), category: .oilFilter)
+        let mobilV6 = try #require(v6.first { $0.brand == "Mobil 1" })
+        let wixV6 = try #require(v6.first { $0.brand == "WIX" })
+        #expect(mobilV6.filterModel == "M1C-251A")
+        #expect(wixV6.crossReferences.contains("Mobil 1 M1C-251A"))
+
+        let i4 = model.filterRecommendations(for: camry(year: 2017, engine: "2.5L I4 (2AR-FE)"), category: .oilFilter)
+        let mobilI4 = try #require(i4.first { $0.brand == "Mobil 1" })
+        let wixI4 = try #require(i4.first { $0.brand == "WIX" })
+        #expect(mobilI4.filterModel == "M1-103")
+        #expect(wixI4.crossReferences.contains("Mobil 1 M1-103"))
+    }
+
+    @Test func mobil1HasNoMakerCaption() {
+        // Highline Warren supplies Mobil 1 filters; no source on file says it makes them.
+        #expect(FilterBrandInfo.manufacturer(for: "Mobil 1") == nil)
+    }
+
     // MARK: Engine-specific filter families
     //
     // A Camry's four-cylinder takes the 90915-YZZF2 spin-on and its V6 takes the

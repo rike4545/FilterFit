@@ -212,14 +212,18 @@ final class AppModel {
             // For oil filters, WIX, STP and Premium Guard list one card per
             // consumer line (WIX XP, STP Extended Life, Premium Guard Extended
             // and Ultimate Synthetic), each with its own number. Their resolvers
-            // build those cards, so they skip the single-card path below.
+            // build those cards, so they skip the single-card path below. They
+            // take their OEM number from the engine's fitment group
+            // (`oilFitmentOEM`), because the vehicle-level `oemNumber` is nil once an
+            // engine is picked. Using it alone dropped STP's number and WIX's
+            // cross-reference list for a known engine.
             if category == .oilFilter {
                 let brandKey = brand.lowercased()
                 if brandKey == "wix" {
                     results.append(contentsOf: WIXPartResolver.recommendations(
                         for: vehicle,
                         category: category,
-                        oemNumber: oemNumber,
+                        oemNumber: oilFitmentOEM(for: vehicle) ?? oemNumber,
                         knownWIXNumber: resolveModel(
                             for: vehicle, category: category, brand: brand, oemNumber: oemNumber
                         ).model,
@@ -232,7 +236,7 @@ final class AppModel {
                     results.append(contentsOf: STPPartResolver.recommendations(
                         for: vehicle,
                         category: category,
-                        oemNumber: oemNumber,
+                        oemNumber: oilFitmentOEM(for: vehicle) ?? oemNumber,
                         isHighMileage: isHighMileage,
                         drivingPattern: profile.drivingPattern
                     ))
@@ -242,7 +246,7 @@ final class AppModel {
                     results.append(contentsOf: PremiumGuardPartResolver.recommendations(
                         for: vehicle,
                         category: category,
-                        oemNumber: oemNumber,
+                        oemNumber: oilFitmentOEM(for: vehicle) ?? oemNumber,
                         isHighMileage: isHighMileage,
                         drivingPattern: profile.drivingPattern
                     ))
@@ -463,6 +467,17 @@ final class AppModel {
         "Check the placard on the driver's door jamb — it lists the exact size your car left the factory with, and the pressures those sizes are rated at."
     }
 
+    /// The OEM number of this vehicle's engine-matched oil fitment group, or nil
+    /// when no group matches the engine. The brand resolvers read FilterInterchange
+    /// by OEM number, and `knownOEMNumber` is nil for a picked engine, so they
+    /// take this number instead.
+    private func oilFitmentOEM(for vehicle: VehicleSpec) -> String? {
+        guard let group = CrossReferenceCatalog.oilFitment(
+            make: vehicle.make, model: vehicle.model, engine: vehicle.engine, year: vehicle.year
+        ) else { return nil }
+        return CrossReferenceCatalog.part(in: group, brand: "OEM")
+    }
+
     private func knownOEMNumber(for vehicle: VehicleSpec, category: FilterCategory) -> String? {
         if category == .oilFilter,
            let unambiguous = unambiguousOilGroup(for: vehicle),
@@ -598,7 +613,7 @@ final class AppModel {
                               subtitle: "Official — confirm fitment", url: ExternalLinks.framFinder, isAffiliate: false),
                 MerchantOffer(id: "purolator-finder", merchant: "Purolator Part Finder",
                               subtitle: "Official — confirm fitment", url: ExternalLinks.purolatorFinder, isAffiliate: false),
-                MerchantOffer(id: "mobil-finder", merchant: "Mobil 1 Finder",
+                MerchantOffer(id: "mobil-finder", merchant: "Mobil 1 Motor Oil Finder",
                               subtitle: "Official — confirm fitment", url: ExternalLinks.mobilOilFinder, isAffiliate: false)
             ],
             isAdvisory: true
@@ -715,11 +730,13 @@ final class AppModel {
 
     private static let oemCrossReferenceMap: [String: [String: String]] = [
             // Toyota / Honda small spin-on (1.8–2.5L four-cylinder)
+            // Values match the verified interchange groups for each OEM number
+            // (FilterInterchange and CrossReferenceCatalog).
             "90915-YZZF2": [
-                "mobil": "M1-110A",
-                "fram": "PH7317",
-                "wix": "51348",
-                "purolator": "L14459"
+                "mobil": "M1-103",
+                "fram": "PH4967",
+                "wix": "51394",
+                "purolator": "L14476"
             ],
             "15400-PLM-A02": [
                 "mobil": "M1-110A",
@@ -730,7 +747,7 @@ final class AppModel {
             // Ford EcoBoost / 5.0L Coyote (others omitted pending verification)
             "FL-500S": [
                 "mobil": "M1-212A",
-                "wix": "51372"
+                "wix": "57502"
         ]
     ]
 
@@ -915,8 +932,10 @@ final class AppModel {
             )
         }
         if b.contains("mobil") {
+            // Mobil's finder is a motor-oil selector, not a filter catalogue, so the
+            // name and subtitle say that.
             let url = vehicle.flatMap(mobilRecommendationURL(for:)) ?? ExternalLinks.mobilOilFinder
-            return MerchantOffer(id: "mobil-oem-finder", merchant: "Mobil 1 Finder", subtitle: "Official oil filter lookup", url: url, isAffiliate: false)
+            return MerchantOffer(id: "mobil-oem-finder", merchant: "Mobil 1 Motor Oil Finder", subtitle: "Official motor-oil finder", url: url, isAffiliate: false)
         }
         if b.contains("purolator") {
             return MerchantOffer(id: "purolator-finder", merchant: "Purolator Finder", subtitle: "Official part finder", url: ExternalLinks.purolatorFinder, isAffiliate: false)
