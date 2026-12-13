@@ -14,9 +14,15 @@ struct VehicleProfileView: View {
         climate: .temperate
     )
     @State private var hasLoadedProfile = false
-    @State private var oilChangeMileage = 60000
+    @State private var oilChangeReading = 0
     @State private var serviceType: ServiceType = .oilChange
     @State private var serviceCost: String = ""
+    @State private var newReading = ""
+    @State private var newReadingDate = Date()
+    @State private var showingGroupPrompt = false
+    @State private var groupName = ""
+
+    private var unit: DistanceUnit { model.distanceUnit }
 
     var body: some View {
         Form {
@@ -50,16 +56,69 @@ struct VehicleProfileView: View {
             }
 
             Section("Mileage") {
-                TextField("Current mileage", value: $profile.currentMileage, format: .number)
+                TextField(unitTitle("Current mileage"), value: distanceBinding(\.currentKilometres), format: .number)
                     .keyboardType(.numberPad)
 
-                TextField("Last oil change", value: $profile.lastOilChangeMileage, format: .number)
+                TextField(unitTitle("Last oil change"), value: distanceBinding(\.lastOilChangeKilometres), format: .number)
                     .keyboardType(.numberPad)
 
-                TextField("Annual mileage", value: $profile.annualMileage, format: .number)
+                TextField(unitTitle("Annual mileage"), value: distanceBinding(\.annualKilometres), format: .number)
                     .keyboardType(.numberPad)
 
                 DatePicker("Last oil change date", selection: $profile.lastOilChangeDate, displayedComponents: .date)
+            }
+
+            Section {
+                TextField(unitTitle("New reading"), text: $newReading)
+                    .keyboardType(.numberPad)
+
+                DatePicker("Reading date", selection: $newReadingDate, in: ...Date(), displayedComponents: .date)
+
+                if let warning = readingWarning {
+                    Text(warning)
+                        .font(.dyslexic(.caption))
+                        .foregroundStyle(AppColors.warningText)
+                }
+
+                Button("Save Reading") {
+                    addReading()
+                }
+                .disabled(!canSaveReading)
+            } header: {
+                Text("Odometer log")
+            } footer: {
+                Text(averageText ?? String.localized(
+                    "profile.reading_help",
+                    defaultValue: "Log a reading to track your mileage. Two readings at least 14 days apart show your average."
+                ))
+                .font(.dyslexic(.caption))
+            }
+
+            Section {
+                if profile.readings.isEmpty {
+                    Text("No readings yet.")
+                        .foregroundStyle(.secondary)
+                } else {
+                    ForEach(MileageLog.newestFirst(profile.readings)) { reading in
+                        HStack {
+                            Text(unit.label(kilometres: reading.kilometres))
+                                .font(.dyslexic(.subheadline).weight(.semibold))
+                            Spacer()
+                            Text(reading.date.formatted(date: .abbreviated, time: .omitted))
+                                .font(.dyslexic(.caption))
+                                .foregroundStyle(.secondary)
+                        }
+                        .swipeActions {
+                            Button(role: .destructive) {
+                                deleteReading(reading)
+                            } label: {
+                                Label("Delete", systemImage: "trash")
+                            }
+                        }
+                    }
+                }
+            } header: {
+                Text("Reading history")
             }
 
             Section("Usage") {
@@ -75,25 +134,42 @@ struct VehicleProfileView: View {
                     }
                 }
 
+                LabeledContent("Vehicle group") {
+                    VehicleGroupMenu(
+                        current: profile.reminderGroup,
+                        clearTitle: "No Group",
+                        onPick: { setReminderGroup($0) },
+                        onCustom: {
+                            groupName = profile.reminderGroup?.customName ?? ""
+                            showingGroupPrompt = true
+                        }
+                    )
+                }
+
                 Toggle("Maintenance reminders", isOn: $profile.remindersEnabled)
-                    .onChange(of: profile.remindersEnabled) { _, _ in
+                    .onChange(of: profile.remindersEnabled) { _, isOn in
                         model.updateServiceProfile(profile, for: vehicle)
-                        updateReminder()
+                        if isOn { AppEvents.reminderScheduled() }
+                        Task { await model.reminderSettingChanged() }
                     }
 
                 if profile.remindersEnabled {
                     let plan = model.servicePlan(for: vehicle)
-                    Text("We'll remind you around \(plan.nextDueDate.formatted(date: .abbreviated, time: .omitted)) (~\(formattedMileage(plan.nextDueMileage)) mi).")
+                    Text("We'll remind you around \(plan.nextDueDate.formatted(date: .abbreviated, time: .omitted)) (~\(unit.label(miles: plan.nextDueMileage))).")
                         .font(.dyslexic(.caption))
                         .foregroundStyle(.secondary)
                 }
+
+                Text("Reminder times and the lead time are set in Settings.")
+                    .font(.dyslexic(.caption))
+                    .foregroundStyle(.secondary)
             }
 
             Section("Preview") {
                 let plan = previewPlan
-                LabeledContent("Next service", value: milesText(plan.nextDueMileage))
-                LabeledContent("Remaining", value: milesText(plan.milesRemaining))
-                LabeledContent("Interval", value: milesText(plan.intervalMiles))
+                LabeledContent("Next service", value: unit.label(miles: plan.nextDueMileage))
+                LabeledContent("Remaining", value: unit.label(miles: plan.milesRemaining))
+                LabeledContent("Interval", value: unit.label(miles: plan.intervalMiles))
                 LabeledContent("Estimated date", value: plan.nextDueDate.formatted(date: .abbreviated, time: .omitted))
                 LabeledContent("Status") {
                     Text(LocalizedStringKey(plan.urgencyLabel))
@@ -107,7 +183,7 @@ struct VehicleProfileView: View {
                     }
                 }
 
-                TextField("Mileage", value: $oilChangeMileage, format: .number)
+                TextField(unitTitle("Mileage"), value: $oilChangeReading, format: .number)
                     .keyboardType(.numberPad)
 
                 TextField("Cost (optional)", text: $serviceCost)
@@ -118,7 +194,7 @@ struct VehicleProfileView: View {
                 } label: {
                     Label("Log \(serviceType.title)", systemImage: "checkmark.circle.fill")
                 }
-                .disabled(oilChangeMileage <= 0)
+                .disabled(oilChangeReading <= 0)
             }
 
             let history = model.serviceHistory(for: vehicle)
@@ -127,7 +203,7 @@ struct VehicleProfileView: View {
                     LabeledContent("Records logged", value: "\(history.count)")
 
                     if let avgInterval = averageOilInterval {
-                        LabeledContent("Avg oil interval", value: milesText(avgInterval))
+                        LabeledContent("Avg oil interval", value: unit.label(miles: avgInterval))
                     }
 
                     let costs = history.compactMap(\.cost)
@@ -147,7 +223,7 @@ struct VehicleProfileView: View {
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(record.type.title)
                                     .font(.dyslexic(.subheadline).weight(.semibold))
-                                Text("\(formattedMileage(record.mileage)) mi • \(record.timestamp.formatted(date: .abbreviated, time: .omitted))")
+                                Text("\(unit.label(kilometres: record.kilometres)) • \(record.timestamp.formatted(date: .abbreviated, time: .omitted))")
                                     .font(.dyslexic(.caption))
                                     .foregroundStyle(.secondary)
                             }
@@ -178,13 +254,105 @@ struct VehicleProfileView: View {
                 }
             }
         }
+        .vehicleGroupPrompt(isPresented: $showingGroupPrompt, name: $groupName) { group in
+            setReminderGroup(group)
+        }
         .onAppear {
             guard !hasLoadedProfile else { return }
             profile = model.serviceProfile(for: vehicle)
-            oilChangeMileage = profile.currentMileage
+            oilChangeReading = unit.fromKilometres(profile.currentKilometres)
             hasLoadedProfile = true
         }
     }
+
+    // MARK: Odometer log
+
+    private var parsedReading: Int? {
+        guard let value = Int(newReading.trimmingCharacters(in: .whitespaces)), value > 0 else {
+            return nil
+        }
+        return value
+    }
+
+    /// Set when the typed reading is lower than the newest saved one. The odometer does
+    /// not run backwards, so saving is blocked until the number is fixed.
+    private var readingWarning: String? {
+        guard let value = parsedReading,
+              let latest = MileageLog.latest(in: profile.readings),
+              unit.toKilometres(value) < latest.kilometres else {
+            return nil
+        }
+        return String(
+            format: String.localized(
+                "profile.reading_lower_warning",
+                defaultValue: "This is lower than your last reading (%@). Check the number."
+            ),
+            unit.label(kilometres: latest.kilometres)
+        )
+    }
+
+    private var canSaveReading: Bool {
+        parsedReading != nil && readingWarning == nil
+    }
+
+    private var averageText: String? {
+        guard let perMonth = MileageLog.kilometresPerMonth(profile.readings) else { return nil }
+        return String(
+            format: String.localized("profile.average_per_month", defaultValue: "Average %@ per month."),
+            unit.label(kilometres: perMonth)
+        )
+    }
+
+    private func addReading() {
+        guard canSaveReading, let value = parsedReading else { return }
+        var stored = model.serviceProfile(for: vehicle)
+        stored.readings.append(MileageReading(date: newReadingDate, kilometres: unit.toKilometres(value)))
+        stored.readings = MileageLog.newestFirst(stored.readings)
+        if let latest = MileageLog.latest(in: stored.readings) {
+            stored.currentKilometres = latest.kilometres
+        }
+        saveReadings(stored)
+        newReading = ""
+    }
+
+    private func deleteReading(_ reading: MileageReading) {
+        var stored = model.serviceProfile(for: vehicle)
+        stored.readings.removeAll { $0.id == reading.id }
+        if let latest = MileageLog.latest(in: stored.readings) {
+            stored.currentKilometres = latest.kilometres
+        }
+        saveReadings(stored)
+    }
+
+    /// Writes the stored profile, then copies only the reading fields into the open form,
+    /// so edits that are not saved yet stay as they are.
+    private func saveReadings(_ stored: VehicleServiceProfile) {
+        model.updateServiceProfile(stored, for: vehicle)
+        profile.readings = stored.readings
+        profile.currentKilometres = stored.currentKilometres
+        model.refreshReminders()
+    }
+
+    // MARK: Form helpers
+
+    /// A field that shows a kilometre value in the chosen unit and writes it back in kilometres.
+    private func distanceBinding(_ keyPath: WritableKeyPath<VehicleServiceProfile, Int>) -> Binding<Int> {
+        Binding(
+            get: { unit.fromKilometres(profile[keyPath: keyPath]) },
+            set: { profile[keyPath: keyPath] = unit.toKilometres($0) }
+        )
+    }
+
+    /// A field title with the unit added, such as "Current mileage (km)".
+    private func unitTitle(_ title: String) -> String {
+        String(
+            format: String.localized("distance.title_with_unit", defaultValue: "%@ (%@)"),
+            String.localized(title, defaultValue: title),
+            unit.shortName
+        )
+    }
+
+    // MARK: Plan preview
 
     private var previewPlan: ServicePlanSnapshot {
         let intervalMiles = previewIntervalMiles
@@ -234,68 +402,54 @@ struct VehicleProfileView: View {
         return max(3000, base)
     }
 
+    // MARK: Saving and logging
+
+    /// Saves the group at once, like the reminder toggle, and rebuilds the schedule. Only
+    /// the group is written to the stored profile, so unsaved edits in the open form stay.
+    private func setReminderGroup(_ group: VehicleGroup?) {
+        profile.reminderGroup = group
+        var stored = model.serviceProfile(for: vehicle)
+        stored.reminderGroup = group
+        model.updateServiceProfile(stored, for: vehicle)
+        model.refreshReminders()
+    }
+
     private func saveProfile() {
-        profile.currentMileage = max(0, profile.currentMileage)
-        profile.lastOilChangeMileage = max(0, min(profile.lastOilChangeMileage, profile.currentMileage))
-        profile.annualMileage = max(1, profile.annualMileage)
+        profile.currentKilometres = max(0, profile.currentKilometres)
+        profile.lastOilChangeKilometres = max(0, min(profile.lastOilChangeKilometres, profile.currentKilometres))
+        profile.annualKilometres = max(1, profile.annualKilometres)
         profile.lastOilChangeDate = min(profile.lastOilChangeDate, Date())
         model.updateServiceProfile(profile, for: vehicle)
-        updateReminder()
+        model.refreshReminders()
         dismiss()
     }
 
     private func logService() {
         let cost = Double(serviceCost.trimmingCharacters(in: .whitespaces))
-        model.logService(serviceType, for: vehicle, mileage: oilChangeMileage, cost: cost)
+        let kilometres = unit.toKilometres(oilChangeReading)
+        model.logService(serviceType, for: vehicle, kilometres: kilometres, cost: cost)
 
         // Logging an oil change advances the service plan so reminders recalculate.
         if serviceType == .oilChange {
-            profile.lastOilChangeMileage = oilChangeMileage
+            profile.lastOilChangeKilometres = kilometres
             profile.lastOilChangeDate = Date()
-            if oilChangeMileage > profile.currentMileage {
-                profile.currentMileage = oilChangeMileage
+            if kilometres > profile.currentKilometres {
+                profile.currentKilometres = kilometres
             }
             model.updateServiceProfile(profile, for: vehicle)
-            updateReminder()
+            model.refreshReminders()
         }
 
         profile = model.serviceProfile(for: vehicle)
         serviceCost = ""
     }
 
-    private func updateReminder() {
-        guard profile.remindersEnabled else {
-            NotificationManager.cancelReminder(vehicleID: vehicle.id)
-            return
-        }
-        let plan = model.servicePlan(for: vehicle)
-        Task {
-            guard await NotificationManager.requestAuthorization() else { return }
-            AppEvents.reminderScheduled()
-            NotificationManager.scheduleServiceReminder(
-                vehicleID: vehicle.id,
-                title: "Service due soon",
-                body: "\(vehicle.displayName): oil change due around \(formattedMileage(plan.nextDueMileage)) mi.",
-                date: plan.nextDueDate
-            )
-        }
-    }
-
-    private func formattedMileage(_ mileage: Int) -> String {
-        mileage.formatted(.number.grouping(.automatic))
-    }
-
-    /// A mileage with its localized unit, such as "12,000 mi".
-    private func milesText(_ mileage: Int) -> String {
-        String(format: String.localized("profile.miles_value", defaultValue: "%@ mi"), formattedMileage(mileage))
-    }
-
     private var currencyCode: String {
         Locale.current.currency?.identifier ?? "USD"
     }
 
-    /// Average mileage gap between logged oil changes, or nil with fewer than
-    /// two data points.
+    /// Average mileage gap between logged oil changes, or nil with fewer than two data
+    /// points. Computed in miles, the same unit as the service plan.
     private var averageOilInterval: Int? {
         let mileages = model.serviceHistory(for: vehicle)
             .filter { $0.type == .oilChange }

@@ -17,6 +17,8 @@ struct RootView: View {
     @AppStorage(AppColorPreference.dyslexiaFriendlyKey) private var dyslexiaFriendly = false
     @AppStorage("hasCompletedOnboarding_v1") private var hasCompletedOnboarding = false
     @Environment(\.openURL) private var openURL
+    @Environment(AppModel.self) private var model
+    @Environment(\.scenePhase) private var scenePhase
     @SceneStorage("filterfit.selectedTab") private var selectedTabRawValue = RootTab.lookup.rawValue
 
     private var displayMode: AppDisplayMode {
@@ -79,9 +81,15 @@ struct RootView: View {
         .onChange(of: dyslexiaFriendly) {
             DyslexicFontPreference.refresh()
         }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active {
+                model.refreshReminders()
+            }
+        }
         .task(id: hasCompletedOnboarding) {
             if hasCompletedOnboarding {
                 AdsManager.shared.configureIfNeeded()
+                model.refreshReminders()
                 await UpdateChecker.shared.checkIfDue()
             }
         }

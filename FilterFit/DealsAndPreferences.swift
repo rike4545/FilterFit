@@ -173,14 +173,37 @@ enum ServiceType: String, Codable, CaseIterable, Identifiable {
     }
 }
 
-/// A single entry in a vehicle's service log.
+/// A single entry in a vehicle's service log. The odometer reading is stored in kilometres.
 struct ServiceLogRecord: Identifiable, Hashable, Codable {
     let id: UUID
     let type: ServiceType
     let note: String
-    let mileage: Int
+    let kilometres: Int
     let cost: Double?
     let timestamp: Date
+
+    /// The reading in miles, for the mileage-based service maths.
+    var mileage: Int { Distance.miles(fromKilometres: kilometres) }
+
+    private enum CodingKeys: String, CodingKey {
+        case id, type, note, kilometres, cost, timestamp
+    }
+
+    init(
+        id: UUID = UUID(),
+        type: ServiceType = .oilChange,
+        note: String,
+        kilometres: Int,
+        cost: Double? = nil,
+        timestamp: Date = Date()
+    ) {
+        self.id = id
+        self.type = type
+        self.note = note
+        self.kilometres = kilometres
+        self.cost = cost
+        self.timestamp = timestamp
+    }
 
     init(
         id: UUID = UUID(),
@@ -190,12 +213,35 @@ struct ServiceLogRecord: Identifiable, Hashable, Codable {
         cost: Double? = nil,
         timestamp: Date = Date()
     ) {
-        self.id = id
-        self.type = type
-        self.note = note
-        self.mileage = mileage
-        self.cost = cost
-        self.timestamp = timestamp
+        self.init(
+            id: id,
+            type: type,
+            note: note,
+            kilometres: Distance.kilometres(fromMiles: mileage),
+            cost: cost,
+            timestamp: timestamp
+        )
+    }
+}
+
+extension ServiceLogRecord {
+    private enum LegacyKeys: String, CodingKey {
+        case mileage
+    }
+
+    /// Reads `kilometres`, or the miles `mileage` key that earlier builds saved.
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        let legacy = try decoder.container(keyedBy: LegacyKeys.self)
+        let legacyMiles = try legacy.decodeIfPresent(Int.self, forKey: .mileage) ?? 0
+
+        id = try container.decode(UUID.self, forKey: .id)
+        type = try container.decode(ServiceType.self, forKey: .type)
+        note = try container.decode(String.self, forKey: .note)
+        kilometres = try container.decodeIfPresent(Int.self, forKey: .kilometres)
+            ?? Distance.kilometres(fromMiles: legacyMiles)
+        cost = try container.decodeIfPresent(Double.self, forKey: .cost)
+        timestamp = try container.decode(Date.self, forKey: .timestamp)
     }
 }
 
@@ -395,36 +441,37 @@ extension AppModel {
     // MARK: Service log
 
     func markOilChanged(for vehicle: VehicleSpec, mileage: Int) {
-        logService(.oilChange, for: vehicle, mileage: mileage)
+        logService(.oilChange, for: vehicle, kilometres: Distance.kilometres(fromMiles: mileage))
     }
 
-    /// One-tap oil change: records it in history at the vehicle's current
-    /// mileage AND resets the service interval (last-change mileage and date) so
-    /// the maintenance plan immediately reflects the work. Returns the mileage
-    /// used so callers can surface a confirmation.
+    /// One-tap oil change: records it in history at the vehicle's current odometer
+    /// AND resets the service interval (last-change reading and date) so the
+    /// maintenance plan immediately reflects the work. Returns the reading in
+    /// kilometres so callers can surface a confirmation.
     @discardableResult
     func logOilChangeNow(for vehicle: VehicleSpec) -> Int {
         var profile = serviceProfile(for: vehicle)
-        let mileage = profile.currentMileage
-        profile.lastOilChangeMileage = mileage
+        let kilometres = profile.currentKilometres
+        profile.lastOilChangeKilometres = kilometres
         profile.lastOilChangeDate = Date()
         updateServiceProfile(profile, for: vehicle)
-        logService(.oilChange, for: vehicle, mileage: mileage)
-        return mileage
+        logService(.oilChange, for: vehicle, kilometres: kilometres)
+        refreshReminders()
+        return kilometres
     }
 
-    /// Records a maintenance entry and persists the log.
+    /// Records a maintenance entry at an odometer reading in kilometres and persists the log.
     func logService(
         _ type: ServiceType,
         for vehicle: VehicleSpec,
-        mileage: Int,
+        kilometres: Int,
         cost: Double? = nil,
         note: String? = nil
     ) {
         let record = ServiceLogRecord(
             type: type,
             note: (note?.isEmpty == false ? note! : type.title),
-            mileage: mileage,
+            kilometres: kilometres,
             cost: cost
         )
         serviceLog[vehicle.id, default: []].insert(record, at: 0)

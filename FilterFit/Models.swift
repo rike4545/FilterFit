@@ -448,14 +448,107 @@ enum ClimateProfile: String, CaseIterable, Codable, Identifiable {
     }
 }
 
+/// A vehicle's service inputs. Odometer figures are stored in kilometres. The
+/// `...Mileage` properties are miles views of them, for the interval maths.
 struct VehicleServiceProfile: Hashable, Codable {
-    var currentMileage: Int
-    var lastOilChangeMileage: Int
-    var annualMileage: Int
+    var currentKilometres: Int
+    var lastOilChangeKilometres: Int
+    var annualKilometres: Int
     var drivingPattern: DrivingPattern
     var climate: ClimateProfile
     var lastOilChangeDate: Date = Date()
     var remindersEnabled: Bool = false
+    /// Odometer readings, in the order they were saved. See `MileageLog`.
+    var readings: [MileageReading] = []
+    /// The group whose reminders this vehicle gets. Nil means no group.
+    var reminderGroup: VehicleGroup? = nil
+
+    private enum CodingKeys: String, CodingKey {
+        case currentKilometres, lastOilChangeKilometres, annualKilometres
+        case drivingPattern, climate, lastOilChangeDate, remindersEnabled, readings, reminderGroup
+    }
+
+    init(
+        currentKilometres: Int,
+        lastOilChangeKilometres: Int,
+        annualKilometres: Int,
+        drivingPattern: DrivingPattern,
+        climate: ClimateProfile,
+        lastOilChangeDate: Date = Date(),
+        remindersEnabled: Bool = false,
+        readings: [MileageReading] = []
+    ) {
+        self.currentKilometres = currentKilometres
+        self.lastOilChangeKilometres = lastOilChangeKilometres
+        self.annualKilometres = annualKilometres
+        self.drivingPattern = drivingPattern
+        self.climate = climate
+        self.lastOilChangeDate = lastOilChangeDate
+        self.remindersEnabled = remindersEnabled
+        self.readings = readings
+    }
+
+    /// Miles-based initialiser, used by the seeded defaults and existing callers.
+    init(
+        currentMileage: Int,
+        lastOilChangeMileage: Int,
+        annualMileage: Int,
+        drivingPattern: DrivingPattern,
+        climate: ClimateProfile
+    ) {
+        self.init(
+            currentKilometres: Distance.kilometres(fromMiles: currentMileage),
+            lastOilChangeKilometres: Distance.kilometres(fromMiles: lastOilChangeMileage),
+            annualKilometres: Distance.kilometres(fromMiles: annualMileage),
+            drivingPattern: drivingPattern,
+            climate: climate
+        )
+    }
+
+    var currentMileage: Int {
+        get { Distance.miles(fromKilometres: currentKilometres) }
+        set { currentKilometres = Distance.kilometres(fromMiles: newValue) }
+    }
+
+    var lastOilChangeMileage: Int {
+        get { Distance.miles(fromKilometres: lastOilChangeKilometres) }
+        set { lastOilChangeKilometres = Distance.kilometres(fromMiles: newValue) }
+    }
+
+    var annualMileage: Int {
+        get { Distance.miles(fromKilometres: annualKilometres) }
+        set { annualKilometres = Distance.kilometres(fromMiles: newValue) }
+    }
+}
+
+extension VehicleServiceProfile {
+    private enum LegacyKeys: String, CodingKey {
+        case currentMileage, lastOilChangeMileage, annualMileage
+    }
+
+    /// Reads the kilometre keys, or the miles keys that earlier builds saved, so a
+    /// saved garage is never wiped by a decode failure.
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        let legacy = try decoder.container(keyedBy: LegacyKeys.self)
+
+        let legacyCurrent = try legacy.decodeIfPresent(Int.self, forKey: .currentMileage) ?? 60_000
+        let legacyLastOil = try legacy.decodeIfPresent(Int.self, forKey: .lastOilChangeMileage) ?? 55_000
+        let legacyAnnual = try legacy.decodeIfPresent(Int.self, forKey: .annualMileage) ?? 12_000
+
+        currentKilometres = try container.decodeIfPresent(Int.self, forKey: .currentKilometres)
+            ?? Distance.kilometres(fromMiles: legacyCurrent)
+        lastOilChangeKilometres = try container.decodeIfPresent(Int.self, forKey: .lastOilChangeKilometres)
+            ?? Distance.kilometres(fromMiles: legacyLastOil)
+        annualKilometres = try container.decodeIfPresent(Int.self, forKey: .annualKilometres)
+            ?? Distance.kilometres(fromMiles: legacyAnnual)
+        drivingPattern = try container.decode(DrivingPattern.self, forKey: .drivingPattern)
+        climate = try container.decode(ClimateProfile.self, forKey: .climate)
+        lastOilChangeDate = try container.decodeIfPresent(Date.self, forKey: .lastOilChangeDate) ?? Date()
+        remindersEnabled = try container.decodeIfPresent(Bool.self, forKey: .remindersEnabled) ?? false
+        readings = try container.decodeIfPresent([MileageReading].self, forKey: .readings) ?? []
+        reminderGroup = try container.decodeIfPresent(VehicleGroup.self, forKey: .reminderGroup)
+    }
 }
 
 struct ServicePlanSnapshot: Hashable {
