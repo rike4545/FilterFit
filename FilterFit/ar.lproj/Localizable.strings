@@ -542,6 +542,11 @@
 "3 days before" = "قبل 3 أيام";
 "1 week before" = "قبل أسبوع";
 "Reminder time" = "وقت التذكير";
+"Vehicle group" = "مجموعة المركبة";
+"No Group" = "بدون مجموعة";
+"All vehicles" = "جميع المركبات";
+"Remind for" = "تذكير لـ";
+"Only vehicles in this group get reminders. Set a vehicle's group in its profile." = "لا تصل التذكيرات إلا إلى المركبات في هذه المجموعة. اضبط مجموعة كل مركبة في ملفها.";
 "Notifications are off for FilterFit. Turn them on in the iOS Settings app to get reminders." = "الإشعارات متوقفة لتطبيق FilterFit. فعّلها من تطبيق الإعدادات في iOS لتلقي التذكيرات.";
 "Open Settings" = "فتح الإعدادات";
 "Service reminders are turned on for each vehicle in its profile. Reminders are scheduled on this device." = "تُفعَّل تذكيرات الصيانة لكل مركبة من ملفها. تُجدوَل التذكيرات على هذا الجهاز.";

@@ -6,7 +6,7 @@ Keep it under ~40 lines. Update it at the end of every working session. This rep
 ## Current focus
 - Vehicle filter / maintenance-part lookup app; verify part data against official manufacturer finders.
 - Merged: Saved Parts Shelf (PR #49), Spark trims (PR #50), Impala trims and discount copy (PR #51), Trax wiper blades (PR #52). Trim increments go in draft PRs; merge only when the owner asks.
-- Mileage log, km/miles setting and maintenance reminders are in a draft PR from `claude/mileage-reminders-1797116030`. It was written without a compiler, so CI is the first build.
+- Mileage log, km/miles setting and maintenance reminders merged (PR #57). Reminder groups (Work, Personal, custom) are in a draft PR from `claude/vehicle-groups-1797118989`. It was written without a compiler, so CI is the first build.
 
 ## Decisions locked
 - Banner ads only, fixed 320x50 (PRs #33, #41); no native or app-open ads. Each top-level tab screen shows one, Settings included.
@@ -20,6 +20,7 @@ Keep it under ~40 lines. Update it at the end of every working session. This rep
 - EcoGard's catalogue link is offered only on EcoGard rows, never on another brand's row.
 - Odometer values are stored in kilometres. `Distance` and `DistanceUnit` convert to and from miles; the service plan still works in miles. The unit defaults to the device's measurement system.
 - Reminders are rebuilt by `AppModel.refreshReminders()` under `reminder.` identifiers. Notification permission is asked only when a reminder is first turned on.
+- Settings > Notifications ("Remind for") sends reminders only to one vehicle group: all vehicles by default, or Work, Personal, or a custom label. Each vehicle's group is set in its profile.
 
 ## Verify (run before calling anything done)
 ```bash
@@ -51,6 +52,6 @@ Expected: `** BUILD SUCCEEDED **` and `** TEST SUCCEEDED **`. UI tests are not p
 - Trax wipers (2015–2022, PR #52): GM numbers come from bulletin 19-NA-274 and parts listings. ACDelco's own pages refused the fetch, so its numbers come from listings. Rear is 9 in on ACDelco listings and 9.6 in on GM sellers. 2023 and 2024–2025 are not covered: GM numbers seen, positions and sizes unverified.
 
 ## Pick up here
-Check CI on the mileage and reminders draft PR and fix any compile errors. Then take the next make from the trim list above: Chevrolet Trailblazer first.
+Check CI on the vehicle groups draft PR and fix any compile errors. Then take the next make from the trim list above: Chevrolet Trailblazer first.
 
 _Last updated: 2026-12-12_

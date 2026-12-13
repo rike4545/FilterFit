@@ -17,6 +17,9 @@ struct SettingsView: View {
     @AppStorage(ReminderSettings.leadDaysKey) private var serviceLeadDays = ReminderSettings.defaultLeadDays
     @AppStorage(ReminderSettings.minuteOfDayKey) private var reminderMinute = ReminderSettings.defaultMinuteOfDay
     @State private var notificationsDenied = false
+    @AppStorage(ReminderSettings.vehicleGroupKey) private var reminderGroupRaw = ""
+    @State private var showingReminderGroupPrompt = false
+    @State private var reminderGroupName = ""
 
     var body: some View {
         NavigationStack {
@@ -125,6 +128,22 @@ struct SettingsView: View {
                 }
 
                 Section {
+                    LabeledContent("Remind for") {
+                        VehicleGroupMenu(
+                            current: reminderGroup,
+                            clearTitle: "All vehicles",
+                            onPick: { setReminderGroup($0) },
+                            onCustom: {
+                                reminderGroupName = reminderGroup?.customName ?? ""
+                                showingReminderGroupPrompt = true
+                            }
+                        )
+                    }
+
+                    Text("Only vehicles in this group get reminders. Set a vehicle's group in its profile.")
+                        .font(.dyslexic(.caption))
+                        .foregroundStyle(.secondary)
+
                     Picker("Mileage check-in", selection: $mileageCheckInDays) {
                         Text("Off").tag(0)
                         Text("Every 2 weeks").tag(14)
@@ -372,6 +391,9 @@ struct SettingsView: View {
             .sheet(isPresented: $showOwnerMode) {
                 RightToRepairEasterEggView()
             }
+            .vehicleGroupPrompt(isPresented: $showingReminderGroupPrompt, name: $reminderGroupName) { group in
+                setReminderGroup(group)
+            }
             .confirmationDialog(
                 "Clear saved data?",
                 isPresented: $confirmingDataClear,
@@ -394,6 +416,10 @@ struct SettingsView: View {
         )
     }
 
+    private var reminderGroup: VehicleGroup? {
+        VehicleGroup(storageValue: reminderGroupRaw)
+    }
+
     private var reminderTimeBinding: Binding<Date> {
         Binding(
             get: {
@@ -410,6 +436,12 @@ struct SettingsView: View {
                 reminderMinute = (parts.hour ?? 9) * 60 + (parts.minute ?? 0)
             }
         )
+    }
+
+    /// Saves the chosen group, then rebuilds the schedule like any other reminder change.
+    private func setReminderGroup(_ group: VehicleGroup?) {
+        reminderGroupRaw = group?.storageValue ?? ""
+        reminderSettingsChanged()
     }
 
     /// Any reminder change asks for permission while the answer is still open, then rebuilds the schedule.

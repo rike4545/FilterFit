@@ -542,6 +542,11 @@
 "3 days before" = "3일 전";
 "1 week before" = "1주 전";
 "Reminder time" = "알림 시간";
+"Vehicle group" = "차량 그룹";
+"No Group" = "그룹 없음";
+"All vehicles" = "모든 차량";
+"Remind for" = "알림 대상";
+"Only vehicles in this group get reminders. Set a vehicle's group in its profile." = "이 그룹의 차량에만 알림이 옵니다. 차량 그룹은 차량 프로필에서 설정하세요.";
 "Notifications are off for FilterFit. Turn them on in the iOS Settings app to get reminders." = "FilterFit 알림이 꺼져 있습니다. 알림을 받으려면 iOS 설정 앱에서 켜 주세요.";
 "Open Settings" = "설정 열기";
 "Service reminders are turned on for each vehicle in its profile. Reminders are scheduled on this device." = "정비 알림은 차량 프로필에서 차량마다 켭니다. 알림은 이 기기에 예약됩니다.";

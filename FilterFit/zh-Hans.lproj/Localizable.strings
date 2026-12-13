@@ -562,6 +562,11 @@
 "3 days before" = "提前 3 天";
 "1 week before" = "提前 1 周";
 "Reminder time" = "提醒时间";
+"Vehicle group" = "车辆分组";
+"No Group" = "无分组";
+"All vehicles" = "所有车辆";
+"Remind for" = "提醒范围";
+"Only vehicles in this group get reminders. Set a vehicle's group in its profile." = "只有此分组中的车辆会收到提醒。请在车辆资料中设置每辆车的分组。";
 "Notifications are off for FilterFit. Turn them on in the iOS Settings app to get reminders." = "FilterFit 的通知已关闭。请在 iOS 的“设置”App 中开启，以接收提醒。";
 "Open Settings" = "打开设置";
 "Service reminders are turned on for each vehicle in its profile. Reminders are scheduled on this device." = "保养提醒需在每辆车的资料中单独开启。提醒在本设备上设置。";

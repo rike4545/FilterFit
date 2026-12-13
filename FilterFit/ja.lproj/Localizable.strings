@@ -562,6 +562,11 @@
 "3 days before" = "3日前";
 "1 week before" = "1週間前";
 "Reminder time" = "通知の時刻";
+"Vehicle group" = "車両グループ";
+"No Group" = "グループなし";
+"All vehicles" = "すべての車両";
+"Remind for" = "リマインダーの対象";
+"Only vehicles in this group get reminders. Set a vehicle's group in its profile." = "このグループの車両にだけリマインダーが届きます。車両のグループは車両プロフィールで設定します。";
 "Notifications are off for FilterFit. Turn them on in the iOS Settings app to get reminders." = "FilterFitの通知はオフです。リマインダーを受け取るには、iOSの設定アプリでオンにしてください。";
 "Open Settings" = "設定を開く";
 "Service reminders are turned on for each vehicle in its profile. Reminders are scheduled on this device." = "整備リマインダーは車両ごとのプロフィールでオンにします。リマインダーはこの端末でスケジュールされます。";

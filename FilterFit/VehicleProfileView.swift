@@ -19,6 +19,8 @@ struct VehicleProfileView: View {
     @State private var serviceCost: String = ""
     @State private var newReading = ""
     @State private var newReadingDate = Date()
+    @State private var showingGroupPrompt = false
+    @State private var groupName = ""
 
     private var unit: DistanceUnit { model.distanceUnit }
 
@@ -132,6 +134,18 @@ struct VehicleProfileView: View {
                     }
                 }
 
+                LabeledContent("Vehicle group") {
+                    VehicleGroupMenu(
+                        current: profile.reminderGroup,
+                        clearTitle: "No Group",
+                        onPick: { setReminderGroup($0) },
+                        onCustom: {
+                            groupName = profile.reminderGroup?.customName ?? ""
+                            showingGroupPrompt = true
+                        }
+                    )
+                }
+
                 Toggle("Maintenance reminders", isOn: $profile.remindersEnabled)
                     .onChange(of: profile.remindersEnabled) { _, isOn in
                         model.updateServiceProfile(profile, for: vehicle)
@@ -239,6 +253,9 @@ struct VehicleProfileView: View {
                     saveProfile()
                 }
             }
+        }
+        .vehicleGroupPrompt(isPresented: $showingGroupPrompt, name: $groupName) { group in
+            setReminderGroup(group)
         }
         .onAppear {
             guard !hasLoadedProfile else { return }
@@ -386,6 +403,16 @@ struct VehicleProfileView: View {
     }
 
     // MARK: Saving and logging
+
+    /// Saves the group at once, like the reminder toggle, and rebuilds the schedule. Only
+    /// the group is written to the stored profile, so unsaved edits in the open form stay.
+    private func setReminderGroup(_ group: VehicleGroup?) {
+        profile.reminderGroup = group
+        var stored = model.serviceProfile(for: vehicle)
+        stored.reminderGroup = group
+        model.updateServiceProfile(stored, for: vehicle)
+        model.refreshReminders()
+    }
 
     private func saveProfile() {
         profile.currentKilometres = max(0, profile.currentKilometres)

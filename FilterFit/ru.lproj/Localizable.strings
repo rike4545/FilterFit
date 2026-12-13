@@ -562,6 +562,11 @@
 "3 days before" = "За 3 дня";
 "1 week before" = "За неделю";
 "Reminder time" = "Время напоминания";
+"Vehicle group" = "Группа автомобиля";
+"No Group" = "Без группы";
+"All vehicles" = "Все автомобили";
+"Remind for" = "Напоминать для";
+"Only vehicles in this group get reminders. Set a vehicle's group in its profile." = "Напоминания получают только автомобили из этой группы. Группу каждого автомобиля задайте в его профиле.";
 "Notifications are off for FilterFit. Turn them on in the iOS Settings app to get reminders." = "Уведомления для FilterFit выключены. Включите их в приложении «Настройки» iOS, чтобы получать напоминания.";
 "Open Settings" = "Открыть настройки";
 "Service reminders are turned on for each vehicle in its profile. Reminders are scheduled on this device." = "Напоминания об обслуживании включаются для каждого автомобиля в его профиле. Напоминания планируются на этом устройстве.";

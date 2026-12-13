@@ -562,6 +562,11 @@
 "3 days before" = "3 días antes";
 "1 week before" = "1 semana antes";
 "Reminder time" = "Hora del recordatorio";
+"Vehicle group" = "Grupo del vehículo";
+"No Group" = "Sin grupo";
+"All vehicles" = "Todos los vehículos";
+"Remind for" = "Recordar para";
+"Only vehicles in this group get reminders. Set a vehicle's group in its profile." = "Solo los vehículos de este grupo reciben recordatorios. Asigna el grupo de cada vehículo en su perfil.";
 "Notifications are off for FilterFit. Turn them on in the iOS Settings app to get reminders." = "Las notificaciones están desactivadas para FilterFit. Actívelas en la app Ajustes de iOS para recibir recordatorios.";
 "Open Settings" = "Abrir Ajustes";
 "Service reminders are turned on for each vehicle in its profile. Reminders are scheduled on this device." = "Los recordatorios de servicio se activan para cada vehículo en su perfil. Los recordatorios se programan en este dispositivo.";
