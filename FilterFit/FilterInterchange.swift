@@ -128,6 +128,7 @@ enum FilterInterchange {
         case "bosch":         return "Bosch"
         case "k&n":           return "K&N"
         case "purolator":     return "Purolator"
+        case "acdelco":       return "ACDelco"
         default:              return key.capitalized
         }
     }
@@ -165,7 +166,7 @@ enum FilterInterchange {
                 "premium guard": "PG5608",
                 "k&n": "HP-7020",
                 "napa": "7047",
-                "ac delco": "PF2259",
+                "acdelco": "PF2259",
                 "denso": "150-3020"
             ]
         ),
@@ -183,7 +184,7 @@ enum FilterInterchange {
                 "premium guard": "PG4610",
                 "k&n": "HP-1010",
                 "napa": "1356",
-                "ac delco": "PF2057",
+                "acdelco": "PF2057",
                 "denso": "150-2003",
                 "super tech": "ST7317"
             ]

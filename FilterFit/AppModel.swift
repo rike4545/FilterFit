@@ -204,7 +204,10 @@ final class AppModel {
                 results.append(contentsOf: PurolatorPartResolver.recommendations(
                     for: vehicle,
                     category: category,
-                    oemNumber: oemNumber,
+                    // An engine picked for an oil filter clears the vehicle-level number,
+                    // so the engine's fitment group supplies it, as it does for WIX, STP
+                    // and Premium Guard.
+                    oemNumber: category == .oilFilter ? (oilFitmentOEM(for: vehicle) ?? oemNumber) : oemNumber,
                     isHighMileage: isHighMileage,
                     drivingPattern: profile.drivingPattern
                 ))
@@ -435,12 +438,27 @@ final class AppModel {
         }
 
         // 4. Cross-reference from a known OEM number (high-likelihood, not guaranteed).
-        if let oemNumber, let cross = oemCrossReferenceModel(forBrand: brand, oemModel: oemNumber) {
+        //    An engine picked for an oil filter clears the vehicle-level number, so
+        //    the engine's fitment group supplies it.
+        let fitmentOEM = oemNumber ?? (category == .oilFilter ? oilFitmentOEM(for: vehicle) : nil)
+        if let fitmentOEM, let cross = oemCrossReferenceModel(forBrand: brand, oemModel: fitmentOEM) {
             return ResolvedModel(
                 model: cross,
-                oemReference: oemNumber,
+                oemReference: fitmentOEM,
                 confidence: .likely,
-                note: "Cross-referenced from OEM \(oemNumber). Verify on the \(brand) finder below."
+                note: "Cross-referenced from OEM \(fitmentOEM). Verify on the \(brand) finder below."
+            )
+        }
+
+        // 4b. The verified interchange for that OEM number: the curated groups first,
+        //     then the ACC table for oil filters. STP, WIX, Premium Guard and Purolator
+        //     have their own resolvers and never reach this step.
+        if let fitmentOEM, let verified = FilterInterchange.partNumber(brand: brand, oem: fitmentOEM, category: category) {
+            return ResolvedModel(
+                model: verified,
+                oemReference: fitmentOEM,
+                confidence: .likely,
+                note: "Cross-referenced from OEM \(fitmentOEM). Verify on the \(brand) finder below."
             )
         }
 
