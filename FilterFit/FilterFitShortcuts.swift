@@ -95,22 +95,25 @@ struct LogOilChangeIntent: AppIntent {
     var mileage: Int
 
     static var parameterSummary: some ParameterSummary {
-        Summary("Log an oil change for \(\.$vehicle) at \(\.$mileage) miles")
+        Summary("Log an oil change for \(\.$vehicle) at \(\.$mileage)")
     }
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let model = AppModel()
+        let unit = model.distanceUnit
+        let kilometres = unit.toKilometres(mileage)
         var profile = model.serviceProfile(for: vehicle.spec)
-        profile.currentMileage = max(mileage, profile.currentMileage)
-        profile.lastOilChangeMileage = mileage
+        profile.currentKilometres = max(kilometres, profile.currentKilometres)
+        profile.lastOilChangeKilometres = kilometres
         profile.lastOilChangeDate = Date()
         model.updateServiceProfile(profile, for: vehicle.spec)
+        model.refreshReminders()
 
         let plan = model.servicePlan(for: vehicle.spec)
         return .result(
             dialog: IntentDialog(
-                "Logged at \(mileage) miles. Next change due around \(plan.nextDueMileage) miles."
+                "Logged at \(unit.label(kilometres: kilometres)). Next change due around \(unit.label(miles: plan.nextDueMileage))."
             )
         )
     }
@@ -136,10 +139,11 @@ struct ServiceDueIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        let plan = AppModel().servicePlan(for: vehicle.spec)
+        let model = AppModel()
+        let plan = model.servicePlan(for: vehicle.spec)
         let phrase = plan.milesRemaining == 0
             ? "is due now"
-            : "has about \(plan.milesRemaining) miles left"
+            : "has about \(model.distanceUnit.label(miles: plan.milesRemaining)) left"
         return .result(
             dialog: IntentDialog("\(vehicle.year) \(vehicle.make) \(vehicle.model) \(phrase) — \(plan.urgencyLabel).")
         )

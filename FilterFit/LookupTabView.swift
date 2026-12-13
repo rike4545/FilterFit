@@ -334,11 +334,11 @@ struct LookupTabView: View {
 
                     Text(plan.milesRemaining == 0
                          ? "Due now"
-                         : "\(plan.milesRemaining.formatted(.number.grouping(.automatic))) mi remaining")
+                         : String(format: String.localized("service.remaining_value", defaultValue: "%@ remaining"), model.distanceUnit.label(miles: plan.milesRemaining)))
                         .font(.dyslexic(.title3).weight(.bold))
                         .foregroundStyle(.primary)
 
-                    Text("Around \(plan.nextDueDate.formatted(date: .abbreviated, time: .omitted)) • \(plan.nextDueMileage.formatted(.number.grouping(.automatic))) mi")
+                    Text("Around \(plan.nextDueDate.formatted(date: .abbreviated, time: .omitted)) • \(model.distanceUnit.label(miles: plan.nextDueMileage))")
                         .font(.dyslexic(.caption))
                         .foregroundStyle(.secondary)
                 }
@@ -352,7 +352,7 @@ struct LookupTabView: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Next oil change, \(plan.urgencyLabel), \(plan.milesRemaining) miles remaining")
+        .accessibilityLabel("Next oil change, \(plan.urgencyLabel), \(model.distanceUnit.label(miles: plan.milesRemaining)) remaining")
         .accessibilityHint("Opens vehicle maintenance profile")
     }
 }

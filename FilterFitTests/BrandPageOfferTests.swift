@@ -65,6 +65,43 @@ struct BrandPageOfferTests {
         #expect(BrandPageOffer.pick(from: merchants, brand: "EcoGard")?.id == "ecogard")
     }
 
+    @Test func anEcoGardCatalogueIsNeverOfferedToAnotherBrand() {
+        // A cabin card carries EcoGard's catalogue in its list, so a Bosch or FRAM
+        // row must not open EcoGard's site.
+        let merchants = [
+            offer("amazon-affiliate", "Amazon", affiliate: true),
+            offer("ecogard", "EcoGard"),
+        ]
+        #expect(BrandPageOffer.pick(from: merchants, brand: "Bosch") == nil)
+        #expect(BrandPageOffer.pick(from: merchants, brand: "FRAM") == nil)
+    }
+
+    @Test func aBoschWiperRowOpensBoschsOwnPage() {
+        let merchants = [
+            offer("bosch-wiper", "Bosch Wipers"),
+            offer("findmywipers", "FindMyWipers"),
+            offer("amazon-affiliate", "Amazon", affiliate: true),
+        ]
+        #expect(BrandPageOffer.pick(from: merchants, brand: "Bosch")?.id == "bosch-wiper")
+    }
+
+    @Test func aMichelinWiperRowOpensMichelinsOwnPage() {
+        let merchants = [
+            offer("michelin-wiper", "Michelin Wipers"),
+            offer("amazon-affiliate", "Amazon", affiliate: true),
+        ]
+        #expect(BrandPageOffer.pick(from: merchants, brand: "Michelin")?.id == "michelin-wiper")
+    }
+
+    @Test func aWiperBrandWithoutItsOwnPageGetsNoLink() {
+        // Trico has no page in the app. FindMyWipers is a blade-size lookup, not a brand's page.
+        let merchants = [
+            offer("findmywipers", "FindMyWipers"),
+            offer("amazon-affiliate", "Amazon", affiliate: true),
+        ]
+        #expect(BrandPageOffer.pick(from: merchants, brand: "Trico") == nil)
+    }
+
     @Test func oemOnlyUsesItsGenuinePartsStore() {
         let withStore = [offer("oem-parts", "Genuine Parts"), offer("autozone", "AutoZone")]
         #expect(BrandPageOffer.pick(from: withStore, brand: "OEM")?.id == "oem-parts")

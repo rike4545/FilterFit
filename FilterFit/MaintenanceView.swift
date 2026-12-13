@@ -113,8 +113,12 @@ struct MaintenanceView: View {
 
     private var logDialogTitle: String {
         guard let vehicle = vehicleToLog else { return "" }
-        let current = model.serviceProfile(for: vehicle).currentMileage
-        return "Log an oil change for \(vehicle.displayName) at \(current.formatted(.number.grouping(.automatic))) mi?"
+        let current = model.serviceProfile(for: vehicle).currentKilometres
+        return String(
+            format: String.localized("service.log_oil_title", defaultValue: "Log an oil change for %1$@ at %2$@?"),
+            vehicle.displayName,
+            model.distanceUnit.label(kilometres: current)
+        )
     }
 
     private var summaryRow: some View {
@@ -154,7 +158,7 @@ struct MaintenanceView: View {
 
                     Text(plan.milesRemaining == 0
                          ? "Oil change due now"
-                         : "\(plan.milesRemaining.formatted(.number.grouping(.automatic))) mi until next oil change")
+                         : "\(model.distanceUnit.label(miles: plan.milesRemaining)) until next oil change")
                         .font(.dyslexic(.subheadline))
                         .foregroundStyle(.secondary)
 
@@ -176,7 +180,7 @@ struct MaintenanceView: View {
             .padding(.vertical, 2)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(vehicle.displayName), \(plan.urgencyLabel), \(plan.milesRemaining) miles remaining")
+        .accessibilityLabel("\(vehicle.displayName), \(plan.urgencyLabel), \(model.distanceUnit.label(miles: plan.milesRemaining)) remaining")
     }
 
     private var emptyState: some View {

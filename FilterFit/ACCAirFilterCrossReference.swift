@@ -32,7 +32,9 @@ struct ACCAirFilterEntry: Identifiable, Hashable {
     /// Lowercased brand key -> part number.
     let crossReferences: [String: String]
 
-    var id: String { framPartNumber.isEmpty ? application : framPartNumber }
+    /// Unique per row: one FRAM number can sit on more than one application
+    /// (CA11251, CA5056), and a shared id makes SwiftUI drop one of those rows.
+    var id: String { "\(framPartNumber)|\(application)" }
 
     /// Every number on this row, FRAM first.
     var allPartNumbers: [String] {

@@ -30,6 +30,8 @@ final class AppModel {
         didSet { SearchHistory.save(recentLookups, to: defaults) }
     }
     var selectedVehicle: VehicleSpec? = nil
+    /// The distance unit shown and typed across the app. Change it with `setDistanceUnit(_:)`.
+    var distanceUnit: DistanceUnit = DistanceUnit.current
     var shouldAutoOpenOilResults = false
     var liveVehicleMatches: [VehicleSpec] = []
     var isLoadingLiveVehicles = false
@@ -202,7 +204,10 @@ final class AppModel {
                 results.append(contentsOf: PurolatorPartResolver.recommendations(
                     for: vehicle,
                     category: category,
-                    oemNumber: oemNumber,
+                    // An engine picked for an oil filter clears the vehicle-level number,
+                    // so the engine's fitment group supplies it, as it does for WIX, STP
+                    // and Premium Guard.
+                    oemNumber: category == .oilFilter ? (oilFitmentOEM(for: vehicle) ?? oemNumber) : oemNumber,
                     isHighMileage: isHighMileage,
                     drivingPattern: profile.drivingPattern
                 ))
@@ -433,12 +438,27 @@ final class AppModel {
         }
 
         // 4. Cross-reference from a known OEM number (high-likelihood, not guaranteed).
-        if let oemNumber, let cross = oemCrossReferenceModel(forBrand: brand, oemModel: oemNumber) {
+        //    An engine picked for an oil filter clears the vehicle-level number, so
+        //    the engine's fitment group supplies it.
+        let fitmentOEM = oemNumber ?? (category == .oilFilter ? oilFitmentOEM(for: vehicle) : nil)
+        if let fitmentOEM, let cross = oemCrossReferenceModel(forBrand: brand, oemModel: fitmentOEM) {
             return ResolvedModel(
                 model: cross,
-                oemReference: oemNumber,
+                oemReference: fitmentOEM,
                 confidence: .likely,
-                note: "Cross-referenced from OEM \(oemNumber). Verify on the \(brand) finder below."
+                note: "Cross-referenced from OEM \(fitmentOEM). Verify on the \(brand) finder below."
+            )
+        }
+
+        // 4b. The verified interchange for that OEM number: the curated groups first,
+        //     then the ACC table for oil filters. STP, WIX, Premium Guard and Purolator
+        //     have their own resolvers and never reach this step.
+        if let fitmentOEM, let verified = FilterInterchange.partNumber(brand: brand, oem: fitmentOEM, category: category) {
+            return ResolvedModel(
+                model: verified,
+                oemReference: fitmentOEM,
+                confidence: .likely,
+                note: "Cross-referenced from OEM \(fitmentOEM). Verify on the \(brand) finder below."
             )
         }
 
@@ -1505,19 +1525,10 @@ final class AppModel {
         return ClimateRecommendation(summary: summary, actionItems: actions)
     }
 
+    /// The part number printed on a scanned package. The selection rules live in
+    /// `PartNumberExtraction`, which prefers numbers the catalogue lists.
     func extractPartNumber(from recognizedText: String) -> String? {
-        let upper = recognizedText.uppercased()
-        let pattern = #"\b[A-Z]{1,4}[- ]?[A-Z0-9]{2,8}\b"#
-        guard let regex = try? NSRegularExpression(pattern: pattern) else { return nil }
-        let nsText = upper as NSString
-        let matches = regex.matches(in: upper, range: NSRange(location: 0, length: nsText.length))
-        for match in matches {
-            let token = nsText.substring(with: match.range).replacingOccurrences(of: " ", with: "-")
-            if token.count >= 4 && token.rangeOfCharacter(from: .decimalDigits) != nil {
-                return token
-            }
-        }
-        return nil
+        PartNumberExtraction.bestCandidate(in: recognizedText)
     }
 
     private func recommendedOilInterval(for driving: DrivingPattern, climate: ClimateProfile) -> Int {
