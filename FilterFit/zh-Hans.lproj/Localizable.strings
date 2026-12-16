@@ -660,3 +660,10 @@
 "reminder.checkin_body" = "记录您车辆当前的里程表读数。";
 "Last oil change date" = "上次换油日期";
 "Oil change due now" = "现在需要换油";
+
+// 3D oil filter viewer
+"3D filter" = "3D滤芯";
+"View 3D filter" = "查看3D滤芯";
+"Rotate and zoom an oil filter model." = "旋转和缩放机油滤清器模型。";
+"Drag to rotate. Pinch to zoom." = "拖动可旋转，双指捏合可缩放。";
+"Done" = "完成";

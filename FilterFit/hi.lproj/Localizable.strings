@@ -640,3 +640,10 @@
 "reminder.checkin_body" = "अपने वाहनों की मौजूदा ओडोमीटर रीडिंग दर्ज करें।";
 "Last oil change date" = "पिछले तेल बदलने की तारीख";
 "Oil change due now" = "अभी तेल बदलने का समय है";
+
+// 3D oil filter viewer
+"3D filter" = "3D फ़िल्टर";
+"View 3D filter" = "3D फ़िल्टर देखें";
+"Rotate and zoom an oil filter model." = "ऑयल फ़िल्टर के मॉडल को घुमाएँ और ज़ूम करें।";
+"Drag to rotate. Pinch to zoom." = "घुमाने के लिए खींचें। ज़ूम के लिए पिंच करें।";
+"Done" = "हो गया";
