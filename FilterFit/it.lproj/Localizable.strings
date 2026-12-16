@@ -660,3 +660,10 @@
 "reminder.checkin_body" = "Registra la lettura attuale del contachilometri dei tuoi veicoli.";
 "Last oil change date" = "Data dell'ultimo cambio olio";
 "Oil change due now" = "Cambio olio da fare ora";
+
+// 3D oil filter viewer
+"3D filter" = "Filtro 3D";
+"View 3D filter" = "Vedi filtro 3D";
+"Rotate and zoom an oil filter model." = "Ruota e ingrandisci un modello di filtro olio.";
+"Drag to rotate. Pinch to zoom." = "Trascina per ruotare. Pizzica per zoomare.";
+"Done" = "Fine";

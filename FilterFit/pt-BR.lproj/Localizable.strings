@@ -640,3 +640,10 @@
 "reminder.checkin_body" = "Registre a leitura atual do odômetro dos seus veículos.";
 "Last oil change date" = "Data da última troca de óleo";
 "Oil change due now" = "Troca de óleo devida agora";
+
+// 3D oil filter viewer
+"3D filter" = "Filtro 3D";
+"View 3D filter" = "Ver filtro 3D";
+"Rotate and zoom an oil filter model." = "Gire e amplie um modelo de filtro de óleo.";
+"Drag to rotate. Pinch to zoom." = "Arraste para girar. Belisque para ampliar.";
+"Done" = "Concluído";

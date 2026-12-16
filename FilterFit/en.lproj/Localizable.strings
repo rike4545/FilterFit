@@ -659,3 +659,10 @@
 "reminder.checkin_body" = "Log the current odometer reading for your vehicles.";
 "Last oil change date" = "Last oil change date";
 "Oil change due now" = "Oil change due now";
+
+// 3D oil filter viewer
+"3D filter" = "3D filter";
+"View 3D filter" = "View 3D filter";
+"Rotate and zoom an oil filter model." = "Rotate and zoom an oil filter model.";
+"Drag to rotate. Pinch to zoom." = "Drag to rotate. Pinch to zoom.";
+"Done" = "Done";

@@ -640,3 +640,10 @@
 "reminder.checkin_body" = "Notez le relevé actuel du compteur de vos véhicules.";
 "Last oil change date" = "Date de la dernière vidange";
 "Oil change due now" = "Vidange à effectuer maintenant";
+
+// 3D oil filter viewer
+"3D filter" = "Filtre 3D";
+"View 3D filter" = "Voir le filtre 3D";
+"Rotate and zoom an oil filter model." = "Faites pivoter et zoomez le modèle de filtre à huile.";
+"Drag to rotate. Pinch to zoom." = "Faites glisser pour pivoter. Pincez pour zoomer.";
+"Done" = "OK";

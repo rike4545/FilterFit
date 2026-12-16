@@ -640,3 +640,10 @@
 "reminder.checkin_body" = "차량의 현재 주행거리계 수치를 기록하세요.";
 "Last oil change date" = "마지막 오일 교환 날짜";
 "Oil change due now" = "지금 오일 교환 필요";
+
+// 3D oil filter viewer
+"3D filter" = "3D 필터";
+"View 3D filter" = "3D 필터 보기";
+"Rotate and zoom an oil filter model." = "오일 필터 모델을 회전하고 확대/축소하세요.";
+"Drag to rotate. Pinch to zoom." = "드래그하여 회전하고, 핀치하여 확대/축소하세요.";
+"Done" = "완료";
