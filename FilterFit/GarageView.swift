@@ -6,6 +6,18 @@ struct GarageView: View {
     @State private var isAddingVehicle = false
     @State private var vehicleToEdit: VehicleSpec?
 
+    /// Model Data, which used to be its own tab. It reads the selected vehicle, or the
+    /// first saved one, so the row is shown whether or not the garage has vehicles.
+    private var modelDataLink: some View {
+        Section {
+            NavigationLink {
+                ModelDataTabView()
+            } label: {
+                Label("Model Data", systemImage: "chart.bar.doc.horizontal")
+            }
+        }
+    }
+
     var body: some View {
         NavigationStack {
             Group {
@@ -40,6 +52,7 @@ struct GarageView: View {
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 24)
+                        modelDataLink
                     }
                 } else {
                     List {
@@ -102,6 +115,7 @@ struct GarageView: View {
                             }
                             .onDelete { model.removeFromGarage(at: $0) }
                         }
+                        modelDataLink
                     }
                 }
             }

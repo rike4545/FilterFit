@@ -229,18 +229,6 @@ struct LookupTabView: View {
     private var quickActions: some View {
         VStack(alignment: .leading, spacing: 4) {
             NavigationLink {
-                PartScannerView()
-            } label: {
-                actionRow(
-                    title: "Scan a filter or part",
-                    subtitle: "Point the camera at the box or label",
-                    systemImage: "barcode.viewfinder",
-                    tint: AppColors.mainBlue
-                )
-            }
-            .buttonStyle(.plain)
-
-            NavigationLink {
                 VINDecodeView()
             } label: {
                 actionRow(
