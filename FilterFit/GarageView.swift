@@ -66,6 +66,8 @@ struct GarageView: View {
                                         }
                                     }
                                     .padding(.vertical, 2)
+                                    // One VoiceOver item per vehicle, so the selected state is read with it.
+                                    .accessibilityElement(children: .combine)
                                     .accessibilityAddTraits(model.selectedVehicle?.id == v.id ? .isSelected : [])
                                 }
                                 .swipeActions(edge: .trailing) {

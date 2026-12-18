@@ -47,6 +47,9 @@
 "filter_category.engine_air" = "Motorluftfilter";
 "filter_category.cabin_air" = "Innenraumfilter";
 "filter_category.wipers" = "Scheibenwischerblätter";
+"filter_category.fuel" = "Kraftstofffilter";
+"filter_category.transmission" = "Getriebefilter";
+"filter_category.tires" = "Reifen";
 "filter_category.hint.oil" = "Das Wichtigste zum Ölwechsel und Querverweise.";
 "filter_category.hint.engine_air" = "Ansaugfilter für saubereren Luftstrom.";
 "filter_category.hint.cabin_air" = "Klimaanlagenfilter für den Innenraum.";

@@ -131,10 +131,10 @@ struct LookupTabView: View {
                     }
                     .frame(maxWidth: .infinity, minHeight: 84, alignment: .leading)
                     .padding(12)
-                    .background(Color(.tertiarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                    .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .background(Color(.tertiarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: Layout.Radius.card, style: .continuous))
+                    .contentShape(RoundedRectangle(cornerRadius: Layout.Radius.card, style: .continuous))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressableButtonStyle())
                 .accessibilityLabel("\(category.title) results for \(vehicle.displayName)")
             }
         }
@@ -168,7 +168,7 @@ struct LookupTabView: View {
                     }
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressableButtonStyle())
                 .contextMenu {
                     Button(role: .destructive) {
                         model.removeFromGarage(vehicle)
@@ -238,7 +238,7 @@ struct LookupTabView: View {
                     tint: AppColors.mainBlue
                 )
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressableButtonStyle())
 
             NavigationLink {
                 VINDecodeView()
@@ -250,7 +250,7 @@ struct LookupTabView: View {
                     tint: .indigo
                 )
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressableButtonStyle())
 
             NavigationLink {
                 CrossReferenceView()
@@ -262,7 +262,7 @@ struct LookupTabView: View {
                     tint: .orange
                 )
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressableButtonStyle())
         }
         .ffCard(padding: 14, cornerRadius: 24)
     }
@@ -315,7 +315,7 @@ struct LookupTabView: View {
             }
             .ffCard(padding: 18, cornerRadius: 24)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressableButtonStyle())
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Deals and savings, \(count) offers")
         .accessibilityHint("Opens curated parts and accessory deals")
@@ -341,11 +341,17 @@ struct LookupTabView: View {
                             .foregroundStyle(plan.urgencyTextColor)
                     }
 
-                    Text(plan.milesRemaining == 0
-                         ? "Due now"
-                         : String(format: String.localized("service.remaining_value", defaultValue: "%@ remaining"), model.distanceUnit.label(miles: plan.milesRemaining)))
-                        .font(.dyslexic(.title3).weight(.bold))
-                        .foregroundStyle(.primary)
+                    // Two branches, not one ternary: a ternary of a literal and a
+                    // formatted String would make Text skip the translation table.
+                    Group {
+                        if plan.milesRemaining == 0 {
+                            Text("Due now")
+                        } else {
+                            Text(String(format: String.localized("service.remaining_value", defaultValue: "%@ remaining"), model.distanceUnit.label(miles: plan.milesRemaining)))
+                        }
+                    }
+                    .font(.dyslexic(.title3).weight(.bold))
+                    .foregroundStyle(.primary)
 
                     Text("Around \(plan.nextDueDate.formatted(date: .abbreviated, time: .omitted)) • \(model.distanceUnit.label(miles: plan.nextDueMileage))")
                         .font(.dyslexic(.caption))
@@ -359,9 +365,25 @@ struct LookupTabView: View {
             }
             .ffCard(padding: 18, cornerRadius: 24)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressableButtonStyle())
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Next oil change, \(plan.urgencyLabel), \(model.distanceUnit.label(miles: plan.milesRemaining)) remaining")
+        .accessibilityLabel(serviceAccessibilityLabel(plan))
         .accessibilityHint("Opens vehicle maintenance profile")
+    }
+
+    /// The spoken summary of the service card. It is assembled from strings
+    /// that already have translations. One English string with the values
+    /// interpolated into it would be read aloud in English in every language.
+    private func serviceAccessibilityLabel(_ plan: ServicePlanSnapshot) -> String {
+        let title = String.localized("Next Oil Change", defaultValue: "Next Oil Change")
+        let urgency = String.localized(plan.urgencyLabel, defaultValue: plan.urgencyLabel)
+        guard plan.milesRemaining > 0 else {
+            return "\(title), \(urgency)"
+        }
+        let remaining = String(
+            format: String.localized("service.remaining_value", defaultValue: "%@ remaining"),
+            model.distanceUnit.label(miles: plan.milesRemaining)
+        )
+        return "\(title), \(urgency), \(remaining)"
     }
 }

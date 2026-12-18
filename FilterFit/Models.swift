@@ -91,15 +91,18 @@ enum FilterCategory: String, CaseIterable, Identifiable, Codable {
 
     var id: String { rawValue }
 
+    /// Read from the translation tables. The English text used to be returned
+    /// directly, and `Text(String)` never translates, so every screen showed
+    /// English. The `filter_category.*` keys already existed in all twelve tables.
     var title: String {
         switch self {
-        case .oilFilter: return "Oil Filter"
-        case .engineAirFilter: return "Engine Air Filter"
-        case .cabinAirFilter: return "Cabin Air Filter"
-        case .fuelFilter: return "Fuel Filter"
-        case .transmissionFilter: return "Transmission Filter"
-        case .wiperBlades: return "Wiper Blades"
-        case .tires: return "Tires"
+        case .oilFilter: return String.localized("filter_category.oil", defaultValue: "Oil Filter")
+        case .engineAirFilter: return String.localized("filter_category.engine_air", defaultValue: "Engine Air Filter")
+        case .cabinAirFilter: return String.localized("filter_category.cabin_air", defaultValue: "Cabin Air Filter")
+        case .fuelFilter: return String.localized("filter_category.fuel", defaultValue: "Fuel Filter")
+        case .transmissionFilter: return String.localized("filter_category.transmission", defaultValue: "Transmission Filter")
+        case .wiperBlades: return String.localized("filter_category.wipers", defaultValue: "Wiper Blades")
+        case .tires: return String.localized("filter_category.tires", defaultValue: "Tires")
         }
     }
 
@@ -329,11 +332,12 @@ enum FitConfidence: String, Codable, CaseIterable {
     case likely
     case verify
 
+    /// Read from the `fit_confidence.*` keys so the badge is translated.
     var label: String {
         switch self {
-        case .exact: return "Exact"
-        case .likely: return "Likely"
-        case .verify: return "Verify"
+        case .exact: return String.localized("fit_confidence.exact", defaultValue: "Exact")
+        case .likely: return String.localized("fit_confidence.likely", defaultValue: "Likely")
+        case .verify: return String.localized("fit_confidence.verify", defaultValue: "Verify")
         }
     }
 

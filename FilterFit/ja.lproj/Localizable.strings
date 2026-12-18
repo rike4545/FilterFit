@@ -90,6 +90,9 @@
 "vin.error.not_detected" = "VINを検出できませんでした。より鮮明で明るい写真をお試しください。";
 "vin.error.text_recognition_failed" = "文字認識に失敗しました。";
 "filter_category.wipers" = "ワイパーブレード";
+"filter_category.fuel" = "燃料フィルター";
+"filter_category.transmission" = "トランスミッションフィルター";
+"filter_category.tires" = "タイヤ";
 "filter_category.hint.oil" = "オイル交換用品と互換品番。";
 "filter_category.hint.engine_air" = "吸気用のエンジンエアフィルター。";
 "filter_category.hint.cabin_air" = "車内空調用フィルター。";

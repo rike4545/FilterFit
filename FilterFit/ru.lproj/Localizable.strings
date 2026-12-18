@@ -47,6 +47,9 @@
 "filter_category.engine_air" = "Воздушный фильтр двигателя";
 "filter_category.cabin_air" = "Салонный фильтр";
 "filter_category.wipers" = "Щётки стеклоочистителя";
+"filter_category.fuel" = "Топливный фильтр";
+"filter_category.transmission" = "Фильтр трансмиссии";
+"filter_category.tires" = "Шины";
 "filter_category.hint.oil" = "Всё необходимое для замены масла и аналоги фильтров.";
 "filter_category.hint.engine_air" = "Фильтры для более чистого воздушного потока.";
 "filter_category.hint.cabin_air" = "Фильтры системы вентиляции салона.";

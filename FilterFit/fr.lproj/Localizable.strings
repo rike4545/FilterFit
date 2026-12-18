@@ -47,6 +47,9 @@
 "filter_category.engine_air" = "Filtre à air moteur";
 "filter_category.cabin_air" = "Filtre d'habitacle";
 "filter_category.wipers" = "Balais d'essuie-glace";
+"filter_category.fuel" = "Filtre à carburant";
+"filter_category.transmission" = "Filtre de transmission";
+"filter_category.tires" = "Pneus";
 "filter_category.hint.oil" = "L'essentiel pour la vidange et les références croisées.";
 "filter_category.hint.engine_air" = "Filtres d'admission pour un flux d'air plus propre.";
 "filter_category.hint.cabin_air" = "Filtres de climatisation pour l'habitacle.";

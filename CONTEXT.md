@@ -5,6 +5,7 @@ Keep it under ~40 lines. Update it at the end of every working session. This rep
 
 ## Current focus
 - Vehicle filter / maintenance-part lookup app; verify part data against official manufacturer finders.
+- GUI polish, started with the Lookup screen (draft PR #65): "Due now" is translated, the service card's VoiceOver label is localized, and tappable cards get press feedback. Not compiled in the cloud session. Other screens are not yet reviewed.
 - Merged: Saved Parts Shelf (PR #49), Spark trims (PR #50), Impala trims and discount copy (PR #51), Trax wiper blades (PR #52). Trim increments go in draft PRs; merge only when the owner asks.
 - Model Data tab merged (PR #56): NHTSA complaints by system, recall flags, complaint totals and VIN assembly plant for the selected model year. CI passed before the merge; a device check in Xcode is still needed.
 - Mileage log, km/miles setting and maintenance reminders merged (PR #57). Reminder groups (Work, Personal, custom) merged (PR #59). Other-brand part numbers merged (PR #60).
