@@ -6,13 +6,15 @@ Keep it under ~40 lines. Update it at the end of every working session. This rep
 ## Current focus
 - Vehicle filter / maintenance-part lookup app; verify part data against official manufacturer finders.
 - Merged: Saved Parts Shelf (PR #49), Spark trims (PR #50), Impala trims and discount copy (PR #51), Trax wiper blades (PR #52). Trim increments go in draft PRs; merge only when the owner asks.
-- Model Data tab merged (PR #56): NHTSA complaints by system, recall flags, complaint totals and VIN assembly plant for the selected model year. CI passed before the merge; a device check in Xcode is still needed.
+- Model Data merged (PR #56), now opened from Garage rather than its own tab: NHTSA complaints by system, recall flags, complaint totals and VIN assembly plant for the selected model year. CI passed before the merge; a device check in Xcode is still needed.
 - Mileage log, km/miles setting and maintenance reminders merged (PR #57). Reminder groups (Work, Personal, custom) merged (PR #59). Other-brand part numbers merged (PR #60).
-- PR #64 (draft): first-run and Lookup UI treatment. Vehicle-picker retry, Save part, Saved states and a selected-vehicle checkmark. Not compiled; device check pending.
+- Merged: first-run and Lookup UI treatment (PR #64): vehicle-picker retry, Save part, Saved states and a selected-vehicle checkmark. CI build passed; device check pending.
+- Five tabs (Lookup, Garage, Service, Recents, Settings): Model Data moved under Garage, and Lookup keeps one scanner entry, the toolbar icon. Draft PR on claude/stp-filter-results-rc1if6; not compiled locally.
 
 ## Decisions locked
 - Banner ads only, fixed 320x50 (PRs #33, #41); no native or app-open ads. Each top-level tab screen shows one, Settings included.
 - Never described as free (PR #38).
+- Five top-level tabs. Model Data opens from Garage; Lookup's only scanner entry is the toolbar icon.
 - Display name, category, version match the App Store (PR #36).
 - Trim lists are year-scoped. Years before 2015 get a list only from a year-specific entry; otherwise the picker shows Unspecified.
 - Every user-facing string is in all 12 `Localizable.strings` tables. Strings built in Swift use dotted `String.localized` keys.
@@ -56,6 +58,6 @@ Expected: `** BUILD SUCCEEDED **` and `** TEST SUCCEEDED **`. UI tests are not p
 - Model Data sources still needed: production counts (NHTSA Early Warning Reporting is the likely source, not yet checked), EPA fuel data (fueleconomy.gov reset the connection from the build sandbox, so its response shape is unverified), price data for valuation, curated failure modes, and cost-model inputs.
 
 ## Pick up here
-Build PR #64 in Xcode (Clean Build Folder, then Build, then the tests) and check the vehicle-picker retry, Save part and Saved states on a device. Then build and run the Model Data tab and fix anything it shows. Then take the next make from the trim list above: Chevrolet Trailblazer first.
+Build the branch in Xcode (Clean Build Folder, then Build, then the tests). Check that the Garage row opens Model Data with and without a saved vehicle, the Lookup scanner icon, the vehicle-picker retry, Save part and Saved states on a device. Then take the next make from the trim list above: Chevrolet Trailblazer first.
 
 _Last updated: 2026-12-18_

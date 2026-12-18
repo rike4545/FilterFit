@@ -50,28 +50,26 @@ struct ModelDataTabView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            List {
-                if let vehicle {
-                    vehicleHeader(vehicle)
-                    evidenceSection
-                    if loaded != nil {
-                        systemsSection
-                        recallsSection
-                    }
-                    assemblySection(vehicle)
-                    methodSection(vehicle)
-                } else {
-                    emptySection
+        List {
+            if let vehicle {
+                vehicleHeader(vehicle)
+                evidenceSection
+                if loaded != nil {
+                    systemsSection
+                    recallsSection
                 }
+                assemblySection(vehicle)
+                methodSection(vehicle)
+            } else {
+                emptySection
             }
-            .pinnedBanner(screen: vehicle == nil ? "Model Data (empty)" : "Model Data")
-            .trackScreen("Model Data")
-            .navigationTitle("Model Data")
-            .navigationBarTitleDisplayMode(.inline)
-            .task(id: loadKey) {
-                await loadRecords()
-            }
+        }
+        .pinnedBanner(screen: vehicle == nil ? "Model Data (empty)" : "Model Data")
+        .trackScreen("Model Data")
+        .navigationTitle("Model Data")
+        .navigationBarTitleDisplayMode(.inline)
+        .task(id: loadKey) {
+            await loadRecords()
         }
     }
 
