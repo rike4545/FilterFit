@@ -55,11 +55,19 @@ struct GarageView: View {
                                             size: 40
                                         )
                                         VStack(alignment: .leading, spacing: 3) {
+                                            if model.selectedVehicle?.id == v.id {
+                                                // The same key Lookup uses, so the label is translated already.
+                                                Text("CURRENT VEHICLE")
+                                                    .font(.dyslexic(.caption2).weight(.bold))
+                                                    .foregroundStyle(AppColors.mainBlue)
+                                            }
                                             Text(v.displayName).font(.dyslexic(.headline))
                                             Text(v.detailLine).font(.dyslexic(.subheadline)).foregroundStyle(.secondary)
                                         }
                                     }
                                     .padding(.vertical, 2)
+                                    // One VoiceOver item per vehicle, including whether it is the current one.
+                                    .accessibilityElement(children: .combine)
                                 }
                                 .swipeActions(edge: .trailing) {
                                     Button(role: .destructive) {
