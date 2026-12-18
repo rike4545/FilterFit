@@ -367,6 +367,7 @@
 "Keep repair access open" = "मरम्मत की पहुँच खुली रखें";
 "Later" = "बाद में";
 "Latest Reported Profits" = "नवीनतम घोषित मुनाफ़ा";
+"Q1 2026 Reported Profits" = "2026 की पहली तिमाही के रिपोर्ट किए गए लाभ";
 "Log Service" = "सर्विस दर्ज करें";
 "Looking for a visible brand and part number." = "दिखने वाला ब्रांड और पार्ट नंबर खोजें।";
 "Maintenance reminders" = "रखरखाव रिमाइंडर";
@@ -637,6 +638,9 @@
 "service.remaining_value" = "%@ शेष";
 "service.log_oil_title" = "%1$@ के लिए %2$@ पर तेल बदलने का रिकॉर्ड करें?";
 "vehicle_picker.high_mileage" = "%@ से अधिक?";
+"vehicle_picker.error.makes" = "निर्माताओं की सूची लोड नहीं हो सकी। अपना कनेक्शन जाँचें और फिर से कोशिश करें।";
+"vehicle_picker.error.models" = "%@ %lld के मॉडल लोड नहीं हो सके। अपना कनेक्शन जाँचें और फिर से कोशिश करें।";
+"vehicle_picker.no_models" = "%@ %lld के लिए कोई मॉडल नहीं मिला।";
 "reminder.service_title" = "सर्विस जल्द देय है";
 "reminder.service_body" = "%1$@: तेल बदलने का समय लगभग %2$@ पर है।";
 "reminder.checkin_title" = "अपना माइलेज अपडेट करें";

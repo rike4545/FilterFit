@@ -77,7 +77,7 @@ struct RightToRepairEasterEggView: View {
 
     private var profitSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Latest Reported Profits")
+            Text("Q1 2026 Reported Profits")
                 .font(.dyslexic(.headline))
                 .foregroundStyle(AppColors.textPrimary)
 

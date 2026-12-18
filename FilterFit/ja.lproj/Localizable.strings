@@ -383,6 +383,7 @@
 "Keep repair access open" = "修理の自由を守る";
 "Later" = "あとで";
 "Latest Reported Profits" = "最新の報告利益";
+"Q1 2026 Reported Profits" = "2026年第1四半期の報告利益";
 "Log Service" = "整備を記録";
 "Looking for a visible brand and part number." = "見える範囲のブランドと部品番号を探しています。";
 "Maintenance reminders" = "整備のリマインダー";
@@ -657,6 +658,9 @@
 "service.remaining_value" = "残り %@";
 "service.log_oil_title" = "%1$@ のオイル交換を記録しますか？（走行距離 %2$@）";
 "vehicle_picker.high_mileage" = "%@ を超えていますか？";
+"vehicle_picker.error.makes" = "メーカーを読み込めませんでした。接続を確認して、もう一度お試しください。";
+"vehicle_picker.error.models" = "%@ %lld の車種を読み込めませんでした。接続を確認して、もう一度お試しください。";
+"vehicle_picker.no_models" = "%@ %lld の車種が見つかりません。";
 "reminder.service_title" = "整備の時期が近づいています";
 "reminder.service_body" = "%1$@：オイル交換の目安は %2$@ ごろです。";
 "reminder.checkin_title" = "走行距離を更新しましょう";

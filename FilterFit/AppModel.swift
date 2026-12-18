@@ -1630,7 +1630,7 @@ final class AppModel {
         } catch {
             await MainActor.run {
                 isLoadingLiveMakes = false
-                liveMakeModelError = "Could not load makes from national vehicle database."
+                liveMakeModelError = String.localized("vehicle_picker.error.makes", defaultValue: "Could not load makes. Check your connection, then try again.")
             }
         }
     }
@@ -1641,7 +1641,9 @@ final class AppModel {
         if let cached = cachedLiveModelsByKey[cacheKey] {
             await MainActor.run {
                 liveModelsForSelection = cached
-                liveMakeModelError = cached.isEmpty ? "No models found for \(make) \(year)." : nil
+                liveMakeModelError = cached.isEmpty
+                    ? String(format: String.localized("vehicle_picker.no_models", defaultValue: "No models found for %@ %lld."), make, year)
+                    : nil
             }
             return
         }
@@ -1676,14 +1678,14 @@ final class AppModel {
                 cachedLiveModelsByKey[cacheKey] = models
                 isLoadingLiveModels = false
                 if models.isEmpty {
-                    liveMakeModelError = "No models found for \(make) \(year)."
+                    liveMakeModelError = String(format: String.localized("vehicle_picker.no_models", defaultValue: "No models found for %@ %lld."), make, year)
                 }
             }
         } catch {
             await MainActor.run {
                 liveModelsForSelection = []
                 isLoadingLiveModels = false
-                liveMakeModelError = "Could not load models for \(make) \(year)."
+                liveMakeModelError = String(format: String.localized("vehicle_picker.error.models", defaultValue: "Could not load models for %@ %lld. Check your connection, then try again."), make, year)
             }
         }
     }

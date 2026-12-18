@@ -367,6 +367,7 @@
 "Keep repair access open" = "Garder l'accès aux réparations ouvert";
 "Later" = "Plus tard";
 "Latest Reported Profits" = "Derniers bénéfices publiés";
+"Q1 2026 Reported Profits" = "Bénéfices publiés, T1 2026";
 "Log Service" = "Noter un entretien";
 "Looking for a visible brand and part number." = "Recherche d'une marque et d'une référence visibles.";
 "Maintenance reminders" = "Rappels d'entretien";
@@ -637,6 +638,9 @@
 "service.remaining_value" = "%@ restants";
 "service.log_oil_title" = "Enregistrer une vidange pour %1$@ à %2$@ ?";
 "vehicle_picker.high_mileage" = "Plus de %@ ?";
+"vehicle_picker.error.makes" = "Impossible de charger les marques. Vérifiez votre connexion, puis réessayez.";
+"vehicle_picker.error.models" = "Impossible de charger les modèles de %@ %lld. Vérifiez votre connexion, puis réessayez.";
+"vehicle_picker.no_models" = "Aucun modèle trouvé pour %@ %lld.";
 "reminder.service_title" = "Entretien bientôt dû";
 "reminder.service_body" = "%1$@ : vidange prévue vers %2$@.";
 "reminder.checkin_title" = "Mettez à jour votre kilométrage";

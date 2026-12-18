@@ -55,19 +55,20 @@ struct GarageView: View {
                                             size: 40
                                         )
                                         VStack(alignment: .leading, spacing: 3) {
-                                            if model.selectedVehicle?.id == v.id {
-                                                // The same key Lookup uses, so the label is translated already.
-                                                Text("CURRENT VEHICLE")
-                                                    .font(.dyslexic(.caption2).weight(.bold))
-                                                    .foregroundStyle(AppColors.mainBlue)
-                                            }
                                             Text(v.displayName).font(.dyslexic(.headline))
                                             Text(v.detailLine).font(.dyslexic(.subheadline)).foregroundStyle(.secondary)
                                         }
+                                        Spacer(minLength: 8)
+                                        if model.selectedVehicle?.id == v.id {
+                                            Image(systemName: "checkmark.circle.fill")
+                                                .foregroundStyle(AppColors.mainBlue)
+                                                .accessibilityHidden(true)
+                                        }
                                     }
                                     .padding(.vertical, 2)
-                                    // One VoiceOver item per vehicle, including whether it is the current one.
+                                    // One VoiceOver item per vehicle, so the selected state is read with it.
                                     .accessibilityElement(children: .combine)
+                                    .accessibilityAddTraits(model.selectedVehicle?.id == v.id ? .isSelected : [])
                                 }
                                 .swipeActions(edge: .trailing) {
                                     Button(role: .destructive) {

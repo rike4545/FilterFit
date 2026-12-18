@@ -383,6 +383,7 @@
 "Keep repair access open" = "Сохраним доступ к ремонту";
 "Later" = "Позже";
 "Latest Reported Profits" = "Последние отчётные прибыли";
+"Q1 2026 Reported Profits" = "Отчётная прибыль за I квартал 2026 года";
 "Log Service" = "Записать обслуживание";
 "Looking for a visible brand and part number." = "Ищем видимый бренд и артикул.";
 "Maintenance reminders" = "Напоминания об обслуживании";
@@ -657,6 +658,9 @@
 "service.remaining_value" = "осталось %@";
 "service.log_oil_title" = "Записать замену масла для %1$@ при пробеге %2$@?";
 "vehicle_picker.high_mileage" = "Больше %@?";
+"vehicle_picker.error.makes" = "Не удалось загрузить марки. Проверьте подключение и повторите попытку.";
+"vehicle_picker.error.models" = "Не удалось загрузить модели %@ %lld. Проверьте подключение и повторите попытку.";
+"vehicle_picker.no_models" = "Модели для %@ %lld не найдены.";
 "reminder.service_title" = "Скоро обслуживание";
 "reminder.service_body" = "%1$@: замена масла примерно при пробеге %2$@.";
 "reminder.checkin_title" = "Обновите пробег";
