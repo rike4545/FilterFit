@@ -379,6 +379,7 @@
 "Keep repair access open" = "Keep repair access open";
 "Later" = "Later";
 "Latest Reported Profits" = "Latest Reported Profits";
+"Q1 2026 Reported Profits" = "Q1 2026 Reported Profits";
 "Log Service" = "Log Service";
 "Looking for a visible brand and part number." = "Looking for a visible brand and part number.";
 "Maintenance reminders" = "Maintenance reminders";
@@ -653,6 +654,9 @@
 "service.remaining_value" = "%@ remaining";
 "service.log_oil_title" = "Log an oil change for %1$@ at %2$@?";
 "vehicle_picker.high_mileage" = "Over %@?";
+"vehicle_picker.error.makes" = "Could not load makes. Check your connection, then try again.";
+"vehicle_picker.error.models" = "Could not load models for %@ %lld. Check your connection, then try again.";
+"vehicle_picker.no_models" = "No models found for %@ %lld.";
 "reminder.service_title" = "Service due soon";
 "reminder.service_body" = "%1$@: oil change due around %2$@.";
 "reminder.checkin_title" = "Update your mileage";

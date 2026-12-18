@@ -380,6 +380,7 @@
 "Keep repair access open" = "保持维修渠道畅通";
 "Later" = "稍后";
 "Latest Reported Profits" = "最新公布利润";
+"Q1 2026 Reported Profits" = "2026年第一季度报告利润";
 "Log Service" = "记录保养";
 "Looking for a visible brand and part number." = "正在查找可见的品牌和零件号。";
 "Maintenance reminders" = "保养提醒";
@@ -654,6 +655,9 @@
 "service.remaining_value" = "剩余 %@";
 "service.log_oil_title" = "为 %1$@ 记录一次换油，里程 %2$@？";
 "vehicle_picker.high_mileage" = "超过 %@？";
+"vehicle_picker.error.makes" = "无法加载汽车品牌。请检查网络连接，然后重试。";
+"vehicle_picker.error.models" = "无法加载 %@ %lld 的车型。请检查网络连接，然后重试。";
+"vehicle_picker.no_models" = "未找到 %@ %lld 的车型。";
 "reminder.service_title" = "即将到期保养";
 "reminder.service_body" = "%1$@：换油里程约为 %2$@。";
 "reminder.checkin_title" = "更新里程";

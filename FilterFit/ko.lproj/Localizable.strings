@@ -364,6 +364,7 @@
 "Keep repair access open" = "수리 접근성 유지";
 "Later" = "나중에";
 "Latest Reported Profits" = "최근 발표된 이익";
+"Q1 2026 Reported Profits" = "2026년 1분기 보고 이익";
 "Log Service" = "정비 기록";
 "Looking for a visible brand and part number." = "눈에 보이는 브랜드와 부품 번호를 찾고 있습니다.";
 "Maintenance reminders" = "정비 알림";
@@ -634,6 +635,9 @@
 "service.remaining_value" = "%@ 남음";
 "service.log_oil_title" = "%1$@의 오일 교환을 %2$@에 기록할까요?";
 "vehicle_picker.high_mileage" = "%@ 이상인가요?";
+"vehicle_picker.error.makes" = "제조사 목록을 불러오지 못했습니다. 연결을 확인한 후 다시 시도하세요.";
+"vehicle_picker.error.models" = "%@ %lld 모델을 불러오지 못했습니다. 연결을 확인한 후 다시 시도하세요.";
+"vehicle_picker.no_models" = "%@ %lld의 모델을 찾을 수 없습니다.";
 "reminder.service_title" = "정비 기한이 다가옵니다";
 "reminder.service_body" = "%1$@: 오일 교환 시기는 약 %2$@입니다.";
 "reminder.checkin_title" = "주행거리를 업데이트하세요";

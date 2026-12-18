@@ -8,6 +8,7 @@ Keep it under ~40 lines. Update it at the end of every working session. This rep
 - Merged: Saved Parts Shelf (PR #49), Spark trims (PR #50), Impala trims and discount copy (PR #51), Trax wiper blades (PR #52). Trim increments go in draft PRs; merge only when the owner asks.
 - Model Data tab merged (PR #56): NHTSA complaints by system, recall flags, complaint totals and VIN assembly plant for the selected model year. CI passed before the merge; a device check in Xcode is still needed.
 - Mileage log, km/miles setting and maintenance reminders merged (PR #57). Reminder groups (Work, Personal, custom) merged (PR #59). Other-brand part numbers merged (PR #60).
+- PR #64 (draft): first-run and Lookup UI treatment. Vehicle-picker retry, Save part, Saved states and a selected-vehicle checkmark. Not compiled; device check pending.
 
 ## Decisions locked
 - Banner ads only, fixed 320x50 (PRs #33, #41); no native or app-open ads. Each top-level tab screen shows one, Settings included.
@@ -55,6 +56,6 @@ Expected: `** BUILD SUCCEEDED **` and `** TEST SUCCEEDED **`. UI tests are not p
 - Model Data sources still needed: production counts (NHTSA Early Warning Reporting is the likely source, not yet checked), EPA fuel data (fueleconomy.gov reset the connection from the build sandbox, so its response shape is unverified), price data for valuation, curated failure modes, and cost-model inputs.
 
 ## Pick up here
-Build and run the Model Data tab in Xcode (Clean Build Folder, then Build, then the tests) and fix anything it shows. Then take the next make from the trim list above: Chevrolet Trailblazer first.
+Build PR #64 in Xcode (Clean Build Folder, then Build, then the tests) and check the vehicle-picker retry, Save part and Saved states on a device. Then build and run the Model Data tab and fix anything it shows. Then take the next make from the trim list above: Chevrolet Trailblazer first.
 
-_Last updated: 2026-12-13_
+_Last updated: 2026-12-18_

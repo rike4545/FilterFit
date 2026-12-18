@@ -364,6 +364,7 @@
 "Keep repair access open" = "إبقاء الوصول إلى الإصلاح مفتوحًا";
 "Later" = "لاحقًا";
 "Latest Reported Profits" = "أحدث الأرباح المعلنة";
+"Q1 2026 Reported Profits" = "الأرباح المعلنة للربع الأول من 2026";
 "Log Service" = "تسجيل الخدمة";
 "Looking for a visible brand and part number." = "البحث عن علامة تجارية ورقم قطعة ظاهرين.";
 "Maintenance reminders" = "تذكيرات الصيانة";
@@ -634,6 +635,9 @@
 "service.remaining_value" = "%@ متبقٍ";
 "service.log_oil_title" = "تسجيل تغيير زيت لـ %1$@ عند %2$@؟";
 "vehicle_picker.high_mileage" = "أكثر من %@؟";
+"vehicle_picker.error.makes" = "تعذّر تحميل الشركات المصنّعة. تحقّق من اتصالك ثم حاول مرة أخرى.";
+"vehicle_picker.error.models" = "تعذّر تحميل طرازات %@ %lld. تحقّق من اتصالك ثم حاول مرة أخرى.";
+"vehicle_picker.no_models" = "لم يُعثر على أي طراز لـ %@ %lld.";
 "reminder.service_title" = "الصيانة مستحقة قريبًا";
 "reminder.service_body" = "%1$@: تغيير الزيت مستحق حوالي %2$@.";
 "reminder.checkin_title" = "حدّث عدد الكيلومترات";

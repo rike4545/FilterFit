@@ -364,6 +364,7 @@
 "Keep repair access open" = "Mantenha o acesso a reparos aberto";
 "Later" = "Depois";
 "Latest Reported Profits" = "Lucros divulgados mais recentes";
+"Q1 2026 Reported Profits" = "Lucros reportados no 1º trimestre de 2026";
 "Log Service" = "Registrar serviço";
 "Looking for a visible brand and part number." = "Procurando uma marca e um número de peça visíveis.";
 "Maintenance reminders" = "Lembretes de manutenção";
@@ -634,6 +635,9 @@
 "service.remaining_value" = "%@ restantes";
 "service.log_oil_title" = "Registrar uma troca de óleo para %1$@ em %2$@?";
 "vehicle_picker.high_mileage" = "Mais de %@?";
+"vehicle_picker.error.makes" = "Não foi possível carregar as marcas. Verifique sua conexão e tente novamente.";
+"vehicle_picker.error.models" = "Não foi possível carregar os modelos de %@ %lld. Verifique sua conexão e tente novamente.";
+"vehicle_picker.no_models" = "Nenhum modelo encontrado para %@ %lld.";
 "reminder.service_title" = "Revisão em breve";
 "reminder.service_body" = "%1$@: troca de óleo prevista por volta de %2$@.";
 "reminder.checkin_title" = "Atualize sua quilometragem";

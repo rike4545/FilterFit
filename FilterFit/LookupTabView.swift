@@ -51,6 +51,10 @@ struct LookupTabView: View {
         }
     }
 
+    private func isInGarage(_ vehicle: VehicleSpec) -> Bool {
+        model.garage.vehicles.contains(vehicle)
+    }
+
     private func currentVehicleCard(_ vehicle: VehicleSpec) -> some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(alignment: .center, spacing: 14) {
@@ -78,12 +82,17 @@ struct LookupTabView: View {
             HStack(spacing: 12) {
                 Button {
                     model.saveToGarage(vehicle)
+                    AccessibilityNotification.Announcement(String(localized: "Saved")).post()
                 } label: {
-                    Label("Save", systemImage: "bookmark")
-                        .frame(maxWidth: .infinity)
+                    Label(
+                        isInGarage(vehicle) ? "Saved" : "Save",
+                        systemImage: isInGarage(vehicle) ? "bookmark.fill" : "bookmark"
+                    )
+                    .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.glass)
                 .controlSize(.large)
+                .disabled(isInGarage(vehicle))
 
                 NavigationLink {
                     VehiclePickerView()

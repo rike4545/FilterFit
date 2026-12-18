@@ -58,8 +58,15 @@ struct GarageView: View {
                                             Text(v.displayName).font(.dyslexic(.headline))
                                             Text(v.detailLine).font(.dyslexic(.subheadline)).foregroundStyle(.secondary)
                                         }
+                                        Spacer(minLength: 8)
+                                        if model.selectedVehicle?.id == v.id {
+                                            Image(systemName: "checkmark.circle.fill")
+                                                .foregroundStyle(AppColors.mainBlue)
+                                                .accessibilityHidden(true)
+                                        }
                                     }
                                     .padding(.vertical, 2)
+                                    .accessibilityAddTraits(model.selectedVehicle?.id == v.id ? .isSelected : [])
                                 }
                                 .swipeActions(edge: .trailing) {
                                     Button(role: .destructive) {
