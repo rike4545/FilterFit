@@ -129,13 +129,21 @@ struct MaintenanceView: View {
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 2) {
-                Text(dueCount == 0 ? "All caught up" : "^[\(dueCount) vehicle](inflect: true) need attention")
-                    .font(.dyslexic(.headline))
-                Text(dueCount == 0
-                     ? "No oil changes are due across your garage."
-                     : "Tap a vehicle below to log service or set a reminder.")
-                    .font(.dyslexic(.caption))
-                    .foregroundStyle(.secondary)
+                // Separate branches, not a ternary: Text only translates and
+                // inflects a literal, and a ternary of two literals is a plain String.
+                if dueCount == 0 {
+                    Text("All caught up")
+                        .font(.dyslexic(.headline))
+                    Text("No oil changes are due across your garage.")
+                        .font(.dyslexic(.caption))
+                        .foregroundStyle(.secondary)
+                } else {
+                    Text("^[\(dueCount) vehicle](inflect: true) need attention")
+                        .font(.dyslexic(.headline))
+                    Text("Tap a vehicle below to log service or set a reminder.")
+                        .font(.dyslexic(.caption))
+                        .foregroundStyle(.secondary)
+                }
             }
         }
         .accessibilityElement(children: .combine)
@@ -156,11 +164,15 @@ struct MaintenanceView: View {
                     Text(vehicle.displayName)
                         .font(.dyslexic(.headline))
 
-                    Text(plan.milesRemaining == 0
-                         ? "Oil change due now"
-                         : "\(model.distanceUnit.label(miles: plan.milesRemaining)) until next oil change")
-                        .font(.dyslexic(.subheadline))
-                        .foregroundStyle(.secondary)
+                    Group {
+                        if plan.milesRemaining == 0 {
+                            Text("Oil change due now")
+                        } else {
+                            Text("\(model.distanceUnit.label(miles: plan.milesRemaining)) until next oil change")
+                        }
+                    }
+                    .font(.dyslexic(.subheadline))
+                    .foregroundStyle(.secondary)
 
                     Text("Due around \(plan.nextDueDate.formatted(date: .abbreviated, time: .omitted))")
                         .font(.dyslexic(.caption))
@@ -180,7 +192,21 @@ struct MaintenanceView: View {
             .padding(.vertical, 2)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(vehicle.displayName), \(plan.urgencyLabel), \(model.distanceUnit.label(miles: plan.milesRemaining)) remaining")
+        .accessibilityLabel(rowAccessibilityLabel(vehicle: vehicle, plan: plan))
+    }
+
+    /// The spoken row summary. Built from strings that already have
+    /// translations, so VoiceOver does not read English in other languages.
+    private func rowAccessibilityLabel(vehicle: VehicleSpec, plan: ServicePlanSnapshot) -> String {
+        let urgency = String.localized(plan.urgencyLabel, defaultValue: plan.urgencyLabel)
+        guard plan.milesRemaining > 0 else {
+            return "\(vehicle.displayName), \(urgency)"
+        }
+        let remaining = String(
+            format: String.localized("service.remaining_value", defaultValue: "%@ remaining"),
+            model.distanceUnit.label(miles: plan.milesRemaining)
+        )
+        return "\(vehicle.displayName), \(urgency), \(remaining)"
     }
 
     private var emptyState: some View {
