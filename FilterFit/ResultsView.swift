@@ -413,13 +413,32 @@ struct ResultsView: View {
                     confirmedRecommendationIDs.contains(recommendation.id) ? "Thanks!" : "This Fit",
                     systemImage: confirmedRecommendationIDs.contains(recommendation.id) ? "checkmark.seal.fill" : "checkmark.seal"
                 )
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
             }
             .disabled(confirmedRecommendationIDs.contains(recommendation.id))
+
+            // Shown only for a resolved part, the same cards addToShelf can save.
+            if recommendation.filterModel != nil {
+                Button {
+                    addToShelf(recommendation)
+                } label: {
+                    Label(
+                        isOnShelf(recommendation) ? "Saved" : "Save part",
+                        systemImage: isOnShelf(recommendation) ? "bookmark.fill" : "bookmark"
+                    )
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .disabled(isOnShelf(recommendation))
+            }
 
             Button {
                 reportingRecommendation = recommendation
             } label: {
                 Label("Report Issue", systemImage: "flag")
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
             }
         }
         .font(.dyslexic(.caption).weight(.semibold))

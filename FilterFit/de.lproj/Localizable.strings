@@ -364,6 +364,7 @@
 "Keep repair access open" = "Reparaturzugang offen halten";
 "Later" = "Später";
 "Latest Reported Profits" = "Zuletzt gemeldete Gewinne";
+"Q1 2026 Reported Profits" = "Gemeldete Gewinne, Q1 2026";
 "Log Service" = "Service erfassen";
 "Looking for a visible brand and part number." = "Suche nach einer sichtbaren Marke und Teilenummer.";
 "Maintenance reminders" = "Wartungserinnerungen";
@@ -634,6 +635,9 @@
 "service.remaining_value" = "%@ verbleibend";
 "service.log_oil_title" = "Ölwechsel für %1$@ bei %2$@ erfassen?";
 "vehicle_picker.high_mileage" = "Mehr als %@?";
+"vehicle_picker.error.makes" = "Marken konnten nicht geladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.";
+"vehicle_picker.error.models" = "Modelle für %@ %lld konnten nicht geladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.";
+"vehicle_picker.no_models" = "Keine Modelle für %@ %lld gefunden.";
 "reminder.service_title" = "Service bald fällig";
 "reminder.service_body" = "%1$@: Ölwechsel etwa bei %2$@ fällig.";
 "reminder.checkin_title" = "Laufleistung aktualisieren";

@@ -5,6 +5,11 @@ struct CategoryPickerView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     let vehicle: VehicleSpec
 
+    /// Whether this vehicle is already in the garage, so the save button reads "Saved".
+    private var isInGarage: Bool {
+        model.garage.vehicles.contains(vehicle)
+    }
+
     var body: some View {
         Form {
             Section("Vehicle") {
@@ -21,9 +26,14 @@ struct CategoryPickerView: View {
 
                 Button {
                     model.saveToGarage(vehicle)
+                    AccessibilityNotification.Announcement(String(localized: "Saved")).post()
                 } label: {
-                    Label("Save to Garage", systemImage: "plus.circle.fill")
+                    Label(
+                        isInGarage ? "Saved" : "Save to Garage",
+                        systemImage: isInGarage ? "checkmark.circle.fill" : "plus.circle.fill"
+                    )
                 }
+                .disabled(isInGarage)
             }
 
             // The list holds wiper blades and tires as well as filters, so the

@@ -95,8 +95,15 @@ struct VehiclePickerView: View {
 
                 if let error = model.liveMakeModelError, !error.isEmpty {
                     Text(error)
-                        .font(.dyslexic(.caption))
+                        .font(.dyslexic(.body))
                         .foregroundStyle(.secondary)
+                    // Offered only when a retry has something to re-run.
+                    if model.liveMakes.isEmpty || !selectedMake.isEmpty {
+                        Button("Try again") {
+                            retryLiveLookup()
+                        }
+                        .disabled(model.isLoadingLiveMakes || model.isLoadingLiveModels)
+                    }
                 }
             }
 
@@ -128,6 +135,20 @@ struct VehiclePickerView: View {
         .onAppear {
             Task {
                 await model.loadLiveMakesIfNeeded()
+            }
+        }
+    }
+
+    // MARK: Retry
+
+    /// Re-runs the lookup that failed: the makes list, or the models for the
+    /// chosen make and year.
+    private func retryLiveLookup() {
+        Task {
+            if model.liveMakes.isEmpty {
+                await model.loadLiveMakes()
+            } else if !selectedMake.isEmpty {
+                await model.loadLiveModels(year: selectedYear, make: selectedMake)
             }
         }
     }
