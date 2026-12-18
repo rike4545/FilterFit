@@ -47,6 +47,9 @@
 "filter_category.engine_air" = "Engine Air Filter";
 "filter_category.cabin_air" = "Cabin Air Filter";
 "filter_category.wipers" = "Wiper Blades";
+"filter_category.fuel" = "Fuel Filter";
+"filter_category.transmission" = "Transmission Filter";
+"filter_category.tires" = "Tires";
 "filter_category.hint.oil" = "Oil change essentials and cross-references.";
 "filter_category.hint.engine_air" = "Intake filters for cleaner airflow.";
 "filter_category.hint.cabin_air" = "HVAC filters for the cabin.";

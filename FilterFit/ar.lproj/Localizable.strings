@@ -47,6 +47,9 @@
 "filter_category.engine_air" = "فلتر هواء المحرك";
 "filter_category.cabin_air" = "فلتر هواء المقصورة";
 "filter_category.wipers" = "ممسحات الزجاج";
+"filter_category.fuel" = "فلتر الوقود";
+"filter_category.transmission" = "فلتر ناقل الحركة";
+"filter_category.tires" = "الإطارات";
 "filter_category.hint.oil" = "أساسيات تغيير الزيت والمراجع المتقاطعة.";
 "filter_category.hint.engine_air" = "فلاتر السحب لتدفق هواء أنظف.";
 "filter_category.hint.cabin_air" = "فلاتر التكييف والتهوية للمقصورة.";

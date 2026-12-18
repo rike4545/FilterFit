@@ -47,6 +47,9 @@
 "filter_category.engine_air" = "Filtro de ar do motor";
 "filter_category.cabin_air" = "Filtro de ar da cabine";
 "filter_category.wipers" = "Palhetas do limpador";
+"filter_category.fuel" = "Filtro de combustível";
+"filter_category.transmission" = "Filtro de transmissão";
+"filter_category.tires" = "Pneus";
 "filter_category.hint.oil" = "O essencial para a troca de óleo e referências cruzadas.";
 "filter_category.hint.engine_air" = "Filtros de admissão para um fluxo de ar mais limpo.";
 "filter_category.hint.cabin_air" = "Filtros de climatização para a cabine.";

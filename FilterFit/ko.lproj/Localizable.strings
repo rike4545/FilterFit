@@ -47,6 +47,9 @@
 "filter_category.engine_air" = "엔진 에어 필터";
 "filter_category.cabin_air" = "캐빈 에어 필터";
 "filter_category.wipers" = "와이퍼 블레이드";
+"filter_category.fuel" = "연료 필터";
+"filter_category.transmission" = "변속기 필터";
+"filter_category.tires" = "타이어";
 "filter_category.hint.oil" = "오일 교체에 필요한 기본 부품과 상호 참조 정보입니다.";
 "filter_category.hint.engine_air" = "깨끗한 공기 흐름을 위한 흡기 필터입니다.";
 "filter_category.hint.cabin_air" = "실내용 HVAC 필터입니다.";

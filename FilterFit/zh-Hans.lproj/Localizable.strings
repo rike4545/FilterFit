@@ -90,6 +90,9 @@
 "vin.error.not_detected" = "未检测到 VIN。请尝试使用更清晰、光线更好的照片。";
 "vin.error.text_recognition_failed" = "文字识别失败。";
 "filter_category.wipers" = "雨刷片";
+"filter_category.fuel" = "燃油滤清器";
+"filter_category.transmission" = "变速箱滤清器";
+"filter_category.tires" = "轮胎";
 "filter_category.hint.oil" = "换油用品和交叉参考。";
 "filter_category.hint.engine_air" = "用于更洁净进气的发动机空气滤清器。";
 "filter_category.hint.cabin_air" = "车厢空调用滤清器。";

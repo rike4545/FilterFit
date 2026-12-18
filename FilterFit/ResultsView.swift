@@ -171,7 +171,7 @@ struct ResultsView: View {
                                             .padding(.horizontal, 12)
                                             .padding(.vertical, 10)
                                             .background(merchant.isAffiliate ? Color(.label) : AppColors.mainBlue)
-                                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                            .clipShape(RoundedRectangle(cornerRadius: Layout.Radius.control, style: .continuous))
                                         }
                                         .buttonStyle(.plain)
                                     }
@@ -324,7 +324,7 @@ struct ResultsView: View {
                     } label: {
                         otherBrandRow(brand: row.brands, detail: finder.merchant)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PressableButtonStyle())
                 } else {
                     otherBrandRow(brand: row.brands, detail: nil)
                 }

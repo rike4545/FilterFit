@@ -90,6 +90,9 @@
 "vin.error.not_detected" = "No se detectó el VIN. Prueba con una foto más nítida y mejor iluminación.";
 "vin.error.text_recognition_failed" = "Falló el reconocimiento de texto.";
 "filter_category.wipers" = "Limpiaparabrisas";
+"filter_category.fuel" = "Filtro de combustible";
+"filter_category.transmission" = "Filtro de transmisión";
+"filter_category.tires" = "Llantas";
 "filter_category.hint.oil" = "Esenciales para cambio de aceite y referencias cruzadas.";
 "filter_category.hint.engine_air" = "Filtros de admisión para un flujo de aire más limpio.";
 "filter_category.hint.cabin_air" = "Filtros HVAC para la cabina.";

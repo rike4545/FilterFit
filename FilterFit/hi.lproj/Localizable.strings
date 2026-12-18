@@ -47,6 +47,9 @@
 "filter_category.engine_air" = "इंजन एयर फ़िल्टर";
 "filter_category.cabin_air" = "केबिन एयर फ़िल्टर";
 "filter_category.wipers" = "वाइपर ब्लेड";
+"filter_category.fuel" = "ईंधन फ़िल्टर";
+"filter_category.transmission" = "ट्रांसमिशन फ़िल्टर";
+"filter_category.tires" = "टायर";
 "filter_category.hint.oil" = "तेल बदलने की ज़रूरी चीज़ें और क्रॉस-रेफ़रेंस।";
 "filter_category.hint.engine_air" = "साफ़ हवा के प्रवाह के लिए इनटेक फ़िल्टर।";
 "filter_category.hint.cabin_air" = "केबिन के लिए HVAC फ़िल्टर।";
