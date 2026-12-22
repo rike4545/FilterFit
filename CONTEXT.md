@@ -13,6 +13,7 @@ Keep it under ~40 lines. Update it at the end of every working session. This rep
 
 ## Decisions locked
 - Banner ads only, fixed 320x50 (PRs #33, #41); no native or app-open ads. Each top-level tab screen shows one, Settings included.
+- The first banner request waits at most 4 seconds for the ad SDK and mediation adapters to start. A slower network joins later requests.
 - Never described as free (PR #38).
 - Display name, category, version match the App Store (PR #36).
 - Trim lists are year-scoped. Years before 2015 get a list only from a year-specific entry; otherwise the picker shows Unspecified.
@@ -59,4 +60,4 @@ Expected: `** BUILD SUCCEEDED **` and `** TEST SUCCEEDED **`. UI tests are not p
 ## Pick up here
 Build PR #64 in Xcode (Clean Build Folder, then Build, then the tests) and check the vehicle-picker retry, Save part and Saved states on a device. Then build and run the Model Data tab and fix anything it shows. Then take the next make from the trim list above: Chevrolet Trailblazer first.
 
-_Last updated: 2026-12-18_
+_Last updated: 2026-12-22_
