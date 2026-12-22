@@ -2,25 +2,29 @@ import Foundation
 import Testing
 @testable import FilterFit
 
+/// Checks what ends the wait, not how long it took: the suite's main-actor
+/// tests queue behind one another, so elapsed time says nothing about it.
 @MainActor
 struct AdsStartWaitTests {
 
-    @Test func returnsAsSoonAsTheOperationFinishes() async {
+    /// Sitting out the one-day limit would trip the time limit.
+    @Test(.timeLimit(.minutes(5)))
+    func returnsOnceTheOperationFinishes() async {
         var finished = false
-        let elapsed = await ContinuousClock().measure {
-            await AdsManager.run(upTo: .seconds(30)) { finished = true }
-        }
+        await AdsManager.run(upTo: .seconds(86_400)) { finished = true }
         #expect(finished)
-        #expect(elapsed < .seconds(15))
     }
 
-    @Test func stopsWaitingAtTheLimit() async {
-        let elapsed = await ContinuousClock().measure {
-            await AdsManager.run(upTo: .milliseconds(50)) {
-                try? await Task.sleep(for: .seconds(30))
-            }
+    /// The operation can't finish until the wait has already returned.
+    @Test(.timeLimit(.minutes(5)))
+    func returnsAtTheLimitWhileTheOperationIsStillRunning() async {
+        let (gate, opener) = AsyncStream.makeStream(of: Void.self)
+        var finished = false
+        await AdsManager.run(upTo: .milliseconds(50)) {
+            for await _ in gate {}
+            finished = true
         }
-        #expect(elapsed >= .milliseconds(50))
-        #expect(elapsed < .seconds(15))
+        #expect(!finished)
+        opener.finish()
     }
 }
