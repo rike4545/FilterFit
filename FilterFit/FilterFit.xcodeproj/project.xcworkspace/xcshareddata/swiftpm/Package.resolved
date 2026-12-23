@@ -42,8 +42,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/googleads/googleads-mobile-ios-mediation-inmobi.git",
       "state" : {
-        "branch" : "main",
-        "revision" : "23665bf94bbba44b19a9072e3d1f4519b0e32cd2"
+        "revision" : "23665bf94bbba44b19a9072e3d1f4519b0e32cd2",
+        "version" : "11.5.0"
       }
     },
     {
@@ -51,8 +51,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/googleads/googleads-mobile-ios-mediation-liftoffmonetize.git",
       "state" : {
-        "branch" : "main",
-        "revision" : "466e63974937e07a38c14c18e93fe92cfc31c567"
+        "revision" : "466e63974937e07a38c14c18e93fe92cfc31c567",
+        "version" : "7.7.800"
       }
     },
     {
@@ -60,8 +60,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/googleads/googleads-mobile-ios-mediation-unity.git",
       "state" : {
-        "branch" : "main",
-        "revision" : "188967a5c062987496cd276b83dc25e84f87d9a6"
+        "revision" : "188967a5c062987496cd276b83dc25e84f87d9a6",
+        "version" : "4.21.0"
       }
     },
     {
