@@ -23,6 +23,10 @@ struct ResultsView: View {
                 header
                 disclaimerCard
 
+                if category == .oilFilter {
+                    FilterModelPreviewCard()
+                }
+
                 // Tires have no part number to look up, so the rotation and
                 // replacement rules are the most useful thing on this screen.
                 if category == .tires {

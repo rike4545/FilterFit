@@ -667,3 +667,10 @@
 "reminder.checkin_body" = "Запишите текущие показания одометра для ваших автомобилей.";
 "Last oil change date" = "Дата последней замены масла";
 "Oil change due now" = "Пора заменить масло";
+
+// 3D oil filter viewer
+"3D filter" = "3D-фильтр";
+"View 3D filter" = "Посмотреть 3D-фильтр";
+"Rotate and zoom an oil filter model." = "Вращайте и масштабируйте модель масляного фильтра.";
+"Drag to rotate. Pinch to zoom." = "Перетащите, чтобы повернуть. Сведите или разведите пальцы, чтобы масштабировать.";
+"Done" = "Готово";

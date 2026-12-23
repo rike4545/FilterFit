@@ -647,3 +647,10 @@
 "reminder.checkin_body" = "سجّل قراءة عداد المسافة الحالية لمركباتك.";
 "Last oil change date" = "تاريخ آخر تغيير للزيت";
 "Oil change due now" = "موعد تغيير الزيت الآن";
+
+// 3D oil filter viewer
+"3D filter" = "فلتر ثلاثي الأبعاد";
+"View 3D filter" = "عرض الفلتر ثلاثي الأبعاد";
+"Rotate and zoom an oil filter model." = "أدر نموذج فلتر الزيت وقرّبه.";
+"Drag to rotate. Pinch to zoom." = "اسحب للتدوير. اقرص للتكبير.";
+"Done" = "تم";

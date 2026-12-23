@@ -667,3 +667,10 @@
 "reminder.checkin_body" = "車両の現在の走行距離を記録してください。";
 "Last oil change date" = "前回のオイル交換日";
 "Oil change due now" = "オイル交換の時期です";
+
+// 3D oil filter viewer
+"3D filter" = "3Dフィルター";
+"View 3D filter" = "3Dフィルターを表示";
+"Rotate and zoom an oil filter model." = "オイルフィルターの3Dモデルを回転・拡大できます。";
+"Drag to rotate. Pinch to zoom." = "ドラッグで回転、ピンチで拡大縮小します。";
+"Done" = "完了";

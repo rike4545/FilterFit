@@ -647,3 +647,10 @@
 "reminder.checkin_body" = "Trage den aktuellen Kilometerstand deiner Fahrzeuge ein.";
 "Last oil change date" = "Datum des letzten Ölwechsels";
 "Oil change due now" = "Ölwechsel jetzt fällig";
+
+// 3D oil filter viewer
+"3D filter" = "3D-Filter";
+"View 3D filter" = "3D-Filter ansehen";
+"Rotate and zoom an oil filter model." = "Ölfilter-Modell drehen und zoomen.";
+"Drag to rotate. Pinch to zoom." = "Zum Drehen ziehen. Zum Zoomen auseinander- oder zusammenziehen.";
+"Done" = "Fertig";
