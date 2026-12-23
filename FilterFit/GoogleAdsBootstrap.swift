@@ -28,7 +28,13 @@ final class AdsManager {
         }
     }
 
-    /// True once the consent flow allows ads and the SDK has started.
+    /// Longest wait for the SDK and its mediation adapters before the first
+    /// banner request. The SDK itself can take up to 30 seconds to report back
+    /// when one ad network is slow, which would leave a short session with no ad.
+    private static let startWaitLimit: Duration = .seconds(4)
+
+    /// True once the consent flow allows ads and the SDK has started, or has
+    /// had `startWaitLimit` to do so.
     private(set) var consentAllowsAds = false
 
     /// Whether ad views draw: true once the consent flow allows ads.
@@ -66,12 +72,32 @@ final class AdsManager {
             await requestTrackingAuthorizationIfNeeded()
 
             if ConsentInformation.shared.canRequestAds {
-                _ = await MobileAds.shared.start()
+                await Self.run(upTo: Self.startWaitLimit) {
+                    _ = await MobileAds.shared.start()
+                }
                 consentAllowsAds = true
             }
 
             isConfiguring = false
         }
+    }
+
+    /// Runs `operation` and returns when it finishes or when `limit` passes,
+    /// whichever is first. An operation that outlasts the limit is not
+    /// cancelled, so a slow ad network can still join later requests.
+    static func run(upTo limit: Duration, _ operation: @escaping @MainActor () async -> Void) async {
+        let (signal, continuation) = AsyncStream.makeStream(of: Void.self)
+        Task {
+            await operation()
+            continuation.finish()
+        }
+        let timeout = Task {
+            try? await Task.sleep(for: limit)
+            continuation.finish()
+        }
+        // The stream carries no values; the loop ends at the first `finish()`.
+        for await _ in signal {}
+        timeout.cancel()
     }
 
     /// Opens UMP's privacy options so the user can change their consent choice.
