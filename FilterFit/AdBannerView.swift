@@ -102,6 +102,11 @@ private struct BannerRepresentable: UIViewRepresentable {
     final class Coordinator: NSObject, BannerViewDelegate {
         let screen: String
         @Binding var loadedHeight: CGFloat?
+        /// True once an ad has shown. After that the SDK refreshes the banner
+        /// by itself, and a failed refresh keeps the current ad on screen.
+        private var hasLoadedAd = false
+        private var failedAttempts = 0
+        private var retryTask: Task<Void, Never>?
 
         init(screen: String, loadedHeight: Binding<CGFloat?>) {
             self.screen = screen
@@ -109,13 +114,38 @@ private struct BannerRepresentable: UIViewRepresentable {
         }
 
         func bannerViewDidReceiveAd(_ bannerView: BannerView) {
+            hasLoadedAd = true
+            failedAttempts = 0
+            retryTask?.cancel()
             loadedHeight = bannerView.adSize.size.height
             AppEvents.bannerAdShown(screen: screen)
         }
 
         func bannerView(_ bannerView: BannerView, didFailToReceiveAdWithError error: Error) {
-            loadedHeight = nil
             print("Banner ad failed to load: \(error.localizedDescription)")
+            guard !hasLoadedAd else { return }
+            loadedHeight = nil
+            failedAttempts += 1
+            let delay = AdBannerRetryPolicy.delay(afterFailures: failedAttempts)
+            retryTask?.cancel()
+            retryTask = Task { @MainActor [weak bannerView] in
+                try? await Task.sleep(for: .seconds(delay))
+                // While the banner is off screen, wait another round instead of spending a request.
+                while !Task.isCancelled, let view = bannerView, view.window == nil {
+                    try? await Task.sleep(for: .seconds(delay))
+                }
+                guard !Task.isCancelled, let bannerView else { return }
+                bannerView.load(Request())
+            }
         }
+    }
+}
+
+/// Seconds to wait before asking for another banner after consecutive failed
+/// first loads: 20, 40, 80, 160, then every 5 minutes while it is on screen.
+enum AdBannerRetryPolicy {
+    static func delay(afterFailures failures: Int) -> Double {
+        guard failures <= 4 else { return 300 }
+        return 20 * Double(1 << max(0, failures - 1))
     }
 }
