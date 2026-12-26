@@ -2,6 +2,7 @@
 # Local Claude Code files stay out of the repo; shared project skills are tracked.
 .claude/*
 !.claude/skills/
+!.claude/settings.json
 
 # Xcode user and build data
 DerivedData/
